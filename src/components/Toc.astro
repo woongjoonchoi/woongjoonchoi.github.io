@@ -1,0 +1,112 @@
+---
+import type { MarkdownHeading } from 'astro';
+import katex from 'katex';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+// h2 and h3 only; a single heading needs no table of contents.
+const items = Astro.props.headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+
+// Headings with math arrive as text with $TeX$ segments (see src/lib/rehype-heading-math.mjs).
+const label = (text: string) =>
+  text
+    .split(/(\$[^$]+\$)/)
+    .map((part) =>
+      /^\$[^$]+\$$/.test(part)
+        ? katex.renderToString(part.slice(1, -1), { throwOnError: false, strict: 'ignore' })
+        : part.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!),
+    )
+    .join('')
+    .trim();
+---
+
+{
+  items.length > 1 && (
+    <details class="toc" open>
+      <summary>Contents</summary>
+      <nav aria-label="Table of contents">
+        <ol>
+          {items.map((h) => (
+            <li class={`d${h.depth}`}>
+              <a href={`#${h.slug}`} set:html={label(h.text)} />
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </details>
+  )
+}
+
+<style>
+  .toc {
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+  summary {
+    cursor: pointer;
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: ' +';
+  }
+  .toc[open] summary::after {
+    content: ' −';
+  }
+  ol {
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    border-left: 1px solid var(--line);
+  }
+  li a {
+    display: block;
+    padding: 0.22rem 0 0.22rem 0.85rem;
+    margin-left: -1px;
+    border-left: 1px solid transparent;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  li.d3 a {
+    padding-left: 1.6rem;
+    font-size: 0.8rem;
+  }
+  li a:hover {
+    color: var(--text);
+  }
+  li a[aria-current='true'] {
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+</style>
+
+<script>
+  // Highlight the section being read. Purely an enhancement: links work without it.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+  const targets = links
+    .map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
+    .filter((el): el is HTMLElement => !!el);
+  if (targets.length && 'IntersectionObserver' in window) {
+    const visible = new Set<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target);
+        const first = targets.find((t) => visible.has(t));
+        if (!first) return;
+        for (const a of links) a.setAttribute('aria-current', String(a.hash === `#${encodeURIComponent(first.id)}` || a.hash === `#${first.id}`));
+      },
+      { rootMargin: '0px 0px -70% 0px' },
+    );
+    targets.forEach((t) => io.observe(t));
+  }
+  // Collapse the contents by default on small screens.
+  if (matchMedia('(max-width: 1023px)').matches) document.querySelector('.toc')?.removeAttribute('open');
+</script>

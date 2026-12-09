@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import ResearchMap from '../components/ResearchMap.astro';
+import { site } from '../site.config';
+import { getPosts } from '../lib/writing';
+import { mapLinks } from '../lib/map-links';
+
+const posts = await getPosts();
+const selected = site.selected
+  .map((slug) => posts.find((p) => p.id === slug))
+  .filter((p): p is (typeof posts)[number] => !!p);
+const recent = posts.filter((p) => !selected.includes(p)).slice(0, 5);
+// With few posts, one list reads better than two.
+const merged = posts.length < 8;
+const links = mapLinks(posts);
+---
+
+<Base>
+  <div class="container">
+    <section class="intro">
+      <p class="eyebrow">{site.name}</p>
+      <h1>{site.intro.heading}</h1>
+      <p class="lead">{site.intro.lead}</p>
+      <p class="detail">{site.intro.detail}</p>
+      {site.about.affiliation && <p class="affiliation">{site.about.affiliation}</p>}
+      <p class="intro-links">
+        <a href="/research/">Research direction</a>
+        <a href="/writing/">All writing</a>
+        <a href="/about/">About &amp; contact</a>
+      </p>
+    </section>
+
+    <section class="section" aria-labelledby="overview">
+      <div class="section-head">
+        <h2 id="overview">Research overview</h2>
+        <a href="/research/">Research →</a>
+      </div>
+      <ResearchMap links={links} />
+    </section>
+
+    {
+      merged ? (
+        <section class="section" aria-labelledby="writing">
+          <div class="section-head">
+            <h2 id="writing">Writing</h2>
+            <a href="/writing/">All writing →</a>
+          </div>
+          <PostList posts={posts} />
+        </section>
+      ) : (
+        <>
+          <section class="section" aria-labelledby="selected">
+            <div class="section-head">
+              <h2 id="selected">Selected writing</h2>
+              <a href="/writing/">All writing →</a>
+            </div>
+            <PostList posts={selected} />
+          </section>
+          <section class="section" aria-labelledby="recent">
+            <div class="section-head">
+              <h2 id="recent">Recent writing</h2>
+              <a href="/writing/">All writing →</a>
+            </div>
+            <PostList posts={recent} />
+          </section>
+        </>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .intro {
+    max-width: var(--measure);
+    padding-block: clamp(3rem, 9vw, 6rem) clamp(2.5rem, 6vw, 4rem);
+  }
+  h1 {
+    margin: 0;
+    font-size: var(--step-4);
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+  }
+  .lead {
+    margin: 1.4rem 0 0;
+    font-size: clamp(1.15rem, 1rem + 0.6vw, 1.35rem);
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .detail {
+    margin: 1rem 0 0;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .affiliation {
+    margin: 1rem 0 0;
+    font-weight: 500;
+  }
+  .intro-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 1.75rem 0 0;
+    font-size: 0.95rem;
+  }
+</style>

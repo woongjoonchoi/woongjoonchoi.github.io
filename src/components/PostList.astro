@@ -1,0 +1,111 @@
+---
+import { formatDate, isoDate, postUrl, type Post } from '../lib/writing';
+import { slugifyTopic } from '../site.config';
+
+interface Props {
+  posts: Post[];
+  /** Adds data attributes used by the Writing page filter. */
+  filterable?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+const { posts, filterable = false, headingLevel: H = 'h3' } = Astro.props;
+---
+
+<ul class="post-list">
+  {
+    posts.map((p) => (
+      <li
+        class="post-row"
+        data-kind={filterable ? p.data.kind : undefined}
+        data-topics={filterable ? p.data.topics.map(slugifyTopic).join(' ') : undefined}
+      >
+        <H class="post-title">
+          <a href={postUrl(p)} lang={p.data.language}>
+            {p.data.title}
+          </a>
+        </H>
+        {p.data.description && (
+          <p class="post-desc" lang={p.data.language}>
+            {p.data.description}
+          </p>
+        )}
+        <p class="post-meta">
+          <span class="kind">{p.data.kind === 'notes' ? 'Notes' : 'Blog'}</span>
+          {p.data.topics.slice(0, 2).map((t) => (
+            <span>{t}</span>
+          ))}
+          {p.data.language === 'en' && <span>English</span>}
+          <time datetime={isoDate(p.data.publishedAt)}>{formatDate(p.data.publishedAt, 'short')}</time>
+        </p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .post-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .post-row {
+    position: relative;
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--line);
+  }
+  .post-row:first-child {
+    border-top: 0;
+    padding-top: 0.25rem;
+  }
+  .post-title {
+    margin: 0;
+    font-size: 1.075rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.4;
+  }
+  .post-title a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .post-title a::after {
+    /* whole row is clickable */
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .post-row:hover .post-title a,
+  .post-title a:focus-visible {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  .post-title a:focus-visible {
+    outline: none;
+  }
+  .post-row:has(a:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+  .post-desc {
+    margin: 0.3rem 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.9rem;
+    margin: 0.45rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--faint);
+  }
+  .post-meta .kind {
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .post-meta time {
+    font-variant-numeric: tabular-nums;
+  }
+</style>

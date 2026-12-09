@@ -1,0 +1,174 @@
+---
+/**
+ * Two groups joined through a single centre: workloads on one side, systems perspectives on the
+ * other. Arrows connect whole groups, never individual items, so rows at the same height are not
+ * read as one-to-one pairs. Items link to writing only when published posts exist for them.
+ */
+interface Props {
+  /** Map from item label to a URL of related writing. Items without an entry render as plain text. */
+  links?: Record<string, string>;
+  caption?: boolean;
+}
+const { links = {}, caption = true } = Astro.props;
+
+const workloads = ['Physics & Simulation', 'Graphics', 'Probabilistic Computing', 'Deep Learning'];
+const systems = ['Compilers', 'Runtimes', 'Operating Systems', 'Distributed Systems'];
+---
+
+<figure class="map" aria-labelledby="map-caption">
+  <div class="map-grid">
+    <section class="group" aria-label="Computational workloads">
+      <h3>Computational workloads</h3>
+      <ul>
+        {workloads.map((w) => <li>{links[w] ? <a href={links[w]}>{w}</a> : <span>{w}</span>}</li>)}
+      </ul>
+    </section>
+
+    <div class="link" aria-hidden="true">
+      <svg class="h" viewBox="0 0 48 16" preserveAspectRatio="none"><path d="M6 8h36M10 3 4 8l6 5M38 3l6 5-6 5"></path></svg>
+      <svg class="v" viewBox="0 0 16 40"><path d="M8 5v30M3 9l5-6 5 6M3 31l5 6 5-6"></path></svg>
+    </div>
+
+    <div class="core">
+      <span class="core-label">Algorithm–System<br />Co-design</span>
+    </div>
+
+    <div class="link" aria-hidden="true">
+      <svg class="h" viewBox="0 0 48 16" preserveAspectRatio="none"><path d="M6 8h36M10 3 4 8l6 5M38 3l6 5-6 5"></path></svg>
+      <svg class="v" viewBox="0 0 16 40"><path d="M8 5v30M3 9l5-6 5 6M3 31l5 6 5-6"></path></svg>
+    </div>
+
+    <section class="group" aria-label="Systems perspectives">
+      <h3>Systems perspectives</h3>
+      <ul>
+        {systems.map((s) => <li>{links[s] ? <a href={links[s]}>{s}</a> : <span>{s}</span>}</li>)}
+      </ul>
+    </section>
+  </div>
+  <p class="constraints">
+    <span>Hardware constraints</span> compute · memory · communication
+  </p>
+  {
+    caption && (
+      <figcaption id="map-caption">
+        Workloads and systems perspectives are related as groups through one design question, not item by item.
+      </figcaption>
+    )
+  }
+  {!caption && <figcaption id="map-caption" class="visually-hidden">Research map</figcaption>}
+</figure>
+
+<style>
+  .map {
+    margin: 0;
+  }
+  .map-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 3.5rem auto 3.5rem minmax(0, 1fr);
+    align-items: center;
+  }
+  .group {
+    padding: 1.1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .group h3 {
+    margin: 0 0 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .group ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.35rem;
+  }
+  .group li {
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+  .group li span {
+    color: var(--text);
+  }
+  .group li a {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  .group li a:hover {
+    border-bottom-color: var(--accent);
+  }
+  .link svg {
+    display: block;
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .link .h {
+    width: 100%;
+    height: 16px;
+  }
+  .link .v {
+    display: none;
+    width: 16px;
+    height: 40px;
+  }
+  .core {
+    display: grid;
+    place-items: center;
+    padding: 1.4rem 1.5rem;
+    border: 1.5px solid var(--accent);
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+    text-align: center;
+  }
+  .core-label {
+    font-weight: 650;
+    font-size: 1.02rem;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  .constraints {
+    margin: 1rem 0 0;
+    padding: 0.6rem 1rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .constraints span {
+    font-weight: 600;
+    color: var(--text);
+    margin-right: 0.4rem;
+  }
+  figcaption {
+    margin-top: 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--faint);
+  }
+
+  @media (max-width: 760px) {
+    .map-grid {
+      grid-template-columns: 1fr;
+      justify-items: stretch;
+    }
+    .link {
+      justify-self: center;
+    }
+    .link .h {
+      display: none;
+    }
+    .link .v {
+      display: block;
+    }
+  }
+</style>

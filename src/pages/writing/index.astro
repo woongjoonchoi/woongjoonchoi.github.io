@@ -1,0 +1,241 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { site, slugifyTopic } from '../../site.config';
+import { getPosts, topicCounts } from '../../lib/writing';
+
+const posts = await getPosts();
+const topics = topicCounts(posts);
+const kinds = [...new Set(posts.map((p) => p.data.kind))];
+
+// Group by year for scanning a long list.
+const years = [...new Set(posts.map((p) => p.data.publishedAt.getUTCFullYear()))];
+const byYear = years.map((y) => ({ year: y, posts: posts.filter((p) => p.data.publishedAt.getUTCFullYear() === y) }));
+const series = Object.entries(site.series)
+  .map(([slug, s]) => ({ slug, ...s, count: posts.filter((p) => p.data.series === slug).length }))
+  .filter((s) => s.count > 0);
+---
+
+<Base title="Writing" description="Notes and essays on deep learning systems, GPU programming, mathematics and software.">
+  <div class="container writing">
+    <header class="page-header">
+      <h1>Writing</h1>
+      <p>
+        Notes gathered while studying a subject, and essays built around a single question. Most posts are in Korean,
+        with English terms alongside.
+      </p>
+    </header>
+
+    <div class="filters" data-filters hidden>
+      {
+        kinds.length > 1 && (
+          <div class="filter-row" role="group" aria-label="Type">
+            <button type="button" data-kind="" aria-pressed="true">All</button>
+            {kinds.map((k) => (
+              <button type="button" data-kind={k} aria-pressed="false">
+                {k === 'notes' ? 'Notes' : 'Blog'}
+              </button>
+            ))}
+          </div>
+        )
+      }
+      <div class="filter-row" role="group" aria-label="Topic">
+        <button type="button" data-topic="" aria-pressed="true">All topics</button>
+        {
+          topics.map(([t, n]) => (
+            <button type="button" data-topic={slugifyTopic(t)} aria-pressed="false">
+              {t} <span class="count">{n}</span>
+            </button>
+          ))
+        }
+      </div>
+      <p class="result" aria-live="polite"></p>
+    </div>
+
+    <div class="list">
+      {
+        byYear.map(({ year, posts }) => (
+          <section class="year" data-year>
+            <h2 class="year-label">{year}</h2>
+            <PostList posts={posts} filterable />
+          </section>
+        ))
+      }
+    </div>
+
+    {
+      series.length > 0 && (
+        <section class="section series" aria-labelledby="series">
+          <div class="section-head">
+            <h2 id="series">Series</h2>
+          </div>
+          <ul>
+            {series.map((s) => (
+              <li>
+                <a href={`/series/${s.slug}/`}>{s.title}</a>
+                <span>{s.count} posts</span>
+                <p>{s.description}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</Base>
+
+<script>
+  // Client-side filter. Without JavaScript the full list is shown.
+  const panel = document.querySelector<HTMLElement>('[data-filters]');
+  if (panel) {
+    panel.hidden = false;
+    const rows = [...document.querySelectorAll<HTMLElement>('.post-row')];
+    const years = [...document.querySelectorAll<HTMLElement>('[data-year]')];
+    const result = panel.querySelector('.result')!;
+    const params = new URLSearchParams(location.search);
+    const state = { kind: params.get('kind') ?? '', topic: params.get('topic') ?? '' };
+
+    const apply = () => {
+      let shown = 0;
+      for (const r of rows) {
+        const ok =
+          (!state.kind || r.dataset.kind === state.kind) &&
+          (!state.topic || (r.dataset.topics ?? '').split(' ').includes(state.topic));
+        r.hidden = !ok;
+        if (ok) shown++;
+      }
+      for (const y of years) y.hidden = !y.querySelector('.post-row:not([hidden])');
+      for (const b of panel.querySelectorAll<HTMLButtonElement>('button')) {
+        const key = b.dataset.kind !== undefined ? 'kind' : 'topic';
+        b.setAttribute('aria-pressed', String((b.dataset[key] ?? '') === state[key]));
+      }
+      result.textContent = state.kind || state.topic ? `${shown} of ${rows.length} posts` : `${rows.length} posts`;
+      const q = new URLSearchParams();
+      if (state.kind) q.set('kind', state.kind);
+      if (state.topic) q.set('topic', state.topic);
+      history.replaceState(null, '', q.size ? `?${q}` : location.pathname);
+    };
+
+    panel.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button');
+      if (!b) return;
+      if (b.dataset.kind !== undefined) state.kind = b.dataset.kind;
+      if (b.dataset.topic !== undefined) state.topic = b.dataset.topic;
+      apply();
+    });
+    apply();
+  }
+</script>
+
+<style>
+  .page-header {
+    max-width: var(--measure);
+    padding-block: clamp(2.5rem, 7vw, 4.5rem) 1.5rem;
+  }
+  .page-header h1 {
+    margin: 0;
+    font-size: var(--step-3);
+    letter-spacing: -0.025em;
+  }
+  .page-header p {
+    margin: 0.9rem 0 0;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+  .filters {
+    max-width: var(--measure);
+    margin-bottom: 1.5rem;
+  }
+  .filters[hidden] {
+    display: none;
+  }
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.6rem;
+  }
+  .filter-row button {
+    font: inherit;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+  }
+  .filter-row button:hover {
+    color: var(--text);
+    border-color: var(--text);
+  }
+  .filter-row button[aria-pressed='true'] {
+    color: var(--bg);
+    background: var(--text);
+    border-color: var(--text);
+  }
+  .count {
+    opacity: 0.6;
+    font-variant-numeric: tabular-nums;
+  }
+  .result {
+    margin: 0.5rem 0 0;
+    font-size: 0.8rem;
+    color: var(--faint);
+  }
+  .list,
+  .series {
+    max-width: var(--measure);
+  }
+  .year {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .year[hidden] {
+    display: none;
+  }
+  .year-label {
+    margin: 0;
+    padding-top: 0.15rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--faint);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 640px) {
+    .year {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+  }
+  .series ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .series li {
+    padding-block: 0.9rem;
+    border-top: 1px solid var(--line);
+  }
+  .series li:first-child {
+    border-top: 0;
+  }
+  .series a {
+    font-weight: 600;
+  }
+  .series span {
+    margin-left: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--faint);
+  }
+  .series p {
+    margin: 0.25rem 0 0;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+</style>

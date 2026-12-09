@@ -1,0 +1,134 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+
+const { about } = site;
+const contact = site.links.filter((l) => l.label !== 'RSS');
+---
+
+<Base title="About" description={`About ${site.name}.`}>
+  <div class="container about">
+    <header class="page-header">
+      <p class="eyebrow">About</p>
+      <h1>{site.name}</h1>
+      <p class="lead">{site.intro.lead}</p>
+      {(about.affiliation || about.location) && (
+        <p class="facts">
+          {about.affiliation && <span>{about.affiliation}</span>}
+          {about.location && <span>{about.location}</span>}
+        </p>
+      )}
+    </header>
+
+    {
+      about.education.length > 0 && (
+        <section class="block" aria-labelledby="edu">
+          <h2 id="edu">Education</h2>
+          <ul class="timeline">
+            {about.education.map((e) => (
+              <li>
+                <span class="period">{e.period}</span>
+                <span>
+                  <strong>{e.title}</strong> · {e.place}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      about.experience.length > 0 && (
+        <section class="block" aria-labelledby="exp">
+          <h2 id="exp">Experience</h2>
+          <ul class="timeline">
+            {about.experience.map((e) => (
+              <li>
+                <span class="period">{e.period}</span>
+                <span>
+                  <strong>{e.title}</strong> · {e.place}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <section class="block" aria-labelledby="contact">
+      <h2 id="contact">Contact</h2>
+      <ul class="contact">
+        {
+          contact.map((l) => (
+            <li>
+              <span class="period">{l.label}</span>
+              <a href={l.href}>{l.href.replace(/^mailto:/, '').replace(/^https:\/\//, '')}</a>
+            </li>
+          ))
+        }
+        {
+          about.cv && (
+            <li>
+              <span class="period">CV</span>
+              <a href={about.cv}>Download (PDF)</a>
+            </li>
+          )
+        }
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .about {
+    max-width: calc(var(--measure) + 2 * var(--gutter));
+    margin-inline: auto;
+  }
+  .page-header {
+    padding-block: clamp(2.5rem, 7vw, 4.5rem) 2rem;
+  }
+  h1 {
+    margin: 0;
+    font-size: var(--step-3);
+    letter-spacing: -0.025em;
+  }
+  .lead {
+    margin: 1rem 0 0;
+    font-size: 1.15rem;
+    line-height: 1.6;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 1rem 0 0;
+    color: var(--muted);
+  }
+  .block {
+    padding-block: 2rem;
+    border-top: 1px solid var(--line);
+  }
+  .block h2 {
+    margin: 0 0 1rem;
+    font-size: 1rem;
+  }
+  .timeline,
+  .contact {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .timeline li,
+  .contact li {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 0.4rem;
+  }
+  .period {
+    color: var(--faint);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

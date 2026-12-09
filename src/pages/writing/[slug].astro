@@ -1,0 +1,299 @@
+---
+import 'katex/dist/katex.min.css';
+import '../../styles/prose.css';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Toc from '../../components/Toc.astro';
+import PostList from '../../components/PostList.astro';
+import { site, slugifyTopic } from '../../site.config';
+import { getPosts, formatDate, isoDate, postUrl, type Post } from '../../lib/writing';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, posts } }));
+}
+
+interface Props {
+  post: Post;
+  posts: Post[];
+}
+const { post, posts } = Astro.props;
+const { data } = post;
+const { Content, headings } = await render(post);
+
+// Series neighbours, oldest first.
+const seriesInfo = data.series ? site.series[data.series] : undefined;
+const seriesPosts = data.series
+  ? posts.filter((p) => p.data.series === data.series).reverse()
+  : [];
+const idx = seriesPosts.findIndex((p) => p.id === post.id);
+const prev = idx > 0 ? seriesPosts[idx - 1] : undefined;
+const next = idx >= 0 && idx < seriesPosts.length - 1 ? seriesPosts[idx + 1] : undefined;
+
+// Related: same main topic, not in the same series, newest first.
+const mainTopic = data.topics[0];
+const related = mainTopic
+  ? posts
+      .filter((p) => p.id !== post.id && p.data.topics.includes(mainTopic) && (!data.series || p.data.series !== data.series))
+      .slice(0, 3)
+  : [];
+---
+
+<Base title={data.title} description={data.description ?? site.description} type="article" publishedAt={data.publishedAt}>
+  <div class="container post-layout">
+    <article class="post" lang={data.language}>
+      <header class="post-header">
+        <p class="eyebrow" lang="en">
+          <a href={`/writing/?kind=${data.kind}`}>{data.kind === 'notes' ? 'Notes' : 'Blog'}</a>
+          {
+            data.topics.map((t) => (
+              <>
+                <span aria-hidden="true"> · </span>
+                <a href={`/writing/?topic=${slugifyTopic(t)}`}>{t}</a>
+              </>
+            ))
+          }
+        </p>
+        <h1>{data.title}</h1>
+        {data.description && <p class="summary">{data.description}</p>}
+        <dl class="meta" lang="en">
+          <div>
+            <dt>Published</dt>
+            <dd><time datetime={isoDate(data.publishedAt)}>{formatDate(data.publishedAt)}</time></dd>
+          </div>
+          {
+            data.updatedAt && (
+              <div>
+                <dt>Updated</dt>
+                <dd><time datetime={isoDate(data.updatedAt)}>{formatDate(data.updatedAt)}</time></dd>
+              </div>
+            )
+          }
+          {
+            seriesInfo && (
+              <div>
+                <dt>Series</dt>
+                <dd>
+                  <a href={`/series/${data.series}/`}>{seriesInfo.title}</a> · {idx + 1} of {seriesPosts.length}
+                </dd>
+              </div>
+            )
+          }
+          {
+            data.source && (
+              <div>
+                <dt>Source</dt>
+                <dd>{data.source}</dd>
+              </div>
+            )
+          }
+          <div>
+            <dt>Language</dt>
+            <dd>{data.language === 'ko' ? '한국어' : 'English'}</dd>
+          </div>
+        </dl>
+      </header>
+
+      <aside class="toc-mobile">
+        <Toc headings={headings} />
+      </aside>
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <footer class="post-footer" lang="en">
+        {
+          (prev || next) && (
+            <nav class="series-nav" aria-label="Series">
+              {prev ? (
+                <a class="prev" href={postUrl(prev)} rel="prev">
+                  <span>← Previous in {seriesInfo?.title}</span>
+                  <strong lang={prev.data.language}>{prev.data.title}</strong>
+                </a>
+              ) : (
+                <span />
+              )}
+              {next && (
+                <a class="next" href={postUrl(next)} rel="next">
+                  <span>Next in {seriesInfo?.title} →</span>
+                  <strong lang={next.data.language}>{next.data.title}</strong>
+                </a>
+              )}
+            </nav>
+          )
+        }
+        {
+          related.length > 0 && (
+            <section class="related" aria-labelledby="related">
+              <h2 id="related" class="eyebrow">
+                More on {mainTopic}
+              </h2>
+              <PostList posts={related} />
+            </section>
+          )
+        }
+        <p class="back"><a href="/writing/">← All writing</a></p>
+      </footer>
+    </article>
+
+    <aside class="toc-desktop" aria-label="On this page">
+      <div class="toc-sticky">
+        <Toc headings={headings} />
+      </div>
+    </aside>
+  </div>
+</Base>
+
+<script>
+  // Copy buttons on code blocks (progressive enhancement).
+  for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre')) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy-code';
+    button.textContent = 'Copy';
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.querySelector('code')?.innerText ?? pre.innerText);
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Failed';
+      }
+      setTimeout(() => (button.textContent = 'Copy'), 1500);
+    });
+    pre.append(button);
+  }
+</script>
+
+<style>
+  .post-layout {
+    display: grid;
+    grid-template-columns: minmax(0, var(--measure));
+    justify-content: center;
+    gap: 4rem;
+  }
+  @media (min-width: 1024px) {
+    .post-layout {
+      grid-template-columns: minmax(0, var(--measure)) 220px;
+      justify-content: space-between;
+    }
+    .toc-mobile {
+      display: none;
+    }
+  }
+  @media (max-width: 1023px) {
+    .toc-desktop {
+      display: none;
+    }
+  }
+  .toc-sticky {
+    position: sticky;
+    top: 2rem;
+    max-height: calc(100vh - 4rem);
+    overflow-y: auto;
+    padding-top: clamp(2.5rem, 7vw, 4.5rem);
+  }
+  .toc-mobile {
+    margin: 0 0 2rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .post-header {
+    padding-block: clamp(2.5rem, 7vw, 4.5rem) 2rem;
+  }
+  .post-header .eyebrow a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .post-header .eyebrow a:hover {
+    color: var(--accent);
+  }
+  h1 {
+    margin: 0;
+    font-size: var(--step-3);
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+  .summary {
+    margin: 1rem 0 0;
+    font-size: 1.15rem;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    margin: 1.75rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.85rem;
+  }
+  .meta dt {
+    color: var(--faint);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .meta dd {
+    margin: 0.1rem 0 0;
+    color: var(--text);
+  }
+
+  .post-footer {
+    margin-top: 4rem;
+  }
+  .series-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+  .series-nav a {
+    display: block;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    text-decoration: none;
+    transition: border-color var(--dur) var(--ease);
+  }
+  .series-nav a:hover {
+    border-color: var(--accent);
+  }
+  .series-nav span {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--faint);
+  }
+  .series-nav strong {
+    display: block;
+    margin-top: 0.3rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.4;
+  }
+  .series-nav .next {
+    text-align: right;
+    grid-column: 2;
+  }
+  @media (max-width: 560px) {
+    .series-nav {
+      grid-template-columns: 1fr;
+    }
+    .series-nav .next {
+      grid-column: 1;
+    }
+  }
+  .related {
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+  .back {
+    margin-top: 2.5rem;
+    font-size: 0.95rem;
+  }
+</style>
