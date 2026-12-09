@@ -1,11 +1,17 @@
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/newsreader/opsz.css';
+@import '@fontsource-variable/newsreader/opsz-italic.css';
+@import '@fontsource/noto-serif-kr/500.css';
 @import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 
 /* ---------- Tokens ---------- */
+/* Light and dark share every size, font and timing; only the colours below differ. */
 :root {
   --font-sans: 'Inter Variable', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
     'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  /* Newsreader has no Hangul; Korean in display type falls through to Noto Serif KR. */
+  --font-display: 'Newsreader Variable', 'Noto Serif KR', 'Apple SD Gothic Neo', Georgia, serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --page: 1120px;
@@ -23,51 +29,86 @@
   --radius: 6px;
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --dur: 160ms;
+  --dur-slow: 1400ms;
 
   color-scheme: light;
-  --bg: #f7f7f4;
-  --surface: #ffffff;
-  --text: #1c1e21;
-  --muted: #5a6069;
-  --faint: #8a9099;
-  --line: #e2e2dc;
-  --line-strong: #cfcfc7;
-  --accent: #2c5aa0;
-  --accent-soft: #e6edf8;
-  --code-bg: #f0f0eb;
-  --focus: #2c5aa0;
+  --bg: #fbf8f2;
+  --surface: #fffdf8;
+  --text: #1f1b17;
+  --muted: #5c544b;
+  --faint: #776e63;
+  --line: #e9e2d6;
+  --line-strong: #d7cdbd;
+  --accent: #a2442c;
+  --accent-strong: #8a3520;
+  --accent-soft: #f5e6dc;
+  --selection: #efd3c4;
+  --code-bg: #f4efe6;
+  --focus: #a2442c;
+  /* research map */
+  --map-1: #ede6d9;
+  --map-2: #e8e0d1;
+  --map-3: #efe9de;
+  --map-4: #e6ddcd;
+  --map-sep: #fbf8f2;
+  --map-ring: #d9cfbf;
+  --map-on: #e3b29c;
+  --map-hint: #efd8cb;
+  --map-ink: #2a241f;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #121417;
-  --surface: #1a1d21;
-  --text: #e5e7ea;
-  --muted: #a1a8b2;
-  --faint: #737b86;
-  --line: #2a2e34;
-  --line-strong: #3a3f47;
-  --accent: #8db3f5;
-  --accent-soft: #1d2a40;
-  --code-bg: #1b1e23;
-  --focus: #8db3f5;
+  --bg: #1c1a17;
+  --surface: #23201d;
+  --text: #ece6dc;
+  --muted: #b3a99b;
+  --faint: #918778;
+  --line: #34302a;
+  --line-strong: #4a433a;
+  --accent: #ec9a7d;
+  --accent-strong: #f4b29a;
+  --accent-soft: #3a2922;
+  --selection: #5a3628;
+  --code-bg: #25221e;
+  --focus: #ec9a7d;
+  --map-1: #2b2824;
+  --map-2: #302c27;
+  --map-3: #282521;
+  --map-4: #2e2a25;
+  --map-sep: #1c1a17;
+  --map-ring: #403a32;
+  --map-on: #7c4535;
+  --map-hint: #4a3129;
+  --map-ink: #ece6dc;
 }
 
-/* Without JavaScript the system preference decides. */
+/* Before a choice is saved (and without JavaScript) the system preference decides. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --bg: #121417;
-    --surface: #1a1d21;
-    --text: #e5e7ea;
-    --muted: #a1a8b2;
-    --faint: #737b86;
-    --line: #2a2e34;
-    --line-strong: #3a3f47;
-    --accent: #8db3f5;
-    --accent-soft: #1d2a40;
-    --code-bg: #1b1e23;
-    --focus: #8db3f5;
+    --bg: #1c1a17;
+    --surface: #23201d;
+    --text: #ece6dc;
+    --muted: #b3a99b;
+    --faint: #918778;
+    --line: #34302a;
+    --line-strong: #4a433a;
+    --accent: #ec9a7d;
+    --accent-strong: #f4b29a;
+    --accent-soft: #3a2922;
+    --selection: #5a3628;
+    --code-bg: #25221e;
+    --focus: #ec9a7d;
+    --map-1: #2b2824;
+    --map-2: #302c27;
+    --map-3: #282521;
+    --map-4: #2e2a25;
+    --map-sep: #1c1a17;
+    --map-ring: #403a32;
+    --map-on: #7c4535;
+    --map-hint: #4a3129;
+    --map-ink: #ece6dc;
   }
 }
 
@@ -95,7 +136,7 @@ body {
   text-rendering: optimizeLegibility;
   word-break: keep-all;
   /* break-word (not anywhere) leaves intrinsic widths alone, which KaTeX layout depends on */
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 img,
@@ -116,6 +157,17 @@ a {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
   border-radius: 2px;
+}
+
+/* Korean: break lines between words, not inside them, so particles stay with their word. */
+:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+::selection {
+  background: var(--selection);
+  color: var(--text);
 }
 
 h1,
@@ -204,6 +256,46 @@ hr {
   border-radius: 999px;
   color: var(--muted);
   white-space: nowrap;
+}
+
+/* Page titles everywhere use the display face; article body headings stay in the text face. */
+main h1 {
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+
+/* Display headings: Newsreader for Latin, Noto Serif KR for Hangul. */
+.display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  font-variation-settings: 'opsz' 48;
+}
+
+/* Text link with an underline that grows on hover, and an optional arrow that nudges. */
+.link-line {
+  color: var(--accent);
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 100% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 2px;
+  transition: color var(--dur) var(--ease), background-size 220ms var(--ease);
+}
+.link-line:hover,
+.link-line:focus-visible {
+  color: var(--accent-strong);
+  background-size: 100% 2px;
+}
+.arrow {
+  display: inline-block;
+  transition: transform 220ms var(--ease);
+}
+a:hover .arrow,
+a:focus-visible .arrow,
+.row-link:hover .arrow {
+  transform: translateX(3px);
 }
 
 @media (prefers-reduced-motion: reduce) {

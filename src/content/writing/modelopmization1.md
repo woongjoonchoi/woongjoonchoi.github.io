@@ -2,7 +2,6 @@
 title: ModelOptimization Introduction
 description: Boostcampai model optimziation 1
 publishedAt: '2021-11-23'
-kind: notes
 topics:
 - Machine Learning
 language: ko

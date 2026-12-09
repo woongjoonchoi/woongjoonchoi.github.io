@@ -2,7 +2,6 @@
 title: BigQuery Intro
 description: GCP Bigquery
 publishedAt: '2021-11-25'
-kind: notes
 topics:
 - Data
 language: ko

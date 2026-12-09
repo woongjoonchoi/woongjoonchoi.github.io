@@ -2,7 +2,6 @@
 title: TransferLearning in NLP
 description: DeepLearning.ai nlp course
 publishedAt: '2021-11-20'
-kind: notes
 topics:
 - Deep Learning
 - NLP

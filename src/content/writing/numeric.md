@@ -2,7 +2,6 @@
 title: Numerics
 description: Python Numerics
 publishedAt: '2022-09-12'
-kind: notes
 topics:
 - Python
 language: ko

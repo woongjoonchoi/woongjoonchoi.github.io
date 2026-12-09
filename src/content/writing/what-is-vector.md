@@ -2,7 +2,6 @@
 title: what is vector and operating on vectors:Computer Science perspective
 description: What  does on vectors?
 publishedAt: '2022-03-06'
-kind: notes
 topics:
 - Mathematics
 language: ko

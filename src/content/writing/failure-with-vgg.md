@@ -2,7 +2,6 @@
 title: Unefficient tiral with vgg reproducing
 description: Vgg를 reproducing 하면서 겪었던 여러 issuee들
 publishedAt: '2024-05-11'
-kind: notes
 topics:
 - Deep Learning
 language: ko

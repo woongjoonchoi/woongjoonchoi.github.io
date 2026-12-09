@@ -2,7 +2,6 @@
 title: What is Objects and Why use Built-in objects
 description: Python Objects
 publishedAt: '2022-05-26'
-kind: notes
 topics:
 - Python
 language: ko

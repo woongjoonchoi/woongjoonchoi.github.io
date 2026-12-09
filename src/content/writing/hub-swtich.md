@@ -2,7 +2,6 @@
 title: Hub and Switch
 description: Network System device
 publishedAt: '2022-02-15'
-kind: notes
 topics:
 - Networking
 series: computer-networking

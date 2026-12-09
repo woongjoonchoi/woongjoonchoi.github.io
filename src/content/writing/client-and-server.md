@@ -2,7 +2,6 @@
 title: 'Transport Layer Device : Client and Server'
 description: Network System device at Transport Layer
 publishedAt: '2022-02-28'
-kind: notes
 topics:
 - Networking
 series: computer-networking

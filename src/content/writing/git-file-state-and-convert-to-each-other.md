@@ -2,7 +2,6 @@
 title: Git file state and convert to each other
 description: git file state
 publishedAt: '2022-01-15'
-kind: notes
 topics:
 - Software Engineering
 series: git-and-ci

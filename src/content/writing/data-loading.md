@@ -3,7 +3,6 @@ title: 'Pytorch data api : worker, pinned memory, prefetch,  non-blocking?? 이 
   다 설정되면 어떻게 작동할까요?'
 description: Data Transfer optimization and overlap
 publishedAt: '2024-01-24'
-kind: notes
 topics:
 - Deep Learning
 - PyTorch

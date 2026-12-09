@@ -2,7 +2,6 @@
 title: Remote Branch:origin/master는 무엇일까요?
 description: git remote server
 publishedAt: '2022-03-02'
-kind: notes
 topics:
 - Software Engineering
 series: git-and-ci

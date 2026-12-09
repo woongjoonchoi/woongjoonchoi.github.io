@@ -6,6 +6,7 @@ import Base from '../../layouts/Base.astro';
 import Toc from '../../components/Toc.astro';
 import PostList from '../../components/PostList.astro';
 import { site, slugifyTopic } from '../../site.config';
+import { areaTitle, areaUrl } from '../../data/areas';
 import { getPosts, formatDate, isoDate, postUrl, type Post } from '../../lib/writing';
 
 export async function getStaticPaths() {
@@ -44,7 +45,7 @@ const related = mainTopic
     <article class="post" lang={data.language}>
       <header class="post-header">
         <p class="eyebrow" lang="en">
-          <a href={`/writing/?kind=${data.kind}`}>{data.kind === 'notes' ? 'Notes' : 'Blog'}</a>
+          <a href={areaUrl(data.area)}>{areaTitle(data.area)}</a>
           {
             data.topics.map((t) => (
               <>

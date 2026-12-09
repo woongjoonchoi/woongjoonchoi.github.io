@@ -2,7 +2,6 @@
 title: Convolution Assignment from scratch
 description: DeepLearning.ai Dls Convolution
 publishedAt: '2022-02-22'
-kind: notes
 topics:
 - Deep Learning
 series: deep-learning-specialization

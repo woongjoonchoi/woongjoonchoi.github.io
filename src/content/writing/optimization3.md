@@ -2,7 +2,6 @@
 title: AutoML 이론
 description: Boostcampai model optimziation 3
 publishedAt: '2021-11-25'
-kind: notes
 topics:
 - Machine Learning
 language: ko

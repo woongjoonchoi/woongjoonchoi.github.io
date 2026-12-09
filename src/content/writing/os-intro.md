@@ -2,7 +2,6 @@
 title: Operating System Intro
 description: Operating system
 publishedAt: '2022-02-10'
-kind: notes
 topics:
 - Operating Systems
 language: ko

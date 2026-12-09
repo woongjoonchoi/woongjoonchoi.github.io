@@ -2,7 +2,6 @@
 title: UNIX vs GUI
 description: UNIX
 publishedAt: '2022-01-11'
-kind: notes
 topics:
 - Software Engineering
 language: ko

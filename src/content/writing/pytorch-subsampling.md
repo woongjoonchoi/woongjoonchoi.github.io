@@ -2,7 +2,6 @@
 title: 'Pytorch SubSampling : Dataloaer & SubSampler, ranodm_split , Subset'
 description: Pytorch에서 subset 만들기
 publishedAt: '2021-11-30'
-kind: notes
 topics:
 - Deep Learning
 - PyTorch

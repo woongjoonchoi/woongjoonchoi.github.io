@@ -2,7 +2,6 @@
 title: When to change Dev/test sets and metrics
 description: DeepLearning.ai Dls ML strategy
 publishedAt: '2021-12-01'
-kind: notes
 topics:
 - Deep Learning
 series: deep-learning-specialization

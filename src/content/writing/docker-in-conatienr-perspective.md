@@ -2,7 +2,6 @@
 title: What is Container? ,Docker in Container perspective
 description: Docker and Container
 publishedAt: '2022-01-20'
-kind: notes
 topics:
 - Software Engineering
 series: git-and-ci

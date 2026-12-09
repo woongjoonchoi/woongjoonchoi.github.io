@@ -2,7 +2,6 @@
 title: Setting Your Goal
 description: DeepLearning.ai Dls ML strategy (Metric, Data Split)
 publishedAt: '2022-05-25'
-kind: notes
 topics:
 - Deep Learning
 series: deep-learning-specialization

@@ -1,0 +1,357 @@
+---
+/** Learning Notes as a hierarchy: discipline → course or series → individual notes. */
+import 'katex/dist/katex.min.css';
+import Base from '../layouts/Base.astro';
+import AreaHeader from '../components/writing/AreaHeader.astro';
+import { areas } from '../data/areas';
+import { learningTree } from '../data/learning';
+import { getPosts, postUrl, isoDate } from '../lib/writing';
+import { inlineMath } from '../lib/inline-math';
+import { ui, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang].learning;
+
+const info = areas[0];
+const posts = await getPosts();
+const { tree, rest } = learningTree(posts);
+const total = tree.reduce((n, d) => n + d.count, 0) + rest.length;
+const badge = t.badge;
+const ym = (d: Date) => isoDate(d).slice(0, 7).replace('-', '.');
+---
+
+<Base title={info.title} description={t.description} lang={lang} bilingual>
+  <div class="container">
+    <AreaHeader area="learning-notes" count={total} lang={lang} />
+
+    <div class="layout">
+      <aside class="index" aria-label={t.disciplines}>
+        <p class="index-label">{t.disciplines}</p>
+        <ol>
+          {
+            tree.map((d) => (
+              <li>
+                <a href={`#${d.id}`}>
+                  {lang === 'ko' ? d.ko : d.title} <span>{d.count}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+        <button type="button" class="expand" data-expand data-expand-label={t.expand} data-collapse-label={t.collapse} hidden>
+          {t.expand}
+        </button>
+      </aside>
+
+      <div class="tree">
+        {
+          tree.map((d) => (
+            <section class="discipline" id={d.id} aria-labelledby={`${d.id}-title`}>
+              <h2 id={`${d.id}-title`} class="display">
+                {lang === 'ko' ? d.ko : d.title} <span class="d-count">{d.count}</span>
+              </h2>
+              <ul class="groups">
+                {d.groups.map((g) => (
+                  <li>
+                    <details class="group">
+                      <summary>
+                        <span class:list={['badge', g.kind]}>{badge[g.kind]}</span>
+                        <span class="g-title" lang="en">
+                          {g.title}
+                        </span>
+                        <span class="g-count">{g.posts.length}</span>
+                        <span class="chev" aria-hidden="true" />
+                      </summary>
+                      <div class="g-body">
+                        {(g.description || g.href) && (
+                          <p class="g-desc">
+                            {lang === 'ko' && g.descriptionKo ? g.descriptionKo : g.description}
+                            {g.href && (
+                              <a href={g.href}>
+                                {t.readingOrder} <span class="arrow">→</span>
+                              </a>
+                            )}
+                          </p>
+                        )}
+                        <ol class="notes">
+                          {g.posts.map((p) => (
+                            <li>
+                              <a href={postUrl(p)} lang={p.data.language} set:html={inlineMath(p.data.title)} />
+                              <time datetime={isoDate(p.data.publishedAt)}>{ym(p.data.publishedAt)}</time>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+        {
+          rest.length > 0 && (
+            <section class="discipline" id="other" aria-labelledby="other-title">
+              <h2 id="other-title" class="display">
+                {t.other} <span class="d-count">{rest.length}</span>
+              </h2>
+              <ol class="notes">
+                {rest.map((p) => (
+                  <li>
+                    <a href={postUrl(p)} lang={p.data.language} set:html={inlineMath(p.data.title)} />
+                    <time datetime={isoDate(p.data.publishedAt)}>{ym(p.data.publishedAt)}</time>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-expand]');
+  if (button) {
+    const groups = [...document.querySelectorAll<HTMLDetailsElement>('.group')];
+    const sync = () =>
+      (button.textContent = (groups.every((g) => g.open) ? button.dataset.collapseLabel : button.dataset.expandLabel) ?? '');
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const open = !groups.every((g) => g.open);
+      for (const g of groups) g.open = open;
+      sync();
+    });
+    for (const g of groups) g.addEventListener('toggle', sync);
+    // Opening a discipline from the index unfolds its groups.
+    const unfold = () => {
+      const target = location.hash && document.querySelector(location.hash);
+      if (target) for (const g of target.querySelectorAll<HTMLDetailsElement>('.group')) g.open = true;
+      sync();
+    };
+    addEventListener('hashchange', unfold);
+    unfold();
+  }
+</script>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+  .index {
+    position: sticky;
+    top: 1.5rem;
+    font-size: 0.9rem;
+  }
+  .index-label {
+    margin: 0 0 0.6rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .index ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-left: 1px solid var(--line);
+  }
+  .index a {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.35rem 0 0.35rem 0.9rem;
+    margin-left: -1px;
+    border-left: 1px solid transparent;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  }
+  .index a:hover {
+    color: var(--text);
+    border-left-color: var(--accent);
+  }
+  .index a span {
+    color: var(--faint);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .expand {
+    margin-top: 1rem;
+    font: inherit;
+    font-size: 0.8rem;
+    padding: 0.3rem 0.7rem;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .expand:hover {
+    color: var(--text);
+  }
+  .expand[hidden] {
+    display: none;
+  }
+
+  .discipline {
+    scroll-margin-top: 1.5rem;
+    padding-bottom: 2.25rem;
+  }
+  .discipline + .discipline {
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+  .discipline h2 {
+    margin: 0 0 0.9rem;
+    font-size: 1.7rem;
+    font-weight: 500;
+  }
+  .d-count {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--faint);
+    vertical-align: 0.3em;
+    margin-left: 0.3rem;
+  }
+  .groups {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+  }
+  .groups > li {
+    border-bottom: 1px solid var(--line);
+  }
+  summary {
+    display: grid;
+    grid-template-columns: 4.6rem minmax(0, 1fr) auto auto;
+    gap: 0.75rem;
+    align-items: baseline;
+    padding: 0.85rem 0.25rem;
+    cursor: pointer;
+    list-style: none;
+    transition: background var(--dur) var(--ease);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover {
+    background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+  }
+  .badge {
+    justify-self: start;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .badge.course {
+    color: var(--accent);
+  }
+  .g-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    line-height: 1.3;
+  }
+  .g-count {
+    font-size: 0.8rem;
+    color: var(--faint);
+    font-variant-numeric: tabular-nums;
+  }
+  .chev {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-right: 1.5px solid var(--muted);
+    border-bottom: 1.5px solid var(--muted);
+    transform: translateY(-0.15rem) rotate(45deg);
+    transition: transform 200ms var(--ease);
+  }
+  details[open] .chev {
+    transform: translateY(0.05rem) rotate(-135deg);
+  }
+  .g-body {
+    padding: 0 0.25rem 1rem 5.35rem;
+  }
+  .g-desc {
+    margin: 0 0 0.6rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .g-desc a {
+    margin-left: 0.6rem;
+    white-space: nowrap;
+  }
+  .notes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .notes li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem;
+    align-items: baseline;
+    padding-block: 0.4rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .notes li + li {
+    border-top: 1px dashed var(--line);
+  }
+  .notes a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .notes a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  .notes time {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--faint);
+  }
+
+  @media (max-width: 820px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .index {
+      position: static;
+    }
+    .index ol {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem 1rem;
+      border-left: 0;
+    }
+    .index a {
+      padding: 0.2rem 0;
+      border-left: 0;
+      margin: 0;
+      gap: 0.35rem;
+    }
+    summary {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 0.2rem 0.75rem;
+    }
+    .badge {
+      grid-column: 1 / -1;
+    }
+    .g-body {
+      padding-left: 0.25rem;
+    }
+  }
+</style>

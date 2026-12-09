@@ -2,7 +2,6 @@
 title: Categorical variable's representation and interpretation
 description: one-way table, two-way table, bar graph, distribution
 publishedAt: '2022-03-11'
-kind: notes
 topics:
 - Mathematics
 language: ko

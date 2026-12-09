@@ -2,7 +2,6 @@
 title: Batch vs Mini batch vs Stochastic
 description: Batch size
 publishedAt: '2021-12-09'
-kind: notes
 topics:
 - Deep Learning
 language: ko

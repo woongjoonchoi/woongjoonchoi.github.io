@@ -2,12 +2,12 @@
 title: Metaverse Introductions
 description: What is MR,XR?
 publishedAt: '2021-11-28'
-kind: notes
 topics:
 - Essay
 language: ko
 draft: false
 legacyUrl: /none/what-is-metaverse/
+area: ideas-essays
 ---
 
 메타버스(metaverse)에 대해 긍정적으로 생각하면서 , 이 technology에 대해 굉장히 관심이 많습니다. 제가 여러 훌륭한 youtube 컨텐츠를 보면서 제가 메타버스를 무엇이라 생각하는지를 적어보겠습니다. 이번 글은 시각적인 예가 도움이 많이 될거 같아서 동영상 링크와 사진을 많이 첨부했습니다.

@@ -2,7 +2,6 @@
 title: 'Residual Network : intuition'
 description: ResNet Intuition
 publishedAt: '2022-03-26'
-kind: notes
 topics:
 - Deep Learning
 language: ko

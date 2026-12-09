@@ -2,7 +2,6 @@
 title: Array Rotation Program
 description: Array Rotation problem in geeksforgeeks
 publishedAt: '2022-02-06'
-kind: notes
 topics:
 - Algorithms
 language: ko

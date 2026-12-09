@@ -2,7 +2,6 @@
 title: Resource ManageMent
 description: Pattern in Resource Mangement
 publishedAt: '2022-01-18'
-kind: notes
 topics:
 - Software Engineering
 language: ko

@@ -2,7 +2,6 @@
 title: 임의의 숫자의 parameter를 가진 FeedForward Network의 일반항을 정의하고 vectorize하는 과정을 수식으로 도출해보자
 description: Mathematical view
 publishedAt: '2023-12-30'
-kind: notes
 topics:
 - Deep Learning
 language: ko

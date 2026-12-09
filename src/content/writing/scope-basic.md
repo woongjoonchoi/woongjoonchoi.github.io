@@ -2,7 +2,6 @@
 title: Python Scope
 description: Scope
 publishedAt: '2021-12-31'
-kind: notes
 topics:
 - Python
 series: python-scope-and-names

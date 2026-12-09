@@ -2,7 +2,6 @@
 title: State Retention Compare
 description: Summary
 publishedAt: '2022-02-17'
-kind: notes
 topics:
 - Python
 series: python-scope-and-names

@@ -2,7 +2,6 @@
 title: Topological Ordering
 description: DAG or Cycle
 publishedAt: '2024-04-19'
-kind: notes
 topics:
 - Algorithms
 language: ko

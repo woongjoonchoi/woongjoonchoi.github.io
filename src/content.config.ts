@@ -10,8 +10,8 @@ const writing = defineCollection({
     description: z.string().optional(),
     publishedAt: z.coerce.date(),
     updatedAt: z.coerce.date().optional(),
-    /** notes: definitions, derivations and examples gathered while studying. blog: one complete argument. */
-    kind: z.enum(['notes', 'blog']).default('notes'),
+    /** Writing area, defined in src/data/areas.ts. Most posts are learning notes. */
+    area: z.enum(['learning-notes', 'research-maps', 'paper-notes', 'ideas-essays']).default('learning-notes'),
     topics: z.array(z.string()).default([]),
     /** Series slug, defined in src/site.config.ts. */
     series: z.string().optional(),

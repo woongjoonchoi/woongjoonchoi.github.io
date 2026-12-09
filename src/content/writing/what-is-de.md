@@ -2,7 +2,6 @@
 title: Data Engineering 개요
 description: Data Engineering,DataLake,Data Warehouse란?
 publishedAt: '2021-11-14'
-kind: notes
 topics:
 - Data
 language: ko

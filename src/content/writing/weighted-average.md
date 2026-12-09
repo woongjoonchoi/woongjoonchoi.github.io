@@ -2,7 +2,6 @@
 title: Exponentially Weighted Average and Momentum
 description: Momentum and Exponentially Weighted Average
 publishedAt: '2022-01-03'
-kind: notes
 topics:
 - Deep Learning
 language: ko

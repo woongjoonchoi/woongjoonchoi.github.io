@@ -2,7 +2,6 @@
 title: Network layer device :Rotuer
 description: Network System device at Network Layer
 publishedAt: '2022-02-28'
-kind: notes
 topics:
 - Networking
 series: computer-networking

@@ -2,7 +2,6 @@
 title: Polynomial Regression
 description: Standford ML
 publishedAt: '2022-06-02'
-kind: notes
 topics:
 - Machine Learning
 language: ko

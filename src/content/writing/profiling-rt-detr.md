@@ -1,8 +1,7 @@
 ---
 title: Profiling using Nvidia Nsight Tools
-description: Profiling with Nvidia Nsight tools
+description: 'RT-DETR 모델을 예로 Nsight Systems와 Nsight Compute로 GPU 실행의 병목을 찾는 과정.'
 publishedAt: '2024-11-11'
-kind: notes
 topics:
 - GPU Programming
 - Deep Learning

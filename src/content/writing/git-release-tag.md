@@ -2,7 +2,6 @@
 title: software release를 관리할려면 git에서는 tag를 사용한다.
 description: tag and release
 publishedAt: '2022-02-01'
-kind: notes
 topics:
 - Software Engineering
 series: git-and-ci

@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { site } from '../site.config';
+import { ui, localize, counterpart, type Lang } from '../i18n';
 
 interface Props {
   title?: string;
@@ -8,14 +9,39 @@ interface Props {
   /** og:type — 'article' for posts. */
   type?: 'website' | 'article';
   publishedAt?: Date;
-  lang?: string;
+  /** Interface language of the page. */
+  lang?: Lang;
+  /**
+   * True for pages that exist in both languages (/x/ and /ko/x/). Other pages — posts, series,
+   * 404 — have one URL; on those the menu follows the visitor's saved language instead.
+   */
+  bilingual?: boolean;
+  noindex?: boolean;
 }
 
-const { title, description = site.description, type = 'website', publishedAt, lang = site.locale } = Astro.props;
+const { title, description = site.description, type = 'website', publishedAt, lang = 'en', bilingual = false, noindex = false } = Astro.props;
+const t = ui[lang];
 const pageTitle = title ? `${title} · ${site.name}` : site.name;
 const canonical = new URL(Astro.url.pathname, site.url).href;
 const path = Astro.url.pathname;
-const isCurrent = (href: string) => path === href || path.startsWith(href);
+const isCurrent = (href: string) => !href.includes('#') && href !== '/' && (path === href || path.startsWith(href));
+// Publications and CV appear only when there is something real to link to.
+const nav = site.nav
+  .filter((item) => !item.when || (item.when === 'publications' ? site.publications.length > 0 : Boolean(site.about.cv)))
+  .map((item) => {
+    const external = item.when === 'cv';
+    const href = external ? site.about.cv! : item.href;
+    return {
+      ...item,
+      href: external ? href : localize(lang, href),
+      en: { label: ui.en.nav[item.key], href },
+      ko: { label: ui.ko.nav[item.key], href: external ? href : localize('ko', href) },
+    };
+  });
+const alt = bilingual ? counterpart(path) : null;
+const enPath = bilingual ? (lang === 'en' ? path : alt!) : null;
+const koPath = bilingual ? (lang === 'ko' ? path : alt!) : null;
+const home = localize(lang, '/');
 ---
 
 <!doctype html>
@@ -26,6 +52,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={site.name} href="/feed.xml" />
     <link rel="sitemap" href="/sitemap.xml" />
@@ -36,15 +63,37 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
     <meta property="og:site_name" content={site.name} />
     {publishedAt && <meta property="article:published_time" content={publishedAt.toISOString()} />}
     <meta name="twitter:card" content="summary" />
-    <meta name="theme-color" content="#f7f7f4" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1c1a17" media="(prefers-color-scheme: dark)" />
+    {
+      bilingual && (
+        <>
+          <link rel="alternate" hreflang="en" href={new URL(enPath!, site.url).href} />
+          <link rel="alternate" hreflang="ko" href={new URL(koPath!, site.url).href} />
+          <link rel="alternate" hreflang="x-default" href={new URL(enPath!, site.url).href} />
+        </>
+      )
+    }
     <script is:inline>
-      // Apply a saved theme before first paint; otherwise the system preference applies via CSS.
+      // Runs in <head>, before the first paint, so a saved theme never flashes the other one.
+      // With nothing saved, the system preference applies through CSS.
       try {
         const t = localStorage.getItem('theme');
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
       } catch {}
     </script>
+    {
+      bilingual && (
+        <script is:inline define:vars={{ alt, lang }}>
+          // A language the visitor chose before (with the switch) wins over the URL's default.
+          // Nothing is decided from the browser language.
+          try {
+            const chosen = localStorage.getItem('lang');
+            if ((chosen === 'en' || chosen === 'ko') && chosen !== lang) location.replace(alt + location.search + location.hash);
+          } catch {}
+        </script>
+      )
+    }
     {
       site.analyticsId && (
         <>
@@ -63,24 +112,56 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
     <slot name="head" />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">{t.skip}</a>
     <header class="site-header">
       <div class="container header-inner">
-        <a class="site-name" href="/" aria-current={path === '/' ? 'page' : undefined}>{site.name}</a>
-        <nav aria-label="Main">
+        <a class="site-name" href={home} aria-current={path === home ? 'page' : undefined} data-en-href="/" data-ko-href="/ko/"
+          >{site.name}</a
+        >
+        <nav class="main-nav" aria-label="Main">
           <ul>
             {
-              site.nav.map((item) => (
+              nav.map((item) => (
                 <li>
-                  <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
-                    {item.label}
+                  <a
+                    href={item.href}
+                    aria-current={isCurrent(item.href) ? 'page' : undefined}
+                    data-en-href={item.en.href}
+                    data-en-label={item.en.label}
+                    data-ko-href={item.ko.href}
+                    data-ko-label={item.ko.label}
+                  >
+                    {t.nav[item.key]}
                   </a>
                 </li>
               ))
             }
           </ul>
         </nav>
-        <button class="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme" hidden>
+        <div class="lang-switch" role="group" aria-label={t.language}>
+          {
+            bilingual ? (
+              <>
+                <a href={enPath} hreflang="en" lang="en" data-set-lang="en" aria-current={lang === 'en' ? 'true' : undefined}>
+                  EN
+                </a>
+                <a href={koPath} hreflang="ko" lang="ko" data-set-lang="ko" aria-current={lang === 'ko' ? 'true' : undefined}>
+                  한
+                </a>
+              </>
+            ) : (
+              <>
+                <button type="button" lang="en" data-set-lang="en" aria-pressed="true" title="English menu">
+                  EN
+                </button>
+                <button type="button" lang="ko" data-set-lang="ko" aria-pressed="false" title="한국어 메뉴">
+                  한
+                </button>
+              </>
+            )
+          }
+        </div>
+        <button class="theme-toggle" type="button" aria-label={t.theme} title={t.themeTitle} hidden>
           <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
             <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
             <path
@@ -100,6 +181,29 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
         </button>
       </div>
     </header>
+    {
+      !bilingual && (
+        <script is:inline>
+          // Single-language pages (posts, series): show the menu in the saved interface language.
+          (function () {
+            var chosen = 'en';
+            try {
+              chosen = localStorage.getItem('lang') === 'ko' ? 'ko' : 'en';
+            } catch (e) {}
+            window.__applyMenuLang = function (l) {
+              document.querySelectorAll('.main-nav a, .site-name').forEach(function (a) {
+                if (a.dataset[l + 'Href']) a.setAttribute('href', a.dataset[l + 'Href']);
+                if (a.dataset[l + 'Label']) a.textContent = a.dataset[l + 'Label'];
+              });
+              document.querySelectorAll('.lang-switch [data-set-lang]').forEach(function (b) {
+                b.setAttribute('aria-pressed', String(b.dataset.setLang === l));
+              });
+            };
+            if (chosen === 'ko') window.__applyMenuLang('ko');
+          })();
+        </script>
+      )
+    }
 
     <main id="main">
       <slot />
@@ -107,7 +211,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
 
     <footer class="site-footer">
       <div class="container footer-inner">
-        <span>© {new Date().getFullYear()} {site.name}</span>
+        <span><span class="footer-name">{site.name}</span> · {t.footerTag}</span>
         <ul>
           {
             site.links.map((l) => (
@@ -121,6 +225,19 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
     </footer>
 
     <script>
+      // Language switch: remember the choice. On two-language pages the links navigate; on
+      // single-language pages the buttons only change the menu.
+      for (const el of document.querySelectorAll<HTMLElement>('.lang-switch [data-set-lang]')) {
+        el.addEventListener('click', () => {
+          const l = el.dataset.setLang!;
+          try {
+            localStorage.setItem('lang', l);
+          } catch {}
+          const apply = (window as unknown as { __applyMenuLang?: (l: string) => void }).__applyMenuLang;
+          if (el instanceof HTMLButtonElement && apply) apply(l);
+        });
+      }
+
       const button = document.querySelector<HTMLButtonElement>('.theme-toggle');
       if (button) {
         const root = document.documentElement;
@@ -129,6 +246,8 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
         const sync = () => button.setAttribute('aria-pressed', String(current() === 'dark'));
         button.hidden = false;
         sync();
+        // Until the visitor chooses, follow changes to the system setting.
+        matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sync);
         button.addEventListener('click', () => {
           const next = current() === 'dark' ? 'light' : 'dark';
           root.dataset.theme = next;
@@ -153,8 +272,11 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
     min-height: 4rem;
   }
   .site-name {
-    font-weight: 650;
-    letter-spacing: -0.01em;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-style: italic;
+    font-weight: 450;
+    letter-spacing: -0.005em;
     color: var(--text);
     text-decoration: none;
     margin-right: auto;
@@ -177,9 +299,40 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
   nav a:hover {
     color: var(--text);
   }
+  nav a {
+    transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  }
   nav a[aria-current='page'] {
     color: var(--text);
-    border-bottom-color: var(--text);
+    border-bottom-color: var(--accent);
+  }
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.1rem;
+    font-size: 0.82rem;
+  }
+  .lang-switch a,
+  .lang-switch button {
+    font: inherit;
+    padding: 0.25rem 0.4rem;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--faint);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+  }
+  .lang-switch a:hover,
+  .lang-switch button:hover {
+    color: var(--text);
+  }
+  .lang-switch [aria-current='true'],
+  .lang-switch [aria-pressed='true'] {
+    color: var(--text);
+    background: var(--code-bg);
+    cursor: default;
   }
   .theme-toggle {
     display: inline-grid;
@@ -235,6 +388,12 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
     color: var(--muted);
   }
   .footer-inner a:hover {
+    color: var(--text);
+  }
+  .footer-name {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.05em;
     color: var(--text);
   }
 

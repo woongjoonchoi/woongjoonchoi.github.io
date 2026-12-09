@@ -2,7 +2,6 @@
 title: How to state retention in nested scope
 description: Nested Scope
 publishedAt: '2022-01-25'
-kind: notes
 topics:
 - Python
 series: python-scope-and-names

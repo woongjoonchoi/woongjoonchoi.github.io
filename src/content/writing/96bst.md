@@ -2,7 +2,6 @@
 title: LeetCode 96 unique BST
 description: LeetCode 96
 publishedAt: '2021-12-04'
-kind: notes
 topics:
 - Algorithms
 language: ko

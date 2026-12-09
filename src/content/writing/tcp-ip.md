@@ -2,7 +2,6 @@
 title: TCP/IP 5 layer model
 description: Networking MOdel
 publishedAt: '2022-01-26'
-kind: notes
 topics:
 - Networking
 series: computer-networking

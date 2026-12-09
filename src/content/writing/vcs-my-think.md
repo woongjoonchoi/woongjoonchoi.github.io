@@ -2,7 +2,6 @@
 title: What is VCS
 description: VCS and git
 publishedAt: '2022-01-08'
-kind: notes
 topics:
 - Software Engineering
 series: git-and-ci

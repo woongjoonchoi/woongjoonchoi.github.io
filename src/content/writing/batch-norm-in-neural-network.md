@@ -2,7 +2,6 @@
 title: Batch Norm in Neural Network Training and Test
 description: Practical batch norm in neural net
 publishedAt: '2021-12-13'
-kind: notes
 topics:
 - Deep Learning
 language: ko

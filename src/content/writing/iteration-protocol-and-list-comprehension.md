@@ -2,7 +2,6 @@
 title: Python Iteration Protocol, List Comprehension
 description: iteration details
 publishedAt: '2024-07-05'
-kind: notes
 topics:
 - Python
 language: ko

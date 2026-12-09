@@ -2,7 +2,6 @@
 title: Train,Dev,Test의 error를 어떻게 해석해야 할까요?
 description: ML Project structing
 publishedAt: '2024-01-11'
-kind: notes
 topics:
 - Deep Learning
 series: deep-learning-specialization

@@ -2,7 +2,6 @@
 title: Recursion vs Iteration
 description: Recursion , Iteratoin
 publishedAt: '2022-01-12'
-kind: notes
 topics:
 - Algorithms
 language: ko

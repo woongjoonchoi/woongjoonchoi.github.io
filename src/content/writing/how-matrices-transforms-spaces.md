@@ -2,7 +2,6 @@
 title: Matrices in linear Algebra:operating on vectors
 description: What Matriceeis does on vectors?
 publishedAt: '2021-11-19'
-kind: notes
 topics:
 - Mathematics
 language: en

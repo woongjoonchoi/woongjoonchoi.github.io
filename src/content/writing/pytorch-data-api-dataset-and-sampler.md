@@ -2,7 +2,6 @@
 title: 'Pytorch data api : sampler and dataset style'
 description: Pytorch에서 dataset and data sampler
 publishedAt: '2022-03-10'
-kind: notes
 topics:
 - Deep Learning
 - PyTorch

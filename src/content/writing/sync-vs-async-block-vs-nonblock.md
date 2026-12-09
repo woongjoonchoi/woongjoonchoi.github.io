@@ -3,7 +3,6 @@ title: 'Synchronize,Asynchronize  vs  Non-blocking,Blocking  : Synchronize와 Bl
   같은거 아닌가?'
 description: I/O , CPu overlaping
 publishedAt: '2024-01-24'
-kind: notes
 topics:
 - Software Engineering
 language: ko

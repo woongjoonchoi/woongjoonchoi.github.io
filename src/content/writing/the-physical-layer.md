@@ -2,7 +2,6 @@
 title: The Phyiscal Layer
 description: TCP 5 layer model-phyiscal
 publishedAt: '2022-10-03'
-kind: notes
 topics:
 - Networking
 series: computer-networking

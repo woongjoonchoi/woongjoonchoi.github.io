@@ -2,7 +2,6 @@
 title: Data Loading into Bigquery
 description: GCP Bigquery
 publishedAt: '2021-12-11'
-kind: notes
 topics:
 - Data
 language: ko

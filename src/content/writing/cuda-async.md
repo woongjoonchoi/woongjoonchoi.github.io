@@ -1,8 +1,7 @@
 ---
 title: Asynchronous in CUDA
-description: What is Async in CUDA ?
+description: 'CUDA 문서의 asynchronous는 컴퓨터 과학의 비동기와 같은 뜻일까. Host–device 동시 실행, kernel 동시 실행, 전송과 연산의 overlap으로 살펴본다.'
 publishedAt: '2024-11-26'
-kind: notes
 topics:
 - GPU Programming
 - Deep Learning

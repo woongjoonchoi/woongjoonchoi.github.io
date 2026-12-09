@@ -2,7 +2,6 @@
 title: 'Convolution Neural Network : intuition'
 description: Convolution Intuition
 publishedAt: '2022-02-13'
-kind: notes
 topics:
 - Deep Learning
 language: ko

@@ -2,7 +2,6 @@
 title: Batch Norm introduction
 description: Batch Norm intro
 publishedAt: '2021-12-10'
-kind: notes
 topics:
 - Deep Learning
 language: ko

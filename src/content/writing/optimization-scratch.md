@@ -2,7 +2,6 @@
 title: Optimization Assignment from scratch
 description: DeepLearning.ai Dls Optimization
 publishedAt: '2022-01-30'
-kind: notes
 topics:
 - Deep Learning
 series: deep-learning-specialization

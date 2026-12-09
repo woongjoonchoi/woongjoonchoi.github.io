@@ -1,0 +1,47 @@
+---
+/** A Writing area as a plain list, or an honest empty state. */
+import Base from '../../layouts/Base.astro';
+import PostList from '../PostList.astro';
+import AreaHeader from './AreaHeader.astro';
+import { areas, type AreaId } from '../../data/areas';
+import { getPosts } from '../../lib/writing';
+import { ui, localize, type Lang } from '../../i18n';
+
+interface Props {
+  area: AreaId;
+  lang: Lang;
+}
+const { area, lang } = Astro.props;
+const t = ui[lang];
+const info = areas.find((a) => a.id === area)!;
+const posts = (await getPosts()).filter((p) => p.data.area === area);
+---
+
+<Base title={info.title} description={info.description[lang]} lang={lang} bilingual>
+  <div class="container">
+    <AreaHeader area={area} count={posts.length} lang={lang} />
+    <div class="body">
+      {
+        posts.length > 0 ? (
+          <PostList posts={posts} lang={lang} />
+        ) : (
+          <p class="empty">
+            {info.empty[lang]} {t.area.emptyTail} <a href={localize(lang, '/writing/learning-notes/')}>Learning Notes</a>.
+          </p>
+        )
+      }
+    </div>
+  </div>
+</Base>
+
+<style>
+  .body {
+    max-width: var(--measure);
+  }
+  .empty {
+    margin: 0;
+    padding: 1.5rem 0;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+</style>

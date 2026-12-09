@@ -1,10 +1,11 @@
 ---
 title: PyTorch tutorial-tensor tutorial
 publishedAt: '2012-12-04'
-kind: notes
 language: ko
 draft: false
 legacyUrl: /PyTorch-tutorial-tensor-tutorial/
+topics:
+  - Deep Learning
 ---
 
 Pytorch의 기본적인 코드들을 고민하지 않고 의식하지 않고 사용하기 위해 반복연습이 중요하다 느꼈습니다. 따라서, torch 튜토리얼을 진행하게 되었습니다.Pytorch 공식 튜토리얼을 진행하면서 추가적으로 알게된 사실들을 적습니다 .

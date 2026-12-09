@@ -2,7 +2,6 @@
 title: Programmers[weekly3]
 description: 프로그래머스 위클리 3주차
 publishedAt: '2021-11-18'
-kind: notes
 topics:
 - Algorithms
 language: en

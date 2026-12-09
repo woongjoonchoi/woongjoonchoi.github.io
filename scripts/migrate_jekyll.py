@@ -3,7 +3,8 @@
 usage: python3 -I scripts/migrate_jekyll.py <jekyll_posts_dir> <out_dir> [live_urls.txt]
 
 For each dated post it writes <out_dir>/<slug>.md with the new metadata schema
-(title, description, publishedAt, kind, topics, series, language, draft, legacyUrl)
+(title, description, publishedAt, topics, series, language, draft, legacyUrl;
+area defaults to learning-notes)
 and normalizes kramdown-specific markup. If live_urls.txt (one path per line, from
 the old sitemap) is given, every computed legacy URL is checked against it.
 """
@@ -168,7 +169,6 @@ for root, _, files in os.walk(src):
             'title': title,
             'description': str(fm.get('excerpt') or '').strip() or None,
             'publishedAt': f'{y}-{mo}-{d}',
-            'kind': 'notes',
             'topics': topics,
             'series': series,
             'language': 'ko' if hangul_ratio(body) > 0.15 else 'en',

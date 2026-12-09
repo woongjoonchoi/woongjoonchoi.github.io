@@ -2,7 +2,6 @@
 title: 'Convolution Neural Network : Variation'
 description: Convolution Variation
 publishedAt: '2024-04-25'
-kind: notes
 topics:
 - Deep Learning
 language: ko

@@ -8,8 +8,27 @@ interface Props {
   /** Map from item label to a URL of related writing. Items without an entry render as plain text. */
   links?: Record<string, string>;
   caption?: boolean;
+  lang?: 'en' | 'ko';
 }
-const { links = {}, caption = true } = Astro.props;
+const { links = {}, caption = true, lang = 'en' } = Astro.props;
+const t = {
+  en: {
+    workloads: 'Computational workloads',
+    systems: 'Systems perspectives',
+    hardware: 'Hardware constraints',
+    resources: 'compute · memory · communication',
+    caption: 'Workloads and systems perspectives are related as groups through one design question, not item by item.',
+    hidden: 'Research map',
+  },
+  ko: {
+    workloads: '계산 대상',
+    systems: '시스템 관점',
+    hardware: '하드웨어 제약',
+    resources: '연산 · 메모리 · 통신',
+    caption: '계산 대상과 시스템 관점은 항목끼리 짝지어지지 않고, 하나의 설계 질문을 통해 묶음 단위로 연결됩니다.',
+    hidden: '연구 지도',
+  },
+}[lang];
 
 const workloads = ['Physics & Simulation', 'Graphics', 'Probabilistic Computing', 'Deep Learning'];
 const systems = ['Compilers', 'Runtimes', 'Operating Systems', 'Distributed Systems'];
@@ -17,9 +36,9 @@ const systems = ['Compilers', 'Runtimes', 'Operating Systems', 'Distributed Syst
 
 <figure class="map" aria-labelledby="map-caption">
   <div class="map-grid">
-    <section class="group" aria-label="Computational workloads">
-      <h3>Computational workloads</h3>
-      <ul>
+    <section class="group" aria-label={t.workloads}>
+      <h3>{t.workloads}</h3>
+      <ul lang="en">
         {workloads.map((w) => <li>{links[w] ? <a href={links[w]}>{w}</a> : <span>{w}</span>}</li>)}
       </ul>
     </section>
@@ -38,24 +57,24 @@ const systems = ['Compilers', 'Runtimes', 'Operating Systems', 'Distributed Syst
       <svg class="v" viewBox="0 0 16 40"><path d="M8 5v30M3 9l5-6 5 6M3 31l5 6 5-6"></path></svg>
     </div>
 
-    <section class="group" aria-label="Systems perspectives">
-      <h3>Systems perspectives</h3>
-      <ul>
+    <section class="group" aria-label={t.systems}>
+      <h3>{t.systems}</h3>
+      <ul lang="en">
         {systems.map((s) => <li>{links[s] ? <a href={links[s]}>{s}</a> : <span>{s}</span>}</li>)}
       </ul>
     </section>
   </div>
   <p class="constraints">
-    <span>Hardware constraints</span> compute · memory · communication
+    <span>{t.hardware}</span> {t.resources}
   </p>
   {
     caption && (
       <figcaption id="map-caption">
-        Workloads and systems perspectives are related as groups through one design question, not item by item.
+        {t.caption}
       </figcaption>
     )
   }
-  {!caption && <figcaption id="map-caption" class="visually-hidden">Research map</figcaption>}
+  {!caption && <figcaption id="map-caption" class="visually-hidden">{t.hidden}</figcaption>}
 </figure>
 
 <style>

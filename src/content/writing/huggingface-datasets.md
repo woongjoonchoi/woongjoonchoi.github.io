@@ -2,7 +2,6 @@
 title: Huggingface:Datasets
 description: Huggingface Datasets
 publishedAt: '2021-12-25'
-kind: notes
 topics:
 - Deep Learning
 - NLP

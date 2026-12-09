@@ -2,7 +2,6 @@
 title: Determinant and Inverse in terms of geometry and function
 description: 3Blue1Brown Linear Algebra :Lec 06~07
 publishedAt: '2024-07-09'
-kind: notes
 topics:
 - Mathematics
 language: ko

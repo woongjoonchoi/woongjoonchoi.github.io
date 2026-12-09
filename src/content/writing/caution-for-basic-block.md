@@ -2,7 +2,6 @@
 title: 기본 알고리즘의 중요성
 description: 이를 수정하게 되면 무슨일이 발생하는가
 publishedAt: '2021-11-24'
-kind: notes
 topics:
 - Algorithms
 language: ko

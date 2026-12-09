@@ -2,7 +2,6 @@
 title: Nas from scratch using Optuna
 description: Boostcampai model optimzation practical
 publishedAt: '2021-12-02'
-kind: notes
 topics:
 - Machine Learning
 language: ko

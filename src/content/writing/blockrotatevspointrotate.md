@@ -2,7 +2,6 @@
 title: 블록중심회전 vs 점 중심회전
 description: 프로그래머스 위클리 3주차에서 알게된 사실
 publishedAt: '2021-11-22'
-kind: notes
 topics:
 - Algorithms
 language: ko

@@ -2,7 +2,6 @@
 title: Transfer Learning,Multitask learning, end-to-end Learning
 description: ML Project structing
 publishedAt: '2024-03-28'
-kind: notes
 topics:
 - Deep Learning
 series: deep-learning-specialization

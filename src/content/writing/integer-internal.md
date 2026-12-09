@@ -2,7 +2,6 @@
 title: Integer Internal Implementation after 3.12
 description: Python Intger Internal
 publishedAt: '2024-01-21'
-kind: notes
 topics:
 - Python
 language: ko

@@ -2,7 +2,6 @@
 title: Vector,Matrix,Linear Transformation
 description: 3Blue1Brown Linear Algebra :Lec 01~05
 publishedAt: '2024-04-22'
-kind: notes
 topics:
 - Mathematics
 language: ko

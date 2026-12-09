@@ -1,6 +1,6 @@
 ---
 import type { MarkdownHeading } from 'astro';
-import katex from 'katex';
+import { inlineMath } from '../lib/inline-math';
 
 interface Props {
   headings: MarkdownHeading[];
@@ -9,16 +9,7 @@ interface Props {
 const items = Astro.props.headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 
 // Headings with math arrive as text with $TeX$ segments (see src/lib/rehype-heading-math.mjs).
-const label = (text: string) =>
-  text
-    .split(/(\$[^$]+\$)/)
-    .map((part) =>
-      /^\$[^$]+\$$/.test(part)
-        ? katex.renderToString(part.slice(1, -1), { throwOnError: false, strict: 'ignore' })
-        : part.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!),
-    )
-    .join('')
-    .trim();
+const label = inlineMath;
 ---
 
 {

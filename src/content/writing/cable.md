@@ -2,7 +2,6 @@
 title: Network Cable
 description: Networking Cable
 publishedAt: '2022-02-03'
-kind: notes
 topics:
 - Networking
 series: computer-networking

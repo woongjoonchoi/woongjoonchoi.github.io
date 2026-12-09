@@ -2,7 +2,6 @@
 title: git에서의 merge pattern
 description: branch and merge basic
 publishedAt: '2022-02-14'
-kind: notes
 topics:
 - Software Engineering
 series: git-and-ci

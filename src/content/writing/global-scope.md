@@ -2,7 +2,6 @@
 title: Python Global Statement and Gloal scope is dangerous
 description: Global Scope
 publishedAt: '2022-01-23'
-kind: notes
 topics:
 - Python
 series: python-scope-and-names

@@ -2,7 +2,6 @@
 title: Move Blog to Jekyll
 description: Blog를 tistory에서 Jekyll로 옮긴 이유
 publishedAt: '2021-10-29'
-kind: notes
 topics:
 - Software Engineering
 language: en

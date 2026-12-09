@@ -1,8 +1,7 @@
 ---
-title: Efficient Attention
-description: Fused Kernel
+title: 'Efficient Attention: Online Softmax에서 FlashAttention까지'
+description: 'Self-Attention과 수학적으로 같은 결과를 더 적은 메모리로 계산하는 과정. Safe·Online Softmax에서 FlashAttention의 forward·backward까지.'
 publishedAt: '2025-03-07'
-kind: notes
 topics:
 - GPU Programming
 - Deep Learning

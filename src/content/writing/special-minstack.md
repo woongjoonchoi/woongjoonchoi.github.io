@@ -2,7 +2,6 @@
 title: Special Stalck
 description: Special Stack
 publishedAt: '2022-02-18'
-kind: notes
 topics:
 - Algorithms
 language: ko

@@ -2,7 +2,6 @@
 title: Flask:Sentiment Classifier tutorial
 description: Huggingface Deployment using Flask
 publishedAt: '2021-12-05'
-kind: notes
 topics:
 - Deep Learning
 - NLP

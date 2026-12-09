@@ -2,7 +2,6 @@
 title: Module and Package
 description: Module and Package
 publishedAt: '2021-12-26'
-kind: notes
 topics:
 - Python
 series: python-scope-and-names

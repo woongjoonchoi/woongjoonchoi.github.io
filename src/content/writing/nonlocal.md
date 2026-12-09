@@ -2,7 +2,6 @@
 title: Nonlocal statement에 대한 심화설명.PEP와 Python Docs의 내용을 참조해서 알아보자
 description: Nonlocal이 preassgin이 되어야만 했던 이유
 publishedAt: '2022-02-05'
-kind: notes
 topics:
 - Python
 series: python-scope-and-names

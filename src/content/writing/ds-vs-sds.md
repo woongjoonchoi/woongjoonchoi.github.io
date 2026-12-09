@@ -2,7 +2,6 @@
 title: 정해진 데이터 vs 임의의 데이터 집합
 description: 자료구조와 그 operation에 대해서
 publishedAt: '2021-12-03'
-kind: notes
 topics:
 - Algorithms
 language: ko

@@ -2,7 +2,6 @@
 title: BigQuery Access Control
 description: GCP Bigquery
 publishedAt: '2021-11-26'
-kind: notes
 topics:
 - Data
 language: ko

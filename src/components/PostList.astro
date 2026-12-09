@@ -1,14 +1,18 @@
 ---
-import { formatDate, isoDate, postUrl, type Post } from '../lib/writing';
+import { isoDate, postUrl, type Post } from '../lib/writing';
 import { slugifyTopic } from '../site.config';
+import { areaTitle } from '../data/areas';
+import { ui, formatDate, type Lang } from '../i18n';
 
 interface Props {
   posts: Post[];
   /** Adds data attributes used by the Writing page filter. */
   filterable?: boolean;
   headingLevel?: 'h2' | 'h3';
+  lang?: Lang;
 }
-const { posts, filterable = false, headingLevel: H = 'h3' } = Astro.props;
+const { posts, filterable = false, headingLevel: H = 'h3', lang = 'en' } = Astro.props;
+const names = ui[lang].language_;
 ---
 
 <ul class="post-list">
@@ -16,7 +20,8 @@ const { posts, filterable = false, headingLevel: H = 'h3' } = Astro.props;
     posts.map((p) => (
       <li
         class="post-row"
-        data-kind={filterable ? p.data.kind : undefined}
+        data-area={filterable ? p.data.area : undefined}
+        data-language={filterable ? p.data.language : undefined}
         data-topics={filterable ? p.data.topics.map(slugifyTopic).join(' ') : undefined}
       >
         <H class="post-title">
@@ -30,12 +35,14 @@ const { posts, filterable = false, headingLevel: H = 'h3' } = Astro.props;
           </p>
         )}
         <p class="post-meta">
-          <span class="kind">{p.data.kind === 'notes' ? 'Notes' : 'Blog'}</span>
+          <span class="kind" lang="en">
+            {areaTitle(p.data.area)}
+          </span>
           {p.data.topics.slice(0, 2).map((t) => (
-            <span>{t}</span>
+            <span lang="en">{t}</span>
           ))}
-          {p.data.language === 'en' && <span>English</span>}
-          <time datetime={isoDate(p.data.publishedAt)}>{formatDate(p.data.publishedAt, 'short')}</time>
+          <span class="language">{names[p.data.language]}</span>
+          <time datetime={isoDate(p.data.publishedAt)}>{formatDate(p.data.publishedAt, lang, 'short')}</time>
         </p>
       </li>
     ))
@@ -104,6 +111,13 @@ const { posts, filterable = false, headingLevel: H = 'h3' } = Astro.props;
   .post-meta .kind {
     color: var(--muted);
     font-weight: 600;
+  }
+  .post-meta .language {
+    padding: 0 0.4rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    font-size: 0.72rem;
+    line-height: 1.5;
   }
   .post-meta time {
     font-variant-numeric: tabular-nums;

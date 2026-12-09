@@ -2,7 +2,6 @@
 title: What is Attention?Why softmax in hidden layer output?
 description: Attention and Explicit Memory
 publishedAt: '2022-01-11'
-kind: notes
 topics:
 - Deep Learning
 language: ko

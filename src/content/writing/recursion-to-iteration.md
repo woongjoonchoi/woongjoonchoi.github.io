@@ -2,7 +2,6 @@
 title: Recursion to Iteration
 description: Recursion , Iteratoin
 publishedAt: '2022-01-16'
-kind: notes
 topics:
 - Algorithms
 language: ko

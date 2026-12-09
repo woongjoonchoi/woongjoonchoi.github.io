@@ -2,7 +2,6 @@
 title: Why  Batch Norm Works
 description: Batch Norm why
 publishedAt: '2021-12-11'
-kind: notes
 topics:
 - Deep Learning
 language: ko

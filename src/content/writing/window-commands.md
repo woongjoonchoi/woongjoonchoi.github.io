@@ -2,7 +2,6 @@
 title: Windows Command
 description: Window
 publishedAt: '2022-01-11'
-kind: notes
 topics:
 - Software Engineering
 language: ko

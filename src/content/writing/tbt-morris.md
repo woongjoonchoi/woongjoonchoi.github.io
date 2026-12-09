@@ -2,7 +2,6 @@
 title: Threaded Binary tree and Morris Traversal
 description: Binary tree
 publishedAt: '2022-01-09'
-kind: notes
 topics:
 - Algorithms
 language: ko

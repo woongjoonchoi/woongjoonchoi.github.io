@@ -2,7 +2,6 @@
 title: Encoder-Decoder(RNN,CNN,attention,self-attention)
 description: Encoder decoder Types
 publishedAt: '2024-07-03'
-kind: notes
 topics:
 - Deep Learning
 language: ko

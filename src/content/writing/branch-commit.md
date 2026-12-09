@@ -2,7 +2,6 @@
 title: 커밋은 무엇이고 ,브랜치는 무엇인가? 약간 디테일하게
 description: Commit and Branch
 publishedAt: '2022-01-29'
-kind: notes
 topics:
 - Software Engineering
 series: git-and-ci

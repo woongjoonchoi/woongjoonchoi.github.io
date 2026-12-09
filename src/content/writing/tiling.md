@@ -1,8 +1,7 @@
 ---
-title: Efficient GEMM
-description: Tiling
+title: 'Efficient GEMM: GPU 메모리 계층과 Tiling'
+description: '행렬 곱셈을 GPU 메모리 계층에 맞추는 방법. Arithmetic intensity와 memory coalescing에서 block·warp·thread tiling까지.'
 publishedAt: '2025-03-07'
-kind: notes
 topics:
 - GPU Programming
 language: ko

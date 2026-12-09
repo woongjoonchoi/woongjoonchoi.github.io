@@ -2,7 +2,6 @@
 title: BackPropagatoin Mathmatical Derivation
 description: FCN backpropagation in Mathematical view
 publishedAt: '2024-03-25'
-kind: notes
 topics:
 - Deep Learning
 language: ko

@@ -164,3 +164,13 @@
   font-size: 0.85em;
   border-bottom: 1px dashed #c0392b;
 }
+
+/* Dark theme: most figures have white backgrounds; take the edge off without changing them. */
+:root[data-theme='dark'] .prose img {
+  filter: brightness(0.88);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .prose img {
+    filter: brightness(0.88);
+  }
+}

@@ -2,7 +2,6 @@
 title: ML landscape
 description: Hands on machinelearning chp1
 publishedAt: '2021-11-22'
-kind: notes
 topics:
 - Machine Learning
 language: ko

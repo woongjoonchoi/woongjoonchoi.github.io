@@ -2,7 +2,6 @@
 title: CI(Continuous Integration)
 description: Continuous integratoin
 publishedAt: '2022-01-01'
-kind: notes
 topics:
 - Software Engineering
 series: git-and-ci

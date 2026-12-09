@@ -2,7 +2,6 @@
 title: 'Huggingface tutorial: Tokenizer summary'
 description: Tokenizer summary
 publishedAt: '2021-12-02'
-kind: notes
 topics:
 - Deep Learning
 - NLP

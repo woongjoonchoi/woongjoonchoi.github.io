@@ -2,7 +2,6 @@
 title: GEMM 임시
 description: I/O , CPu overlaping
 publishedAt: '2025-03-09'
-kind: notes
 topics:
 - GPU Programming
 language: en

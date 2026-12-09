@@ -2,7 +2,6 @@
 title: Huggingface:TrainerCallback
 description: Huggingface TrainerCallback
 publishedAt: '2021-12-14'
-kind: notes
 topics:
 - Deep Learning
 - NLP

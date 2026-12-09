@@ -2,7 +2,6 @@
 title: Quiver:Plot vector
 description: How to plot vectors in pytho?
 publishedAt: '2021-11-19'
-kind: notes
 topics:
 - Data
 language: en

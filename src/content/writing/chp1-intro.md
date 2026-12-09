@@ -2,7 +2,6 @@
 title: Intro,polynominal curve
 description: Pattern Recognition and Machine Learning
 publishedAt: '2021-11-30'
-kind: notes
 topics:
 - Machine Learning
 language: ko

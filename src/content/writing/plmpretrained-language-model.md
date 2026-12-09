@@ -2,7 +2,6 @@
 title: Pretrained Language Model
 description: PLM
 publishedAt: '2021-12-27'
-kind: notes
 topics:
 - Deep Learning
 - NLP

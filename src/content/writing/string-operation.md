@@ -2,7 +2,6 @@
 title: '문자열 조작 : 여러가지 솔루션과 내부구현 비교'
 description: Python String Operation
 publishedAt: '2024-03-31'
-kind: notes
 topics:
 - Python
 language: ko

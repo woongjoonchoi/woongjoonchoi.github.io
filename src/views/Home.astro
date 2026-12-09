@@ -1,0 +1,543 @@
+---
+/** Home: name and introduction, the research map, the four writing areas, selected posts, contact. */
+import 'katex/dist/katex.min.css';
+import Base from '../layouts/Base.astro';
+import ResearchOrbit from '../components/home/ResearchOrbit.astro';
+import { site } from '../site.config';
+import { intro, selected } from '../data/home';
+import { areas, areaUrl, areaTitle } from '../data/areas';
+import { learningTree } from '../data/learning';
+import { getPosts, postUrl, isoDate } from '../lib/writing';
+import { inlineMath } from '../lib/inline-math';
+import { ui, localize, formatDate, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const L = (path: string) => localize(lang, path);
+
+const posts = await getPosts();
+const picks = selected.map((slug) => posts.find((p) => p.id === slug)).filter((p) => p !== undefined);
+const { tree } = learningTree(posts);
+const counts = Object.fromEntries(areas.map((a) => [a.id, posts.filter((p) => p.data.area === a.id).length]));
+const email = site.links.find((l) => l.label === 'Email')!;
+const github = site.links.find((l) => l.label === 'GitHub')!;
+const [s0, what, s1, how, s2] = intro.statement[lang];
+const splitFirst = (s: string) => [s.split(' ')[0], s.slice(s.indexOf(' '))];
+// A Korean particle right after a phrase ('…할지를') must not start a new line: the button is an
+// inline box, so a line may break after it even with keep-all. Glue the particle to the phrase.
+const glue = (s: string) => s.match(/^\S*/)![0];
+const [g1, g2] = [glue(s1), glue(s2)];
+---
+
+<Base description={site.description} lang={lang} bilingual>
+  <div class="container home">
+    <section class="hero" aria-labelledby="name">
+      <div class="hero-text">
+        <p class="kicker">{intro.kicker}</p>
+        <h1 id="name" class="name display">Woongjoon <span>Choi</span></h1>
+        <p class="statement display">
+          {s0}<span class="glue"
+            ><button type="button" class="phrase" data-map-axis="w" aria-describedby="axis-hint"
+              ><em>{splitFirst(what)[0]}</em>{splitFirst(what)[1]}</button
+            >{g1}</span
+          >{s1.slice(g1.length)}<span class="glue"
+            ><button type="button" class="phrase" data-map-axis="l" aria-describedby="axis-hint"
+              ><em>{splitFirst(how)[0]}</em>{splitFirst(how)[1]}</button
+            >{g2}</span
+          >{s2.slice(g2.length)}
+        </p>
+        <span id="axis-hint" class="visually-hidden">{t.home.axisHint}</span>
+        <p class="lead">{intro.lead[lang]}</p>
+        <p class="focus">
+          <span class="focus-label">{t.home.focusLabel}</span>
+          <span aria-hidden="true">·</span>
+          <a href={L('/research/#now')} data-map-key="w:dl" lang="en">{intro.focus}</a>
+        </p>
+        <p class="actions">
+          <a class="link-line" href={L('/research/')}>{t.home.research} <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="link-line" href={L('/writing/')}>{t.home.writing} <span class="arrow" aria-hidden="true">→</span></a>
+        </p>
+      </div>
+      <div class="hero-map">
+        <ResearchOrbit lang={lang} />
+      </div>
+    </section>
+
+    <section class="knowledge" aria-labelledby="knowledge-title">
+      <header class="sec-head">
+        <h2 id="knowledge-title" class="display">{t.home.knowledge}</h2>
+        <p>{t.home.knowledgeSub}</p>
+      </header>
+      <ol class="areas">
+        {
+          areas.map((a, i) => (
+            <li>
+              <a class:list={['area', { primary: i === 0, empty: counts[a.id] === 0 }]} href={L(areaUrl(a.id))}>
+                <span class="area-num display" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span class="area-body">
+                  <span class="area-title display" lang="en">
+                    {a.title}
+                  </span>
+                  <span class="area-desc">{a.description[lang]}</span>
+                  <span class="area-count">
+                    {counts[a.id] > 0
+                      ? a.id === 'learning-notes'
+                        ? t.home.notes(counts[a.id], tree.length)
+                        : t.home.posts(counts[a.id])
+                      : t.home.nothingYet}
+                  </span>
+                </span>
+                <span class="arrow" aria-hidden="true">
+                  →
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="disciplines">
+        <span class="disciplines-label">{t.home.byDiscipline}</span>
+        {
+          tree.map((d) => (
+            <a href={`${L(areaUrl('learning-notes'))}#${d.id}`}>
+              {lang === 'ko' ? d.ko : d.title} <span>{d.count}</span>
+            </a>
+          ))
+        }
+      </p>
+    </section>
+
+    <section class="selected" aria-labelledby="selected-title">
+      <header class="sec-head">
+        <h2 id="selected-title" class="display">{t.home.selected}</h2>
+        <a class="link-line" href={L('/writing/')}>{t.home.allPosts(posts.length)} <span class="arrow" aria-hidden="true">→</span></a>
+      </header>
+      <ol class="picks">
+        {
+          picks.map((p) => (
+            <li class="pick row-link">
+              <h3 class="pick-title display" lang={p.data.language}>
+                <a href={postUrl(p)} set:html={inlineMath(p.data.title)} />
+              </h3>
+              {p.data.description && (
+                <p class="pick-desc" lang={p.data.language} set:html={inlineMath(p.data.description)} />
+              )}
+              <p class="pick-meta">
+                <span lang="en">{areaTitle(p.data.area)}</span>
+                {p.data.topics[0] && <span lang="en">{p.data.topics[0]}</span>}
+                <time datetime={isoDate(p.data.publishedAt)}>{formatDate(p.data.publishedAt, lang, 'short')}</time>
+              </p>
+              <span class="arrow" aria-hidden="true">
+                →
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title" class="contact-label">{t.home.contact}</h2>
+      <p class="contact-links">
+        <a class="link-line" href={email.href}>{email.href.replace('mailto:', '')}</a>
+        <a class="link-line" href={github.href}>GitHub</a>
+        <a class="link-line" href="/feed.xml">RSS</a>
+      </p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  /* ---------- Hero ---------- */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    /* top-aligned so the map's panel can grow without moving the introduction */
+    align-items: start;
+    padding-block: clamp(2.25rem, 6vw, 4.5rem) clamp(2.5rem, 6vw, 4rem);
+  }
+  .hero-text {
+    padding-top: clamp(0rem, 4vw, 3.25rem);
+  }
+  .kicker {
+    margin: 0 0 1.25rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .name {
+    margin: 0;
+    font-size: clamp(3.1rem, 1.4rem + 4.6vw, 5.4rem);
+    font-weight: 450;
+    font-variation-settings: 'opsz' 72;
+    line-height: 0.94;
+    letter-spacing: -0.03em;
+  }
+  .name span {
+    display: block;
+  }
+  .statement {
+    margin: 1.6rem 0 0;
+    max-width: 22ch;
+    font-size: clamp(1.4rem, 1.1rem + 0.9vw, 1.8rem);
+    font-weight: 400;
+    line-height: 1.32;
+    letter-spacing: -0.008em;
+  }
+  .phrase {
+    font: inherit;
+    color: inherit;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: help;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+  .phrase em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  /* Hangul has no italic: emphasis is colour alone. */
+  :lang(ko) .phrase em {
+    font-style: normal;
+  }
+  .glue {
+    white-space: nowrap;
+  }
+  :lang(ko) .statement {
+    max-width: 17em;
+    font-size: clamp(1.3rem, 1.05rem + 0.8vw, 1.65rem);
+    line-height: 1.45;
+    letter-spacing: -0.02em;
+  }
+  .phrase:hover,
+  .phrase:focus-visible {
+    text-decoration-color: var(--accent);
+  }
+  .lead {
+    margin: 1.1rem 0 0;
+    max-width: 30rem;
+    font-size: 0.98rem;
+    line-height: 1.75;
+    color: var(--muted);
+  }
+  .focus {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.55rem;
+    margin: 1.1rem 0 0;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+  .focus-label {
+    color: var(--text);
+  }
+  .focus a {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 0.2em;
+  }
+  .focus a:hover,
+  .focus a:focus-visible {
+    color: var(--accent);
+    text-decoration-color: currentColor;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    margin: 1.75rem 0 0;
+    font-size: 1rem;
+  }
+  .hero-map {
+    min-width: 0;
+  }
+
+  /* ---------- Section heads ---------- */
+  .sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin-bottom: 1.6rem;
+  }
+  .sec-head h2 {
+    margin: 0;
+    font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem);
+    line-height: 1.1;
+  }
+  .sec-head p {
+    margin: 0;
+    flex-basis: 100%;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    color: var(--muted);
+  }
+  .sec-head > a {
+    font-size: 0.95rem;
+  }
+
+  /* ---------- Writing & Knowledge ---------- */
+  .knowledge,
+  .selected {
+    padding-block: clamp(2.5rem, 6vw, 4rem);
+    border-top: 1px solid var(--line);
+  }
+  .areas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+  }
+  .areas li {
+    border-bottom: 1px solid var(--line);
+  }
+  .areas li:nth-child(odd) {
+    border-right: 1px solid var(--line);
+  }
+  .area {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 1rem;
+    align-items: start;
+    height: 100%;
+    padding: 1.35rem 1.4rem 1.3rem;
+    color: var(--text);
+    text-decoration: none;
+    transition: background var(--dur) var(--ease);
+  }
+  .area::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--accent);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 240ms var(--ease);
+  }
+  .area:hover,
+  .area:focus-visible,
+  .area.primary {
+    background: color-mix(in srgb, var(--accent-soft) 70%, transparent);
+  }
+  .area:hover::before,
+  .area:focus-visible::before,
+  .area.primary::before {
+    transform: scaleY(1);
+  }
+  .area-num {
+    font-size: 1.35rem;
+    font-style: italic;
+    color: var(--accent);
+    line-height: 1.3;
+  }
+  .area-body {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .area-title {
+    font-size: 1.55rem;
+    line-height: 1.2;
+  }
+  .area-desc {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .area-count {
+    margin-top: 0.3rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+    color: var(--faint);
+    font-variant-numeric: tabular-nums;
+  }
+  .area .arrow {
+    align-self: center;
+    font-size: 1.15rem;
+    color: var(--muted);
+  }
+  .area:hover .arrow,
+  .area:focus-visible .arrow {
+    color: var(--accent);
+  }
+  .area.empty .area-title {
+    color: var(--muted);
+  }
+  .disciplines {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.1rem;
+    margin: 1.1rem 0 0;
+    font-size: 0.88rem;
+  }
+  .disciplines-label {
+    color: var(--faint);
+    margin-right: 0.25rem;
+  }
+  .disciplines a {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 0.22em;
+  }
+  .disciplines a:hover {
+    color: var(--accent);
+    text-decoration-color: currentColor;
+  }
+  .disciplines a span {
+    color: var(--faint);
+    font-size: 0.8em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Selected writing ---------- */
+  .picks {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+  }
+  .pick {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.35rem 2rem;
+    padding: 1.25rem 0.25rem 1.2rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .pick-title {
+    grid-column: 1;
+    margin: 0;
+    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+    line-height: 1.3;
+  }
+  .pick-title a {
+    color: var(--text);
+    text-decoration: none;
+    transition: color var(--dur) var(--ease);
+  }
+  .pick-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .pick:hover .pick-title a,
+  .pick-title a:focus-visible {
+    color: var(--accent);
+  }
+  .pick-title a:focus-visible {
+    outline: none;
+  }
+  .pick:has(a:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .pick-desc {
+    grid-column: 1;
+    margin: 0;
+    max-width: 44rem;
+    font-size: 0.93rem;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+  .pick-meta {
+    grid-column: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1rem;
+    margin: 0.2rem 0 0;
+    font-size: 0.78rem;
+    color: var(--faint);
+  }
+  .pick-meta span:first-child {
+    color: var(--accent);
+  }
+  .pick .arrow {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+    font-size: 1.25rem;
+    color: var(--muted);
+  }
+  .pick:hover .arrow {
+    color: var(--accent);
+  }
+
+  /* ---------- Contact ---------- */
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem 2.5rem;
+    padding-block: 2.25rem 0.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .contact-label {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+  }
+
+  /* ---------- Narrow screens ---------- */
+  @media (max-width: 980px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero-text {
+      padding-top: 0;
+    }
+    .hero-map {
+      width: 100%;
+      max-width: 620px;
+      justify-self: center;
+    }
+  }
+  @media (max-width: 680px) {
+    .areas {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .areas li:nth-child(odd) {
+      border-right: 0;
+    }
+    .area {
+      padding-inline: 0.75rem;
+    }
+    .pick {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pick .arrow {
+      display: none;
+    }
+  }
+</style>

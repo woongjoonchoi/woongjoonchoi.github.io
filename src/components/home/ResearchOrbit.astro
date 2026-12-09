@@ -1,0 +1,886 @@
+---
+/**
+ * Research map in polar form.
+ *   angle    — what we compute (four workloads, one quadrant each)
+ *   distance — how it runs (five layers, from the algorithm outwards to many machines)
+ *   centre   — algorithm–system co-design
+ *
+ * It shows how long-term interests connect. It is not a chart: no area or ring encodes skill,
+ * progress or performance. Small marks appear only on selection, where published notes exist.
+ *
+ * Motion: the rings reveal from the centre on load (under a second); afterwards a slow ~28 s
+ * cycle moves a highlight across workloads and layers. Any selection stops the cycle and is
+ * never overwritten by it. A small control turns the cycle off (remembered); under
+ * prefers-reduced-motion neither the reveal nor the cycle runs.
+ */
+import { workloads, layers, placements } from '../../data/home';
+import { getPosts, postUrl } from '../../lib/writing';
+import { ui, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang].map;
+
+const C = { x: 250, y: 262 };
+const R0 = 50; // core disc
+const RI = 60; // first ring
+const RO = 196; // outer edge of the rings
+const W = (RO - RI) / layers.length;
+const ORBIT = 216;
+const LABEL_X = 474;
+
+const rad = (d: number) => (d * Math.PI) / 180;
+const at = (r: number, deg: number) => ({ x: C.x + r * Math.cos(rad(deg)), y: C.y + r * Math.sin(rad(deg)) });
+const f = (n: number) => n.toFixed(1);
+const P = (r: number, deg: number) => {
+  const p = at(r, deg);
+  return `${f(p.x)} ${f(p.y)}`;
+};
+const band = (r1: number, r2: number, a1: number, a2: number) =>
+  `M ${P(r2, a1)} A ${r2} ${r2} 0 0 1 ${P(r2, a2)} L ${P(r1, a2)} A ${r1} ${r1} 0 0 0 ${P(r1, a1)} Z`;
+
+// Quadrants clockwise from the top-left (SVG angles: 0° = 3 o'clock, clockwise).
+const starts = [180, 270, 0, 90];
+const sectors = workloads.map((w, i) => {
+  const a1 = starts[i];
+  const mid = a1 + 45;
+  // Graphics shares its quadrant with the layer leaders, so its label sits lower.
+  const lp = w.id === 'graphics' ? at(140, 340) : at(128, mid);
+  return { ...w, i, a1, a2: a1 + 90, mid, lp };
+});
+const rings = layers.map((l, i) => {
+  const r1 = RI + i * W;
+  const mid = r1 + W / 2;
+  // Leader from the ring (upper right) to its label; the outermost layer is listed first.
+  const p = at(mid, 288 + i * 4);
+  const ly = 176 - i * 28;
+  const leader = `M ${f(p.x)} ${f(p.y)} Q ${f(p.x + (LABEL_X - p.x) * 0.55)} ${ly} ${LABEL_X} ${ly}`;
+  return { ...l, i, r1, r2: r1 + W, mid, p, ly, leader };
+});
+
+// Published notes by position, for the marks and the panel.
+const posts = await getPosts();
+const placed = placements
+  .map((pl) => ({ ...pl, post: posts.find((p) => p.id === pl.slug)! }))
+  .filter((pl) => pl.post);
+const marks = [...new Set(placed.map((p) => `${p.workload}|${p.layer}`))].map((k) => {
+  const [w, l] = k.split('|');
+  const s = sectors.find((x) => x.id === w)!;
+  const r = rings.find((x) => x.id === l)!;
+  return { w, l, ...at(r.mid, s.a1 + 70) };
+});
+const related = (key: 'workload' | 'layer', id: string) => placed.filter((p) => p[key] === id);
+const titleOf = (id: string) => [...workloads, ...layers].find((x) => x.id === id)?.title ?? id;
+
+// Arrowheads on the orbit, pointing clockwise.
+const arrows = [300, 70, 185].map((a) => ({ ...at(ORBIT, a), rot: a + 90 }));
+---
+
+<figure class="orbit" data-orbit aria-labelledby="orbit-title">
+  <div class="stage">
+    <svg viewBox="0 0 640 500" role="group" aria-labelledby="orbit-title">
+      <title id="orbit-title">{t.title}</title>
+
+      <circle class="orbit-line" cx={C.x} cy={C.y} r={ORBIT} aria-hidden="true"></circle>
+      {
+        arrows.map((a) => (
+          <path class="orbit-arrow" d="M -4 -5 L 4 0 L -4 5" transform={`translate(${f(a.x)} ${f(a.y)}) rotate(${a.rot})`} aria-hidden="true" />
+        ))
+      }
+
+      <g class="segments" aria-hidden="true">
+        {
+          sectors.map((s) =>
+            rings.map((r) => (
+              <path
+                class="seg"
+                data-w={s.id}
+                data-l={r.id}
+                style={`--fill:var(--map-${s.i + 1});--i:${r.i}`}
+                data-cx={f(at(r.mid, s.mid).x)}
+                data-cy={f(at(r.mid, s.mid).y)}
+                d={band(r.r1, r.r2, s.a1, s.a2)}
+              />
+            )),
+          )
+        }
+      </g>
+
+      <g class="tracks" aria-hidden="true">
+        {rings.map((r) => <circle class="track" data-l={r.id} cx={C.x} cy={C.y} r={f(r.mid)} style={`--i:${r.i}`} />)}
+      </g>
+
+      <g class="separators" aria-hidden="true">
+        {starts.map((a) => <line x1={f(at(R0, a).x)} y1={f(at(R0, a).y)} x2={f(at(RO + 1, a).x)} y2={f(at(RO + 1, a).y)} />)}
+      </g>
+
+      <g class="marks" aria-hidden="true">
+        {marks.map((m) => <circle class="mark" data-w={m.w} data-l={m.l} cx={f(m.x)} cy={f(m.y)} r="4.5" />)}
+      </g>
+      <circle class="amb-dot" r="3.5" style={`transform:translate(${C.x}px,${C.y}px)`} aria-hidden="true"></circle>
+
+      <g class="leaders" aria-hidden="true">
+        {
+          rings.map((r) => (
+            <g class="leader" data-l={r.id} style={`--i:${r.i}`}>
+              <path d={r.leader} pathLength="1" />
+              <circle cx={f(r.p.x)} cy={f(r.p.y)} r="2.6" />
+              <circle cx={LABEL_X} cy={r.ly} r="2.6" />
+            </g>
+          ))
+        }
+      </g>
+
+      {
+        rings.map((r) => (
+          <g class="ly" data-l={r.id} role="button" tabindex="0" aria-pressed="false" aria-label={`${r.title} (${t.how})`}>
+            <rect x={LABEL_X + 4} y={r.ly - 12} width="160" height="24" />
+            <text x={LABEL_X + 12} y={r.ly}>
+              {r.title}
+            </text>
+          </g>
+        ))
+      }
+
+      {
+        sectors.map((s) => (
+          <g class="wl" data-w={s.id} role="button" tabindex="0" aria-pressed="false" aria-label={`${s.title} (${t.what})`}>
+            <text x={f(s.lp.x)} y={f(s.lp.y - ((s.label.length - 1) * 19) / 2)} style={`--halo:var(--map-${s.i + 1})`}>
+              {s.label.map((line, k) => (
+                <tspan x={f(s.lp.x)} dy={k === 0 ? 0 : 19}>
+                  {line}
+                </tspan>
+              ))}
+            </text>
+          </g>
+        ))
+      }
+
+      <g class="core" data-c="core" role="button" tabindex="0" aria-pressed="false" aria-label={`Algorithm–System Co-design (${t.centre})`}>
+        <circle class="core-halo" cx={C.x} cy={C.y} r={R0 + 6}></circle>
+        <circle class="core-disc" cx={C.x} cy={C.y} r={R0}></circle>
+        <text x={C.x} y={C.y}>Co-design</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="layer-chips" role="group" aria-label={t.layers}>
+    {
+      rings.map((r) => (
+        <button type="button" class="chip" data-l={r.id} aria-pressed="false">
+          {r.title}
+        </button>
+      ))
+    }
+  </div>
+
+  <figcaption class="panel">
+    <div class="caption" data-caption aria-live="polite">
+      <div data-default>
+        <p class="cap-kicker">{t.kicker}</p>
+        <p class="cap-note" set:html={t.note} />
+      </div>
+    </div>
+    <button type="button" class="motion" data-motion aria-pressed="true" data-pause={t.pause} data-play={t.play} hidden>
+      <span class="motion-icon" aria-hidden="true"></span>
+      <span class="motion-label">{t.pause}</span>
+    </button>
+  </figcaption>
+
+  <template data-notes>
+    <div data-key="c:core">
+      <p class="cap-kicker">{t.centre}</p>
+      <p class="cap-title" lang="en">Algorithm–System Co-design</p>
+      <p class="cap-note">{t.core}</p>
+    </div>
+    {
+      sectors.map((s) => (
+        <div data-key={`w:${s.id}`}>
+          <p class="cap-kicker">{t.what}</p>
+          <p class="cap-title" lang="en">
+            {s.title}
+          </p>
+          <p class="cap-note">{s.note[lang]}</p>
+          {related('workload', s.id).length > 0 ? (
+            <ul class="cap-posts">
+              {related('workload', s.id).map((p) => (
+                <li>
+                  <a href={postUrl(p.post)} lang={p.post.data.language}>
+                    {p.post.data.title}
+                  </a>
+                  <span>{titleOf(p.layer)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="cap-empty">{t.emptyW}</p>
+          )}
+        </div>
+      ))
+    }
+    {
+      rings.map((r) => (
+        <div data-key={`l:${r.id}`}>
+          <p class="cap-kicker">{t.how}</p>
+          <p class="cap-title" lang="en">
+            {r.title}
+          </p>
+          <p class="cap-note">{r.note[lang]}</p>
+          {related('layer', r.id).length > 0 ? (
+            <ul class="cap-posts">
+              {related('layer', r.id).map((p) => (
+                <li>
+                  <a href={postUrl(p.post)} lang={p.post.data.language}>
+                    {p.post.data.title}
+                  </a>
+                  <span>{titleOf(p.workload)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="cap-empty">{t.emptyL}</p>
+          )}
+        </div>
+      ))
+    }
+  </template>
+</figure>
+
+<style>
+  .orbit {
+    margin: 0;
+  }
+  .stage {
+    overflow: hidden;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    font-family: var(--font-display);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ---------- Static drawing ---------- */
+  .orbit-line {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-width: 1;
+    stroke-dasharray: 2 5;
+  }
+  .orbit-arrow {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .seg {
+    fill: var(--fill);
+    cursor: pointer;
+    transition: fill var(--dur-slow) var(--ease);
+  }
+  .track {
+    fill: none;
+    stroke: var(--map-ring);
+    stroke-width: 1;
+    transition: stroke var(--dur-slow) var(--ease), stroke-width var(--dur-slow) var(--ease);
+  }
+  .separators line {
+    stroke: var(--map-sep);
+    stroke-width: 4;
+  }
+  .mark {
+    fill: var(--accent);
+    stroke: var(--map-sep);
+    stroke-width: 1.5;
+    opacity: 0;
+    transition: opacity 240ms var(--ease);
+  }
+  .amb-dot {
+    fill: var(--accent);
+    opacity: 0;
+    transition: transform var(--dur-slow) var(--ease), opacity 600ms var(--ease);
+  }
+  .leader path {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-width: 1;
+    transition: stroke var(--dur-slow) var(--ease);
+  }
+  .leader circle {
+    fill: var(--line-strong);
+    transition: fill var(--dur-slow) var(--ease);
+  }
+  .ly rect {
+    fill: transparent;
+  }
+  .ly text {
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 500;
+    fill: var(--muted);
+    dominant-baseline: central;
+    transition: fill var(--dur-slow) var(--ease);
+  }
+  .wl text {
+    font-size: 17px;
+    font-weight: 500;
+    fill: var(--map-ink);
+    text-anchor: middle;
+    dominant-baseline: central;
+    paint-order: stroke;
+    stroke: var(--halo);
+    stroke-width: 5px;
+    stroke-linejoin: round;
+    transition: stroke var(--dur-slow) var(--ease), fill var(--dur) var(--ease);
+  }
+  .core-halo {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1;
+  }
+  .core-disc {
+    fill: var(--bg);
+    stroke: var(--accent);
+    stroke-width: 1.25;
+    transition: stroke-width var(--dur) var(--ease);
+  }
+  .core text {
+    font-size: 21px;
+    font-style: italic;
+    fill: var(--text);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .wl,
+  .ly,
+  .core {
+    cursor: pointer;
+    outline: none;
+  }
+  .wl:focus-visible text,
+  .ly:focus-visible text,
+  .core:focus-visible text {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+  .core:focus-visible .core-disc,
+  .core:hover .core-disc {
+    stroke-width: 2.5;
+  }
+
+  /* ---------- Ambient cycle (classes set by script) ---------- */
+  .seg.amb-w {
+    fill: var(--map-hint);
+  }
+  .seg.amb-w.amb-l {
+    fill: var(--map-on);
+  }
+  .wl.amb-w text {
+    stroke: var(--map-hint);
+  }
+  .track.amb-l,
+  .leader.amb-l path {
+    stroke: var(--accent);
+  }
+  .leader.amb-l circle {
+    fill: var(--accent);
+  }
+  .ly.amb-l text {
+    fill: var(--text);
+  }
+  [data-orbit][data-amb] .amb-dot {
+    opacity: 0.9;
+  }
+
+  /* ---------- Selection: quick, and it wins over the cycle ---------- */
+  [data-orbit][data-sel] :is(.seg, .track, .leader path, .leader circle, .ly text, .wl text) {
+    transition-duration: 220ms;
+  }
+  [data-orbit][data-sel] .seg {
+    fill: var(--fill);
+  }
+  [data-orbit][data-sel^='w:'] .seg.on {
+    fill: var(--map-on);
+  }
+  [data-orbit][data-sel^='w:'] .wl.on text {
+    stroke: var(--map-on);
+  }
+  [data-orbit][data-sel^='l:'] .seg.on {
+    fill: var(--map-hint);
+  }
+  [data-orbit][data-sel] .track.on {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  [data-orbit][data-sel] .leader.on path {
+    stroke: var(--accent);
+  }
+  [data-orbit][data-sel] .leader.on circle {
+    fill: var(--accent);
+  }
+  [data-orbit][data-sel] .ly.on text {
+    fill: var(--accent-strong);
+  }
+  [data-orbit][data-sel] .wl.on text {
+    fill: var(--text);
+  }
+  [data-orbit][data-sel] .mark.on {
+    opacity: 1;
+  }
+  [data-orbit][data-sel='c:core'] .core-disc {
+    stroke-width: 2.5;
+  }
+  [data-orbit][data-sel='c:core'] .seg {
+    fill: var(--map-hint);
+  }
+
+  /* Axis emphasis from the introduction's phrases */
+  [data-orbit][data-axis='w'] .wl text {
+    fill: var(--accent-strong);
+  }
+  [data-orbit][data-axis='w'] .separators line {
+    stroke-width: 6;
+  }
+  [data-orbit][data-axis='l'] .track {
+    stroke: var(--accent);
+  }
+  [data-orbit][data-axis='l'] .ly text {
+    fill: var(--accent-strong);
+  }
+  [data-orbit][data-axis] :is(.track, .ly text, .wl text, .separators line) {
+    transition-duration: 220ms;
+  }
+
+  /* ---------- Entry: rings appear from the centre outwards ---------- */
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes core-in {
+    from {
+      opacity: 0;
+      transform: scale(0.82);
+    }
+  }
+  .seg,
+  .track {
+    animation: appear 420ms var(--ease) both;
+    animation-delay: calc(80ms + var(--i) * 70ms);
+  }
+  .core {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: core-in 380ms var(--ease) both;
+  }
+  .leader path {
+    stroke-dasharray: 1;
+    animation: draw 520ms var(--ease) both;
+    animation-delay: calc(460ms + var(--i) * 40ms);
+  }
+  .orbit-line,
+  .orbit-arrow {
+    animation: appear 600ms var(--ease) 500ms both;
+  }
+
+  /* ---------- Panel ---------- */
+  .layer-chips {
+    display: none;
+  }
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.75rem 1.5rem;
+    align-items: start;
+    margin-top: 0.4rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    min-height: 7.5rem;
+  }
+  .caption :global(.cap-kicker) {
+    margin: 0;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .caption :global(.cap-title) {
+    margin: 0.3rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+  .caption :global(.cap-note) {
+    margin: 0.35rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--muted);
+    max-width: 36rem;
+  }
+  .caption :global(.cap-note em) {
+    font-style: normal;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .caption :global(.cap-posts) {
+    margin: 0.6rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.86rem;
+  }
+  .caption :global(.cap-posts li) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.6rem;
+    align-items: baseline;
+  }
+  .caption :global(.cap-posts li::before) {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    transform: translateY(-1px);
+  }
+  .caption :global(.cap-posts a) {
+    color: var(--text);
+    text-decoration-color: var(--line-strong);
+  }
+  .caption :global(.cap-posts a:hover) {
+    color: var(--accent);
+    text-decoration-color: currentColor;
+  }
+  .caption :global(.cap-posts span) {
+    font-size: 0.75rem;
+    color: var(--faint);
+  }
+  .caption :global(.cap-empty) {
+    margin: 0.5rem 0 0;
+    font-size: 0.82rem;
+    color: var(--faint);
+  }
+  .motion {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.6rem;
+    font: inherit;
+    font-size: 0.75rem;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  }
+  .motion[hidden] {
+    display: none;
+  }
+  .motion:hover {
+    color: var(--text);
+    border-color: var(--line-strong);
+  }
+  .motion-icon {
+    width: 8px;
+    height: 8px;
+    border-left: 2.5px solid currentColor;
+    border-right: 2.5px solid currentColor;
+  }
+  .motion[aria-pressed='false'] .motion-icon {
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 4.5px 0 4.5px 8px;
+    border-color: transparent transparent transparent currentColor;
+  }
+
+  /* ---------- Phones: crop to the circle, list the layers as buttons ---------- */
+  @media (max-width: 640px) {
+    svg {
+      /* viewBox x 24–476 fills the width; the label column falls outside */
+      width: 141.6%;
+      max-width: none;
+      margin-left: -5.3%;
+    }
+    .leaders,
+    .ly {
+      display: none;
+    }
+    .wl text {
+      font-size: 20px;
+    }
+    .core text {
+      font-size: 23px;
+    }
+    .layer-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.5rem;
+    }
+    .chip {
+      font: inherit;
+      font-size: 0.8rem;
+      padding: 0.35rem 0.7rem;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+    }
+    .chip[aria-pressed='true'] {
+      color: var(--accent-strong);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .panel {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .motion {
+      justify-self: start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orbit *,
+    .orbit :global(*) {
+      animation: none !important;
+    }
+  }
+</style>
+
+<script>
+  type Key = string | null;
+  const STEP = 3500; // 8 steps ≈ 28 s per cycle
+  const CYCLE: [string, string][] = [
+    ['physics', 'algorithms'],
+    ['physics', 'compilers'],
+    ['graphics', 'compilers'],
+    ['graphics', 'runtimes'],
+    ['probabilistic', 'runtimes'],
+    ['probabilistic', 'os'],
+    ['dl', 'os'],
+    ['dl', 'distributed'],
+  ];
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-orbit]')) {
+    const caption = root.querySelector<HTMLElement>('[data-caption]')!;
+    const defaultHTML = caption.innerHTML;
+    const notes = root.querySelector('template')!.content;
+    const all = <T extends Element>(sel: string) => [...root.querySelectorAll<T>(sel)];
+    const segs = all<SVGPathElement>('.seg');
+    const tagged = all<SVGElement | HTMLElement>('[data-w], [data-l], [data-c]').filter((el) => !el.matches('[data-key]'));
+    const controls = all<SVGGElement | HTMLButtonElement>('.wl, .ly, .core, .chip');
+    const dot = root.querySelector<SVGCircleElement>('.amb-dot')!;
+    const motionBtn = root.querySelector<HTMLButtonElement>('[data-motion]')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+    let locked: Key = null;
+
+    // ---------- selection ----------
+    const matches = (el: Element, key: string) => {
+      const [kind, id] = key.split(':');
+      return (el as HTMLElement).dataset[kind] === id;
+    };
+    const show = (key: Key) => {
+      for (const el of tagged) el.classList.toggle('on', !!key && matches(el, key));
+      for (const c of controls) c.setAttribute('aria-pressed', String(!!locked && matches(c, locked)));
+      if (key) root.dataset.sel = key;
+      else delete root.dataset.sel;
+      const note = key && notes.querySelector(`[data-key="${key}"]`);
+      caption.innerHTML = note ? note.outerHTML : defaultHTML;
+    };
+    const keyOf = (el: Element) => {
+      const d = (el as HTMLElement).dataset;
+      return d.c ? `c:${d.c}` : d.w && !d.l ? `w:${d.w}` : d.l && !d.w ? `l:${d.l}` : d.w ? `w:${d.w}` : null;
+    };
+    const choose = (key: string) => {
+      stopAmbient();
+      locked = locked === key ? null : key;
+      show(locked);
+    };
+
+    for (const el of controls) {
+      const key = keyOf(el)!;
+      el.addEventListener('pointerenter', (e) => {
+        if ((e as PointerEvent).pointerType !== 'mouse') return;
+        pauseAmbient();
+        if (!locked) show(key);
+      });
+      el.addEventListener('pointerleave', () => {
+        if (!locked) show(null);
+        resumeAmbient();
+      });
+      el.addEventListener('focus', () => {
+        pauseAmbient();
+        if (!locked) show(key);
+      });
+      el.addEventListener('blur', () => {
+        if (!locked) show(null);
+        resumeAmbient();
+      });
+      el.addEventListener('click', () => choose(key));
+      if (!(el instanceof HTMLButtonElement)) {
+        el.addEventListener('keydown', (e) => {
+          const k = (e as KeyboardEvent).key;
+          if (k === 'Enter' || k === ' ') {
+            e.preventDefault();
+            choose(key);
+          }
+        });
+      }
+    }
+    // Pointing at the drawing itself selects the workload (the angular axis).
+    for (const seg of segs) {
+      const key = `w:${seg.dataset.w}`;
+      seg.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        pauseAmbient();
+        if (!locked) show(key);
+      });
+      seg.addEventListener('pointerleave', () => {
+        if (!locked) show(null);
+        resumeAmbient();
+      });
+      seg.addEventListener('click', () => choose(key));
+    }
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && locked) {
+        locked = null;
+        show(null);
+      }
+    });
+
+    // Phrases elsewhere on the page point at an axis, or at a workload.
+    for (const p of document.querySelectorAll<HTMLElement>('[data-map-axis], [data-map-key]')) {
+      const on = () => {
+        pauseAmbient();
+        if (p.dataset.mapAxis) root.dataset.axis = p.dataset.mapAxis;
+        if (p.dataset.mapKey && !locked) show(p.dataset.mapKey);
+      };
+      const off = () => {
+        delete root.dataset.axis;
+        if (p.dataset.mapKey && !locked) show(null);
+        resumeAmbient();
+      };
+      p.addEventListener('pointerenter', on);
+      p.addEventListener('pointerleave', off);
+      p.addEventListener('focus', on);
+      p.addEventListener('blur', off);
+    }
+
+    // ---------- ambient cycle ----------
+    let timer = 0;
+    let step = 0;
+    let paused = false; // temporary: hover, focus, off-screen, hidden tab
+    let stopped = reduce.matches; // until the visitor turns motion back on
+    try {
+      if (localStorage.getItem('map-motion') === 'off') stopped = true;
+    } catch {}
+    let visible = true;
+
+    // The small dot travels to the middle of the highlighted band.
+    const centre = (w: string, l: string) => {
+      const seg = segs.find((s) => s.dataset.w === w && s.dataset.l === l)!;
+      return { x: Number(seg.dataset.cx), y: Number(seg.dataset.cy) };
+    };
+    const paint = (i: number) => {
+      const [w, l] = CYCLE[i % CYCLE.length];
+      for (const el of tagged) {
+        const d = (el as HTMLElement).dataset;
+        el.classList.toggle('amb-w', d.w === w);
+        el.classList.toggle('amb-l', d.l === l);
+      }
+      const c = centre(w, l);
+      dot.style.transform = `translate(${c.x}px, ${c.y}px)`;
+      root.dataset.amb = `${w}:${l}`;
+    };
+    const clearAmbient = () => {
+      for (const el of tagged) el.classList.remove('amb-w', 'amb-l');
+      delete root.dataset.amb;
+    };
+    const tick = () => {
+      paint(step++);
+    };
+    const run = () => {
+      if (timer || stopped || paused || !visible || locked || document.hidden) return;
+      tick();
+      timer = window.setInterval(tick, STEP);
+    };
+    const halt = () => {
+      clearInterval(timer);
+      timer = 0;
+    };
+    function pauseAmbient() {
+      paused = true;
+      halt();
+      clearAmbient();
+    }
+    function resumeAmbient() {
+      paused = false;
+      run();
+    }
+    function stopAmbient() {
+      stopped = true;
+      halt();
+      clearAmbient();
+      syncButton();
+    }
+    const syncButton = () => {
+      motionBtn.setAttribute('aria-pressed', String(!stopped));
+      motionBtn.querySelector('.motion-label')!.textContent = (stopped ? motionBtn.dataset.play : motionBtn.dataset.pause) ?? '';
+    };
+
+    if (!reduce.matches) {
+      motionBtn.hidden = false;
+      syncButton();
+      motionBtn.addEventListener('click', () => {
+        if (stopped) {
+          stopped = false;
+          locked = null;
+          show(null);
+          try {
+            localStorage.removeItem('map-motion');
+          } catch {}
+          syncButton();
+          run();
+        } else {
+          stopAmbient();
+          try {
+            localStorage.setItem('map-motion', 'off');
+          } catch {}
+        }
+      });
+    }
+    reduce.addEventListener('change', () => {
+      if (reduce.matches) {
+        stopAmbient();
+        motionBtn.hidden = true;
+      }
+    });
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      visible ? run() : halt();
+    }).observe(root);
+    document.addEventListener('visibilitychange', () => (document.hidden ? halt() : run()));
+    // Start after the entry reveal.
+    setTimeout(run, 1200);
+  }
+</script>

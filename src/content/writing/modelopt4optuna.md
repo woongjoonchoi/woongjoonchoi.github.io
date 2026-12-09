@@ -2,7 +2,6 @@
 title: AutoML:Optumna
 description: Boostcampai model optimziation 4
 publishedAt: '2021-11-28'
-kind: notes
 topics:
 - Machine Learning
 language: en

@@ -2,7 +2,6 @@
 title: 'Pytorch data api : Multiprocessing'
 description: Pytorch multiprocess
 publishedAt: '2022-09-16'
-kind: notes
 topics:
 - Deep Learning
 - PyTorch
