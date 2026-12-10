@@ -1,0 +1,176 @@
+/* Long-form article body (rendered Markdown/MDX). */
+.prose {
+  font-size: var(--step-body);
+  line-height: 1.8;
+}
+.prose :where(p, ul, ol, blockquote, table, pre, figure, .katex-display) {
+  margin-block: 0 1.35em;
+}
+.prose :where(h2, h3, h4) {
+  scroll-margin-top: 1.5rem;
+}
+.prose h2 {
+  margin: 2.6em 0 0.8em;
+  padding-top: 0.2em;
+  font-size: var(--step-2);
+}
+.prose h3 {
+  margin: 2em 0 0.6em;
+  font-size: var(--step-1);
+}
+.prose h4 {
+  margin: 1.6em 0 0.5em;
+  font-size: 1.05rem;
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose :where(ul, ol) {
+  padding-left: 1.4em;
+}
+.prose li {
+  margin-block: 0.3em;
+}
+.prose li > :where(ul, ol) {
+  margin-block: 0.3em;
+}
+.prose strong {
+  font-weight: 650;
+}
+.prose a {
+  overflow-wrap: anywhere; /* long URLs in text */
+}
+.prose blockquote {
+  margin-inline: 0;
+  padding: 0.1em 0 0.1em 1.1em;
+  border-left: 3px solid var(--line-strong);
+  color: var(--muted);
+}
+.prose img {
+  display: block;
+  margin: 1.5em auto;
+  border-radius: 4px;
+}
+.prose hr {
+  margin: 2.5em 0;
+}
+
+/* Inline code */
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 0.12em 0.36em;
+  border-radius: 4px;
+  background: var(--code-bg);
+  overflow-wrap: anywhere;
+}
+
+/* Code blocks scroll inside themselves, never the page. */
+.prose pre {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.65;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--code-bg) !important;
+  overflow-x: auto;
+  tab-size: 4;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+.prose pre code {
+  font-family: inherit;
+}
+/* Shiki dual themes */
+.prose pre span {
+  color: var(--shiki-light);
+}
+:root[data-theme='dark'] .prose pre span {
+  color: var(--shiki-dark);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .prose pre span {
+    color: var(--shiki-dark);
+  }
+}
+
+.copy-code {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.2rem 0.55rem;
+  font: 500 0.72rem/1.4 var(--font-sans);
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+.prose pre:hover .copy-code,
+.copy-code:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .copy-code {
+    opacity: 1;
+  }
+}
+
+/* Tables scroll inside themselves on narrow screens. */
+.prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.92em;
+  line-height: 1.55;
+  word-break: normal;
+}
+.prose :where(th, td) {
+  padding: 0.5em 0.8em;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.prose th {
+  font-weight: 600;
+  border-bottom-color: var(--line-strong);
+}
+
+/* Math: display formulas scroll horizontally inside their own block. */
+.prose .katex {
+  font-size: 1.05em;
+}
+.katex,
+.katex * {
+  word-break: normal;
+  overflow-wrap: normal;
+}
+.prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.25em;
+}
+.prose .katex-display > .katex {
+  max-width: 100%;
+}
+.prose .katex-error {
+  color: inherit !important;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  border-bottom: 1px dashed #c0392b;
+}
+
+/* Dark theme: most figures have white backgrounds; take the edge off without changing them. */
+:root[data-theme='dark'] .prose img {
+  filter: brightness(0.88);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .prose img {
+    filter: brightness(0.88);
+  }
+}

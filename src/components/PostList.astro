@@ -1,0 +1,125 @@
+---
+import { isoDate, postUrl, type Post } from '../lib/writing';
+import { slugifyTopic } from '../site.config';
+import { areaTitle } from '../data/areas';
+import { ui, formatDate, type Lang } from '../i18n';
+
+interface Props {
+  posts: Post[];
+  /** Adds data attributes used by the Writing page filter. */
+  filterable?: boolean;
+  headingLevel?: 'h2' | 'h3';
+  lang?: Lang;
+}
+const { posts, filterable = false, headingLevel: H = 'h3', lang = 'en' } = Astro.props;
+const names = ui[lang].language_;
+---
+
+<ul class="post-list">
+  {
+    posts.map((p) => (
+      <li
+        class="post-row"
+        data-area={filterable ? p.data.area : undefined}
+        data-language={filterable ? p.data.language : undefined}
+        data-topics={filterable ? p.data.topics.map(slugifyTopic).join(' ') : undefined}
+      >
+        <H class="post-title">
+          <a href={postUrl(p)} lang={p.data.language}>
+            {p.data.title}
+          </a>
+        </H>
+        {p.data.description && (
+          <p class="post-desc" lang={p.data.language}>
+            {p.data.description}
+          </p>
+        )}
+        <p class="post-meta">
+          <span class="kind" lang="en">
+            {areaTitle(p.data.area)}
+          </span>
+          {p.data.topics.slice(0, 2).map((t) => (
+            <span lang="en">{t}</span>
+          ))}
+          <span class="language">{names[p.data.language]}</span>
+          <time datetime={isoDate(p.data.publishedAt)}>{formatDate(p.data.publishedAt, lang, 'short')}</time>
+        </p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .post-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .post-row {
+    position: relative;
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--line);
+  }
+  .post-row:first-child {
+    border-top: 0;
+    padding-top: 0.25rem;
+  }
+  .post-title {
+    margin: 0;
+    font-size: 1.075rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.4;
+  }
+  .post-title a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .post-title a::after {
+    /* whole row is clickable */
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .post-row:hover .post-title a,
+  .post-title a:focus-visible {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  .post-title a:focus-visible {
+    outline: none;
+  }
+  .post-row:has(a:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+  .post-desc {
+    margin: 0.3rem 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.9rem;
+    margin: 0.45rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--faint);
+  }
+  .post-meta .kind {
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .post-meta .language {
+    padding: 0 0.4rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    font-size: 0.72rem;
+    line-height: 1.5;
+  }
+  .post-meta time {
+    font-variant-numeric: tabular-nums;
+  }
+</style>

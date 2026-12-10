@@ -1,0 +1,91 @@
+---
+/** Header shared by the four Writing area pages: breadcrumb, number, title, description, area switcher. */
+import { areas, areaUrl, type AreaId } from '../../data/areas';
+import { ui, localize, type Lang } from '../../i18n';
+
+interface Props {
+  area: AreaId;
+  count: number;
+  lang: Lang;
+}
+const { area, count, lang } = Astro.props;
+const t = ui[lang];
+const index = areas.findIndex((a) => a.id === area);
+const info = areas[index];
+---
+
+<header class="area-header">
+  <p class="crumb"><a href={localize(lang, '/writing/')}>{t.writing.title}</a> <span aria-hidden="true">/</span> {info.title}</p>
+  <h1 class="display" lang="en"><span class="n">{String(index + 1).padStart(2, '0')}</span> {info.title}</h1>
+  <p class="desc">{info.description[lang]}</p>
+  <p class="count">{t.area.count(count)}</p>
+  <nav class="switch" aria-label={t.area.switch}>
+    {
+      areas.map((a) => (
+        <a href={localize(lang, areaUrl(a.id))} aria-current={a.id === area ? 'page' : undefined} lang="en">
+          {a.title}
+        </a>
+      ))
+    }
+  </nav>
+</header>
+
+<style>
+  .area-header {
+    padding-block: clamp(2.25rem, 6vw, 4rem) 1.75rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 2rem;
+  }
+  .crumb {
+    margin: 0 0 0.9rem;
+    font-size: 0.85rem;
+    color: var(--faint);
+  }
+  .crumb a {
+    color: var(--muted);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(2.2rem, 1.6rem + 2vw, 3rem);
+    font-weight: 450;
+  }
+  .n {
+    font-style: italic;
+    color: var(--accent);
+    font-size: 0.6em;
+    vertical-align: 0.35em;
+    margin-right: 0.2em;
+  }
+  .desc {
+    margin: 0.8rem 0 0;
+    max-width: 40rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .count {
+    margin: 0.5rem 0 0;
+    font-size: 0.8rem;
+    color: var(--faint);
+  }
+  .switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    margin-top: 1.4rem;
+    font-size: 0.9rem;
+  }
+  .switch a {
+    color: var(--muted);
+    text-decoration: none;
+    padding-bottom: 2px;
+    border-bottom: 1px solid transparent;
+    transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  }
+  .switch a:hover {
+    color: var(--text);
+  }
+  .switch a[aria-current='page'] {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+  }
+</style>

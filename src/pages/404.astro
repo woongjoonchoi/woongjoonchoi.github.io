@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Not found">
+  <div class="container nf">
+    <p class="eyebrow">404</p>
+    <h1>This page does not exist.</h1>
+    <p>
+      Posts from the old blog moved to <a href="/writing/">Writing</a>. Most old links redirect automatically; if this
+      one did not, the post may be in the list there.
+    </p>
+  </div>
+</Base>
+
+<style>
+  .nf {
+    max-width: calc(var(--measure) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-block: clamp(3rem, 10vw, 6rem);
+  }
+  h1 {
+    margin: 0;
+    font-size: var(--step-3);
+  }
+  p:last-child {
+    color: var(--muted);
+    line-height: 1.7;
+  }
+</style>

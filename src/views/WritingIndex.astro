@@ -1,0 +1,339 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { site, slugifyTopic } from '../site.config';
+import { getPosts, topicCounts } from '../lib/writing';
+import { areas, areaUrl } from '../data/areas';
+import { ui, localize, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+
+const posts = await getPosts();
+const topics = topicCounts(posts);
+const areaCounts = areas.map((a) => ({ ...a, count: posts.filter((p) => p.data.area === a.id).length }));
+const usedAreas = areaCounts.filter((a) => a.count > 0);
+const languageCounts = (['ko', 'en'] as const)
+  .map((l) => [l, posts.filter((p) => p.data.language === l).length] as const)
+  .filter(([, n]) => n > 0);
+
+// Group by year for scanning a long list.
+const years = [...new Set(posts.map((p) => p.data.publishedAt.getUTCFullYear()))];
+const byYear = years.map((y) => ({ year: y, posts: posts.filter((p) => p.data.publishedAt.getUTCFullYear() === y) }));
+const series = Object.entries(site.series)
+  .map(([slug, s]) => ({ slug, ...s, count: posts.filter((p) => p.data.series === slug).length }))
+  .filter((s) => s.count > 0);
+---
+
+<Base title={t.writing.title} description={t.writing.description} lang={lang} bilingual>
+  <div class="container writing">
+    <header class="page-header">
+      <h1 class="display">{t.writing.title}</h1>
+      <p>{t.writing.intro}</p>
+    </header>
+
+    <ol class="area-nav">
+      {
+        areaCounts.map((a, i) => (
+          <li>
+            <a href={localize(lang, areaUrl(a.id))}>
+              <span class="n display">{String(i + 1).padStart(2, '0')}</span>
+              <span class="t display" lang="en">
+                {a.title}
+              </span>
+              <span class="c">{a.count > 0 ? a.count : '—'}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="filters" data-filters hidden>
+      {
+        usedAreas.length > 1 && (
+          <div class="filter-row" role="group" aria-label="Area">
+            <button type="button" data-area="" aria-pressed="true">
+              {t.writing.allAreas}
+            </button>
+            {usedAreas.map((a) => (
+              <button type="button" data-area={a.id} aria-pressed="false">
+                {a.title} <span class="count">{a.count}</span>
+              </button>
+            ))}
+          </div>
+        )
+      }
+      <div class="filter-row" role="group" aria-label="Topic">
+        <button type="button" data-topic="" aria-pressed="true">{t.writing.allTopics}</button>
+        {
+          topics.map(([t, n]) => (
+            <button type="button" data-topic={slugifyTopic(t)} aria-pressed="false">
+              {t} <span class="count">{n}</span>
+            </button>
+          ))
+        }
+      </div>
+      <div class="filter-row" role="group" aria-label="Language">
+        <button type="button" data-language="" aria-pressed="true">{t.writing.allLanguages}</button>
+        {
+          languageCounts.map(([l, n]) => (
+            <button type="button" data-language={l} aria-pressed="false">
+              {t.language_[l]} <span class="count">{n}</span>
+            </button>
+          ))
+        }
+      </div>
+      <p class="result" aria-live="polite" data-count={t.writing.count(0)} data-count-of={t.writing.countOf(0, 0)}></p>
+    </div>
+
+    <div class="list">
+      {
+        byYear.map(({ year, posts }) => (
+          <section class="year" data-year>
+            <h2 class="year-label">{year}</h2>
+            <PostList posts={posts} filterable lang={lang} />
+          </section>
+        ))
+      }
+    </div>
+
+    {
+      series.length > 0 && (
+        <section class="section series" aria-labelledby="series">
+          <div class="section-head">
+            <h2 id="series">{t.writing.series}</h2>
+          </div>
+          <ul>
+            {series.map((s) => (
+              <li>
+                <a href={`/series/${s.slug}/`}>{s.title}</a>
+                <span>{t.writing.seriesPosts(s.count)}</span>
+                <p>{lang === 'ko' && s.descriptionKo ? s.descriptionKo : s.description}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</Base>
+
+<script>
+  // Client-side filter. Without JavaScript the full list is shown.
+  const panel = document.querySelector<HTMLElement>('[data-filters]');
+  if (panel) {
+    panel.hidden = false;
+    const rows = [...document.querySelectorAll<HTMLElement>('.post-row')];
+    const years = [...document.querySelectorAll<HTMLElement>('[data-year]')];
+    const result = panel.querySelector('.result')!;
+    const params = new URLSearchParams(location.search);
+    const state: Record<'area' | 'topic' | 'language', string> = {
+      area: params.get('area') ?? '',
+      topic: params.get('topic') ?? '',
+      language: params.get('language') ?? '',
+    };
+    const keyOf = (b: HTMLElement) => (['area', 'topic', 'language'] as const).find((k) => b.dataset[k] !== undefined)!;
+    // Count phrases come from the page, in its language; '0' marks where the numbers go.
+    const fmt = (tpl: string, ...n: number[]) => {
+      let i = 0;
+      return tpl.replace(/0/g, () => String(n[i++]));
+    };
+
+    const apply = () => {
+      let shown = 0;
+      for (const r of rows) {
+        const ok =
+          (!state.area || r.dataset.area === state.area) &&
+          (!state.language || r.dataset.language === state.language) &&
+          (!state.topic || (r.dataset.topics ?? '').split(' ').includes(state.topic));
+        r.hidden = !ok;
+        if (ok) shown++;
+      }
+      for (const y of years) y.hidden = !y.querySelector('.post-row:not([hidden])');
+      for (const b of panel.querySelectorAll<HTMLButtonElement>('button')) {
+        const key = keyOf(b);
+        b.setAttribute('aria-pressed', String((b.dataset[key] ?? '') === state[key]));
+      }
+      const r = result as HTMLElement;
+      result.textContent =
+        state.area || state.topic || state.language
+          ? fmt(r.dataset.countOf!, shown, rows.length)
+          : fmt(r.dataset.count!, rows.length);
+      const q = new URLSearchParams();
+      for (const k of ['area', 'topic', 'language'] as const) if (state[k]) q.set(k, state[k]);
+      history.replaceState(null, '', q.size ? `?${q}` : location.pathname);
+    };
+
+    panel.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button');
+      if (!b) return;
+      const k = keyOf(b);
+      state[k] = b.dataset[k] ?? '';
+      apply();
+    });
+    apply();
+  }
+</script>
+
+<style>
+  .page-header {
+    max-width: var(--measure);
+    padding-block: clamp(2.5rem, 7vw, 4.5rem) 1.5rem;
+  }
+  .page-header h1 {
+    margin: 0;
+    font-size: clamp(2.4rem, 1.8rem + 2vw, 3.2rem);
+    font-weight: 450;
+  }
+  .area-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0 0 2rem;
+    padding: 0;
+    list-style: none;
+    border-block: 1px solid var(--line);
+  }
+  .area-nav li + li {
+    border-left: 1px solid var(--line);
+  }
+  .area-nav a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.6rem;
+    align-items: baseline;
+    padding: 0.9rem 1rem;
+    color: var(--text);
+    text-decoration: none;
+    transition: background var(--dur) var(--ease);
+  }
+  .area-nav a:hover {
+    background: var(--accent-soft);
+  }
+  .area-nav .n {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .area-nav .t {
+    font-size: 1.12rem;
+  }
+  .area-nav .c {
+    font-size: 0.78rem;
+    color: var(--faint);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 760px) {
+    .area-nav {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .area-nav li:nth-child(3) {
+      border-left: 0;
+    }
+    .area-nav li:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
+    }
+  }
+  .page-header p {
+    margin: 0.9rem 0 0;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+  .filters {
+    max-width: var(--measure);
+    margin-bottom: 1.5rem;
+  }
+  .filters[hidden] {
+    display: none;
+  }
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.6rem;
+  }
+  .filter-row button {
+    font: inherit;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+  }
+  .filter-row button:hover {
+    color: var(--text);
+    border-color: var(--text);
+  }
+  .filter-row button[aria-pressed='true'] {
+    color: var(--bg);
+    background: var(--text);
+    border-color: var(--text);
+  }
+  .count {
+    opacity: 0.6;
+    font-variant-numeric: tabular-nums;
+  }
+  .result {
+    margin: 0.5rem 0 0;
+    font-size: 0.8rem;
+    color: var(--faint);
+  }
+  .list,
+  .series {
+    max-width: var(--measure);
+  }
+  .year {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .year[hidden] {
+    display: none;
+  }
+  .year-label {
+    margin: 0;
+    padding-top: 0.15rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--faint);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 640px) {
+    .year {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+  }
+  .series ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .series li {
+    padding-block: 0.9rem;
+    border-top: 1px solid var(--line);
+  }
+  .series li:first-child {
+    border-top: 0;
+  }
+  .series a {
+    font-weight: 600;
+  }
+  .series span {
+    margin-left: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--faint);
+  }
+  .series p {
+    margin: 0.25rem 0 0;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+</style>
