@@ -7,6 +7,7 @@ topics:
 language: ko
 draft: false
 legacyUrl: /codingtechnique/caution-for-basic-block/
+area: ideas-essays
 ---
 
 ## 기존 알고리즘을 사용할 때 주의점
