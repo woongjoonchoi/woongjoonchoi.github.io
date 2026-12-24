@@ -1,5 +1,5 @@
 ---
-/** Header shared by the four Writing area pages: breadcrumb, number, title, description, area switcher. */
+/** Header shared by the four Writing area pages: breadcrumb, title, description, area switcher. */
 import { areas, areaUrl, type AreaId } from '../../data/areas';
 import { ui, localize, type Lang } from '../../i18n';
 
@@ -10,13 +10,12 @@ interface Props {
 }
 const { area, count, lang } = Astro.props;
 const t = ui[lang];
-const index = areas.findIndex((a) => a.id === area);
-const info = areas[index];
+const info = areas.find((a) => a.id === area)!;
 ---
 
 <header class="area-header">
   <p class="crumb"><a href={localize(lang, '/writing/')}>{t.writing.title}</a> <span aria-hidden="true">/</span> {info.title}</p>
-  <h1 class="display" lang="en"><span class="n">{String(index + 1).padStart(2, '0')}</span> {info.title}</h1>
+  <h1 class="display" lang="en">{info.title}</h1>
   <p class="desc">{info.description[lang]}</p>
   <p class="count">{t.area.count(count)}</p>
   <nav class="switch" aria-label={t.area.switch}>
@@ -48,13 +47,6 @@ const info = areas[index];
     margin: 0;
     font-size: clamp(2.2rem, 1.6rem + 2vw, 3rem);
     font-weight: 450;
-  }
-  .n {
-    font-style: italic;
-    color: var(--accent);
-    font-size: 0.6em;
-    vertical-align: 0.35em;
-    margin-right: 0.2em;
   }
   .desc {
     margin: 0.8rem 0 0;

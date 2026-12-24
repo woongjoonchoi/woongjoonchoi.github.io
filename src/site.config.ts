@@ -3,8 +3,8 @@
  * fill them in only with information that is confirmed and meant to be public.
  */
 export const site = {
-  name: 'Woongjoon Choi',
-  title: 'Woongjoon Choi',
+  name: 'Woongjun Choi',
+  title: 'Woongjun Choi',
   description:
     'Algorithm–system co-design: designing algorithms and computational systems together, from scientific computing to deep learning.',
   url: 'https://woongjoonchoi.github.io',

@@ -20,7 +20,15 @@ const L = (path: string) => localize(lang, path);
 
 const posts = await getPosts(lang);
 const picks = selected.map((slug) => posts.find((p) => p.id === slug)).filter((p) => p !== undefined);
-const { tree } = learningTree(posts);
+// The contents list: under each discipline its newest notes, leaving out those shown again further down.
+const contents = learningTree(posts).tree.map((d) => ({
+  ...d,
+  latest: d.groups
+    .flatMap((g) => g.posts)
+    .filter((p) => !selected.includes(p.id))
+    .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime())
+    .slice(0, 2),
+}));
 const counts = Object.fromEntries(areas.map((a) => [a.id, posts.filter((p) => p.data.area === a.id).length]));
 const email = site.links.find((l) => l.label === 'Email')!;
 const github = site.links.find((l) => l.label === 'GitHub')!;
@@ -37,7 +45,7 @@ const [g1, g2] = [glue(s1), glue(s2)];
     <section class="hero" aria-labelledby="name">
       <div class="hero-text">
         <p class="kicker">{intro.kicker}</p>
-        <h1 id="name" class="name display">Woongjoon <span>Choi</span></h1>
+        <h1 id="name" class="name display">Woongjun <span>Choi</span></h1>
         <p class="statement display">
           {s0}<span class="glue"
             ><button type="button" class="phrase" data-map-axis="w" aria-describedby="axis-hint"
@@ -67,49 +75,39 @@ const [g1, g2] = [glue(s1), glue(s2)];
     </section>
 
     <section class="knowledge" aria-labelledby="knowledge-title">
-      <header class="sec-head">
+      <div class="k-intro">
         <h2 id="knowledge-title" class="display">{t.home.knowledge}</h2>
-        <p>{t.home.knowledgeSub}</p>
-      </header>
-      <ol class="areas">
+        <p class="k-sub">{t.home.knowledgeSub}</p>
+        <ul class="areas">
+          {
+            areas.map((a) => (
+              <li>
+                <a href={L(areaUrl(a.id))} lang="en">{a.title}</a>
+                <span>{counts[a.id] > 0 ? t.home.posts(counts[a.id]) : t.home.nothingYet}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <ul class="contents">
         {
-          areas.map((a, i) => (
+          contents.map((d) => (
             <li>
-              <a class:list={['area', { primary: i === 0, empty: counts[a.id] === 0 }]} href={L(areaUrl(a.id))}>
-                <span class="area-num display" aria-hidden="true">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <span class="area-body">
-                  <span class="area-title display" lang="en">
-                    {a.title}
-                  </span>
-                  <span class="area-desc">{a.description[lang]}</span>
-                  <span class="area-count">
-                    {counts[a.id] > 0
-                      ? a.id === 'learning-notes'
-                        ? t.home.notes(counts[a.id], tree.length)
-                        : t.home.posts(counts[a.id])
-                      : t.home.nothingYet}
-                  </span>
-                </span>
-                <span class="arrow" aria-hidden="true">
-                  →
-                </span>
-              </a>
+              <h3 class="display">
+                <a href={`${L(areaUrl('learning-notes'))}#${d.id}`}>{lang === 'ko' ? d.ko : d.title}</a>
+                <span class="c-count">{d.count}</span>
+              </h3>
+              <ul>
+                {d.latest.map((p) => (
+                  <li lang={p.data.language}>
+                    <a href={postUrl(p, lang)} set:html={inlineMath(p.data.title)} />
+                  </li>
+                ))}
+              </ul>
             </li>
           ))
         }
-      </ol>
-      <p class="disciplines">
-        <span class="disciplines-label">{t.home.byDiscipline}</span>
-        {
-          tree.map((d) => (
-            <a href={`${L(areaUrl('learning-notes'))}#${d.id}`}>
-              {lang === 'ko' ? d.ko : d.title} <span>{d.count}</span>
-            </a>
-          ))
-        }
-      </p>
+      </ul>
     </section>
 
     <section class="selected" aria-labelledby="selected-title">
@@ -280,13 +278,6 @@ const [g1, g2] = [glue(s1), glue(s2)];
     font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem);
     line-height: 1.1;
   }
-  .sec-head p {
-    margin: 0;
-    flex-basis: 100%;
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    color: var(--muted);
-  }
   .sec-head > a {
     font-size: 0.95rem;
   }
@@ -297,117 +288,93 @@ const [g1, g2] = [glue(s1), glue(s2)];
     padding-block: clamp(2.5rem, 6vw, 4rem);
     border-top: 1px solid var(--line);
   }
-  .areas {
+  /* Set like the contents page of a book: the areas on the left, subjects and their notes on the right. */
+  .knowledge {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 2.5rem clamp(2rem, 6vw, 5rem);
+    align-items: start;
+  }
+  .k-intro h2 {
+    margin: 0;
+    font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem);
+    line-height: 1.1;
+  }
+  .k-sub {
+    margin: 0.8rem 0 0;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+  .areas,
+  .contents,
+  .contents ul {
     margin: 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid var(--line-strong);
   }
-  .areas li {
-    border-bottom: 1px solid var(--line);
+  .areas {
+    margin-top: 1.75rem;
+    font-size: 0.95rem;
+    line-height: 2;
   }
-  .areas li:nth-child(odd) {
-    border-right: 1px solid var(--line);
+  .areas span {
+    margin-left: 0.4rem;
+    font-size: 0.85em;
+    color: var(--faint);
   }
-  .area {
-    position: relative;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 0 1rem;
-    align-items: start;
-    height: 100%;
-    padding: 1.35rem 1.4rem 1.3rem;
+  .areas a,
+  .contents a {
     color: var(--text);
     text-decoration: none;
-    transition: background var(--dur) var(--ease);
   }
-  .area::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    background: var(--accent);
-    transform: scaleY(0);
-    transform-origin: top;
-    transition: transform 240ms var(--ease);
-  }
-  .area:hover,
-  .area:focus-visible,
-  .area.primary {
-    background: color-mix(in srgb, var(--accent-soft) 70%, transparent);
-  }
-  .area:hover::before,
-  .area:focus-visible::before,
-  .area.primary::before {
-    transform: scaleY(1);
-  }
-  .area-num {
-    font-size: 1.35rem;
-    font-style: italic;
-    color: var(--accent);
-    line-height: 1.3;
-  }
-  .area-body {
-    display: grid;
-    gap: 0.3rem;
-  }
-  .area-title {
-    font-size: 1.55rem;
-    line-height: 1.2;
-  }
-  .area-desc {
-    font-size: 0.9rem;
-    line-height: 1.6;
-    color: var(--muted);
-  }
-  .area-count {
-    margin-top: 0.3rem;
-    font-size: 0.78rem;
-    letter-spacing: 0.02em;
-    color: var(--faint);
-    font-variant-numeric: tabular-nums;
-  }
-  .area .arrow {
-    align-self: center;
-    font-size: 1.15rem;
-    color: var(--muted);
-  }
-  .area:hover .arrow,
-  .area:focus-visible .arrow {
-    color: var(--accent);
-  }
-  .area.empty .area-title {
-    color: var(--muted);
-  }
-  .disciplines {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem 1.1rem;
-    margin: 1.1rem 0 0;
-    font-size: 0.88rem;
-  }
-  .disciplines-label {
-    color: var(--faint);
-    margin-right: 0.25rem;
-  }
-  .disciplines a {
-    color: var(--text);
+  .areas a {
     text-decoration: underline;
     text-decoration-color: var(--line-strong);
     text-underline-offset: 0.22em;
   }
-  .disciplines a:hover {
+  .areas a:hover,
+  .areas a:focus-visible,
+  .contents a:hover,
+  .contents a:focus-visible {
     color: var(--accent);
+    text-decoration: underline;
     text-decoration-color: currentColor;
+    text-underline-offset: 0.22em;
   }
-  .disciplines a span {
+  .contents {
+    display: grid;
+    gap: 1.5rem;
+    padding-top: 0.45rem;
+  }
+  .contents > li {
+    display: grid;
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+    gap: 0.35rem 1.75rem;
+    align-items: baseline;
+  }
+  .contents h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    line-height: 1.4;
+  }
+  .c-count {
+    margin-left: 0.3rem;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0;
     color: var(--faint);
-    font-size: 0.8em;
     font-variant-numeric: tabular-nums;
+  }
+  .contents ul {
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+  .contents ul li + li {
+    margin-top: 0.2rem;
+  }
+  .contents ul a {
+    color: var(--muted);
   }
 
   /* ---------- Selected writing ---------- */
@@ -523,15 +490,14 @@ const [g1, g2] = [glue(s1), glue(s2)];
       justify-self: center;
     }
   }
-  @media (max-width: 680px) {
-    .areas {
+  @media (max-width: 860px) {
+    .knowledge {
       grid-template-columns: minmax(0, 1fr);
     }
-    .areas li:nth-child(odd) {
-      border-right: 0;
-    }
-    .area {
-      padding-inline: 0.75rem;
+  }
+  @media (max-width: 680px) {
+    .contents > li {
+      grid-template-columns: minmax(0, 1fr);
     }
     .pick {
       grid-template-columns: minmax(0, 1fr);
