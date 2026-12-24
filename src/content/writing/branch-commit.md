@@ -44,14 +44,13 @@ $ git commit -m 'The initial commit of my project'
 ```
 
 
-
 우선 Staging Area에 저장을 하게 되면 git 저장소에 Blob이라는 파일을 저장하게 된다.  그리고  , 체크섬을 staging area에 저장하는데 , 이 체크섬은 SHA키 이다.  그리고 , 커밋 개체를 만들고 메타데이터와 루트 디렉토리를 가리키는 포인터 게체를 커밋 개체에 저장한다.
 
-![image](https://user-images.githubusercontent.com/50165842/151635920-a21cfc56-399f-41f1-a7ff-d37df4ee3ada.png)
+![파일 세 개가 git add로 blob이 되고, git commit으로 트리 개체와 커밋 개체가 만들어지는 과정](figure:git/commit-objects "git add와 git commit이 저장하는 다섯 개의 개체")
 
 위의 예제의 경우 5개의 파일이 새로 생기는데 tree개체와 commit 개체 , 그리고 blob 파일 3개가 새로 생기게 된다.
 
-![image](https://user-images.githubusercontent.com/50165842/151636244-06a4ab30-c663-484d-b36e-b05ac119ce62.png)
+![커밋 세 개가 차례로 만들어지며 각각 자기 스냅샷과 이전 커밋을 가리키는 그림](figure:git/commit-chain "이전 커밋의 체크섬을 저장하며 이어지는 커밋")
 
 계속 커밋을 하게 되면 이전 커밋을 가리키는 커밋을 저장하게 되면서 위와 같은 모습을 띄게 됩니다. 
 
@@ -59,13 +58,13 @@ $ git commit -m 'The initial commit of my project'
 
 모든 버전 관리 시스템은 브랜치를 지원한다.  개발을 하다 보면 여러 버전의 커드를 사용해야 하는 경우가 생기는데 , 코드를 통째로 복사후 원래 코드와는 상관없이 개발할 수 있는 기능을 브랜치가 지원해준다.Git은 특히 다른 VCS 처럼 변경사항을 저장하는 것이 아닌 스냅샷을 저장하기에 브랜치 간의 이동이 빠르다.브랜치란 커밋 사이를 이동할 수 있게 해주는 포인터이다. 즉, 커밋을 가리키는 포인터이다.
 
-![image](https://user-images.githubusercontent.com/50165842/151636342-9a656aad-94f6-4022-af94-0c0691fe0f87.png)
+![커밋할 때마다 master가 새 커밋으로 이동하고, 마지막 커밋 f30ab을 v1.0과 master가 함께 가리키는 그림](figure:git/branch-pointers "커밋을 가리키는 포인터인 브랜치")
 
 여기서, v1.0 , master가 바로 브랜치이다.
 
 ## 브랜치 생성
 
-![image](https://user-images.githubusercontent.com/50165842/151636560-f1395a0a-ce5b-4cd7-8303-ada29f51c6b5.png)
+![git branch testing으로 master와 같은 커밋 f30ab을 가리키는 testing 포인터가 생기는 그림](figure:git/new-branch "git branch testing: 같은 커밋을 가리키는 새 포인터")
 
 ```
 git branch testing
@@ -73,10 +72,9 @@ git branch testing
 
 git에서 브랜치를 생성하려면 git branch 명령어로 생성을 하게 된다. 
 
-![image](https://user-images.githubusercontent.com/50165842/151636655-c9856336-bc20-4dca-93ea-ea4e23d599da.png)
+![HEAD가 master를, master가 f30ab을 가리키고 git log가 이 순서로 포인터를 따라가며 커밋을 출력하는 그림](figure:git/head-pointer "HEAD에서 출발해 커밋을 따라가는 git log")
 
 git으로 작업을 하다보면 HEAD라는 글자를 보게 된다. HEAD라는 포인터는 현재 작업하고 있는 로컬 브랜치를 의미합니다.
-
 
 
 ```
@@ -97,11 +95,11 @@ git log 에 --decorate옵션을 사용해서 브랜치가 어떤 커밋을 가�
 git  checkout testing	
 ```
 
-![image](https://user-images.githubusercontent.com/50165842/151637548-afabf189-bed4-4996-8410-7cea25f6e3b3.png)
+![git checkout testing을 실행하면 HEAD가 master에서 testing으로 옮겨 가는 그림](figure:git/checkout-testing "git checkout testing: HEAD만 이동합니다")
 
 이제 커밋을 해보겠다.
 
-![image](https://user-images.githubusercontent.com/50165842/151637623-54af9e86-eb57-4487-b530-afc31b8e1cc3.png)
+![새 커밋 87ab2가 생기고 HEAD가 가리키는 testing만 앞으로 이동하는 그림](figure:git/commit-on-testing "커밋하면 HEAD가 가리키는 브랜치가 이동합니다")
 
 ```
 $ vim test.rb
@@ -110,7 +108,7 @@ $ git commit -a -m 'made a change'
 
 새로 커밋을 하게 되면 HEAD 가리키고 있는 testing 브랜치가 하나 앞선것을 확인할 수 있습니다. master 브랜치는 여전히 그대로인것을 확인할 수 있습니다 .
 
-![image](https://user-images.githubusercontent.com/50165842/151637715-58f5ac95-91bc-44c8-a60d-7074c105e69a.png)
+![git checkout master로 HEAD가 master로 돌아가고 워킹 디렉토리의 파일이 f30ab 버전으로 바뀌는 그림](figure:git/checkout-master "git checkout master가 하는 두 가지 일")
 
 ```
 git checkout master
@@ -125,7 +123,7 @@ HEAD가 master 포인터를  가리킴을 확인할 수 있습니다. git의 che
 
 ## 갈라지는 브랜치
 
-![image](https://user-images.githubusercontent.com/50165842/151637986-33e847c5-28a3-470f-a84e-d90bfa75d988.png)
+![master에서 새 커밋 c2b9e가 만들어져 f30ab에서 c2b9e와 87ab2 두 갈래로 히스토리가 나뉘는 그림](figure:git/diverged-history "f30ab에서 갈라지는 히스토리")
 
 ```
 vim test.rb

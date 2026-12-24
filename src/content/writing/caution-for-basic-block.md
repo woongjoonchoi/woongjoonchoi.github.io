@@ -17,7 +17,29 @@ BFS,DFS,Dijkstra,etc...정말 기존 알고리즘 중 많이 나오는 알고리
 
 bfs의 기초적인 형태는 다음과 같다.
 
-![image](https://user-images.githubusercontent.com/50165842/143145307-e6bd69ae-572c-446c-8d72-94ec7d4767a8.png)
+
+```algorithm
+Algorithm: BFS(G, s)
+for each vertex $u \in G.V - \{s\}$
+  $u.color = \text{WHITE}$
+  $u.d = \infty$
+  $u.\pi = \text{NIL}$
+$s.color = \text{GRAY}$
+$s.d = 0$
+$s.\pi = \text{NIL}$
+$Q = \emptyset$
+$\text{ENQUEUE}(Q, s)$
+while $Q \neq \emptyset$
+  $u = \text{DEQUEUE}(Q)$
+  for each $v \in G.Adj[u]$
+    if $v.color == \text{WHITE}$
+      $v.color = \text{GRAY}$
+      $v.d = u.d + 1$
+      $v.\pi = u$
+      $\text{ENQUEUE}(Q, v)$
+  $u.color = \text{BLACK}$
+```
+
 
 3가지의 색깔(state) 를 노드마다 칠해주면서 queue안의 모든 노드를 비우면 끝나는 것이다.  
 
@@ -46,7 +68,6 @@ def bfs(matrix ,x , y,color) :
 기본적인 bfs의형태와 유사하지만, 한가지 다른점은 필자는 matrix의 값을 바꿔주면서 진행을 했다는 점이였다.자세하게 설명은 안하겟지만, 저 로직에 대해 필자가 모든 case를 고려하지 않아서  , 30퍼센트의 테스트케이스 오류가 발생하였엇다. 
 
 
-
 ## 기본 블록(라이브러리)
 
 필자가 머리가 그렇게 좋지 않아서 대처못한 오류일 수도 있다.  필자는 이러한 실수를 하는 상황이 자주 나왔기에 ***<u>왜 이런게 발생했을까?</u>*** 를 고민했다. 이유는 간단했다. 
@@ -62,7 +83,6 @@ def bfs(matrix ,x , y,color) :
 변하지 않으니까 의심을 하지 않는것이라고 개인적으로 생각한다.  bfs라는 알고리즘은 위에 첨부한 사진 형태로 알고리즘을 짯을때만 동작을 잘하는 것이다. 저걸 내부에서 맘대로 고쳐쓰면 다른 상황에서 동작을 잘 안할 수도 있다. 저걸 , 바꿀때 마다 일일이 생각하는 거보다 , 그냥 바꾸지 않고 외부에 새로운 기능을 만드는 것이 항상 내가 저 모든 경우들을 인지하지 않아도 할 수 있는 습관을 들이는게 좀더 낫다고 생각합니다.
 
 시간이 제한적이라면 , 기존에 쓰던걸 바꿔서 이에 따라 발생할 수 있는 모든 경우를 고려하기 보단 , 그대로 사용하면 남는 시간에 다른 추가적인 문제를 해결할 수 있다고 생각한다.
-
 
 
 ```python
@@ -106,7 +126,6 @@ def bfs(matrix ,x , y,color) :
 이는 필자가 수정을 해서 통과를 한 코드이다.
 
 위의 코드는 필자가 bfs안에서 matrix를 수정하도록 bfs라는 알고리즘을 수정한 것이고 , 아래는 필자가 bfs랑 matrix 수정을 분리한 것이다. 맨 아래의 for구문이 그 부분을 분리한 것이다. 
-
 
 
 이건 아카이브용이라 남들이 이해하는걸 염두하고 작성한 글이 아니므로, 궁금한 점이 있다면 댓글로 문의를 부탁드립니다.

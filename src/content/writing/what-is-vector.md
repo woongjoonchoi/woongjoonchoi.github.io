@@ -12,7 +12,6 @@ legacyUrl: /linear%20algebra/What-is-vector/
 Vector란 흔히들 방향이 있는 무언가라고 알고 있다. 물리학에서 자동차의 속도를 vector라고 표현을 하면 , 실제로 , 앞 , 위 , 옆 방향이 있기에 받아들이기 쉽다. Machine Learning에서 Input을 Vector라고도 칭하는데, 이때 부터 알고있는 기존의 개념과 충돌이 오는듯한 경향이 있다. 예를 들어 , 어떤 집단의 평균이 input에 포함되어 있을 때 , 평균에 방향이 어떻게 있는지 잘 와닿지가 않는다. Machine Learning에서 말하는 vector가 무엇이며 , 이 vector들에 대해 알아야 할 것들을 간단하게 정리해보고자 한다.
 
 
-
 # What is vector?
 
 vector란 무엇일까? 물리학이나 공학 관점에서의 벡터는 공간상에서 움직이는 object 입니다 .여기서 공간은 물리적인 의미의 공간이 됩니다. 예를 들면, 어떤 자동차가 공간상에서 움직일 때 , 이를 vector라 볼 수 있습니다.
@@ -27,25 +26,24 @@ vector는 addition , multiply by scalar 이 두가지 rule에 근거하여 계�
 
 ## addition
 
-![image](https://user-images.githubusercontent.com/50165842/156884955-1e02a119-0fac-40b4-af69-e2f8c3c70e01.png)
+![원점에서 시작하는 화살표의 끝이 움직이다가 한 곳에 멈추고, 그 vector를 r이라고 부르는 그림](figure:vector/vector-r "원점에서 시작하는 vector r")
 
 1. Vector를 원점에서 생각하는 geometric object라 생각을 하고, 임의의 vector r을 만듭니다.
 
-![image](https://user-images.githubusercontent.com/50165842/156885010-a9bc856c-6892-46bc-b770-149cf7840729.png)
+![같은 원점에서 시작하는 두 vector r과 s, 각각의 길이와 방향](figure:vector/vector-s "같은 원점에서 시작하는 r과 s")
 
 2. 다른 vector s를 가져옵니다.
 
-![image](https://user-images.githubusercontent.com/50165842/156885062-b620782b-6e16-4e6a-9533-d2c1ffd83be5.png)
+![s를 길이와 방향을 바꾸지 않고 r의 끝으로 옮기는 그림](figure:vector/move-tail-to-tip "s를 r의 끝으로 옮기기")
 
 3. s를 r의 끝에 이동을 시킵니다.
 
-![image](https://user-images.githubusercontent.com/50165842/156885096-6a7ccaef-a0bd-4995-baaa-903ac6150af0.png)
+![r을 따라간 다음 s를 따라간 점과 원점을 이은 화살표 r + s](figure:vector/vector-sum "r 다음에 s를 따라가면 r + s")
 
 4.  r 다음에 s를 따라가는 sum 을 얻습니다. 이를 r + s라고 부릅니다.
 
 
-
-![image](https://user-images.githubusercontent.com/50165842/156945221-7cd648e9-814a-47b9-aa60-2b71d6cc46e9.png)
+![r 다음 s, s 다음 r의 두 경로가 평행사변형을 이루며 같은 점에서 끝나는 그림](figure:vector/sum-order "순서를 바꿔도 합은 같습니다: r + s = s + r")
 
 5. 다른 순서로 1~4 의 과정을 반복하여 s 다음에 r을 따라가는 vector를 만듭니다. 이는 s +r 이라 부릅니다.
 6. 여기서, 우리는 r+ s , s+r의 결과가 같음을 알 수 있게 됩니다. 따라서, r+s = s+r이 됩니다.
@@ -55,17 +53,14 @@ vector는 addition , multiply by scalar 이 두가지 rule에 근거하여 계�
 vector의 addition에서 왼쪽 operand가 기준이고 오른쪽 operand를 이동해서 이 성질을 증명해보았습니다.
 
 
-
 ## Multiply  by scalar
 
-![image](https://user-images.githubusercontent.com/50165842/156945397-22b89bef-8a3b-4165-ba15-732b7fe9f545.png)
-
+![r을 세 개 이어 붙여 길이가 3배이고 방향이 같은 3r을 만드는 그림](figure:vector/scalar-three "r을 세 번 이어 붙인 3r")
 
 
 어떤 임의의 vector가 r이 있습니다. 이를 , 2개 더 이어붙이도록 하겠습니다. 그렇게 되면, 3r 이라는 벡터가 나오게 됩니다. 
 
-![image](https://user-images.githubusercontent.com/50165842/156945497-876b8e60-801a-4f0b-bdbb-94fb2359a39e.png)
-
+![스칼라 c가 3에서 −1로 줄어드는 동안 화살표 c · r이 짧아졌다가 반대 방향을 향하는 그림](figure:vector/scalar-negative "스칼라 c가 −1이 되면 −r")
 
 
 이 vector를 직선이 되도록 반대방향을 보게 하면 이 vetor를 -r이라고 부릅니다. 
@@ -76,14 +71,13 @@ vector의 addition에서 왼쪽 operand가 기준이고 오른쪽 operand를 이
 
 위의 두 operation을 정의하게 되면, 두 개의 vector로 coordinate system을 정의할 수 잇게 됩니다.
 
-![image](https://user-images.githubusercontent.com/50165842/156945777-17928489-ebbd-4873-92da-1ff7596cb3a1.png)
+![길이가 1인 두 vector i와 j를 이어 붙여 두 축의 눈금을 만드는 그림](figure:vector/basis-vectors "길이가 1인 두 vector i와 j가 좌표계를 만듭니다")
 
 1. 2개의 unit lenght를 가지는 vector i , j를 정의합니다.
 
    
 
-![image](https://user-images.githubusercontent.com/50165842/156945883-409ce933-916c-4e9a-b103-af2c35ffa784.png)
-
+![i 방향으로 세 번, j 방향으로 두 번 움직여 vector 3, 2를 만드는 그림](figure:vector/components "r = 3i + 2j")
 
 
 2. 3이라는 것은 3i 가 되고 , 2라는 것은 2j가 됩니다.
@@ -92,7 +86,7 @@ vector의 addition에서 왼쪽 operand가 기준이고 오른쪽 operand를 이
 
 ## sum in coordinate system
 
-![image](https://user-images.githubusercontent.com/50165842/156946142-17578cef-4086-49cf-99a3-7cf0542380bd.png)
+![좌표계에서 s를 r의 끝으로 옮겨 r + s를 구하고 component끼리 더한 표](figure:vector/add-components "Component끼리 더하면 vector의 합이 됩니다")
 
  다른 벡터 s = -1 * i + 2 * j 를 정의 하고 ,r+s를 정의해보도록 하겠습니다.
 
@@ -109,16 +103,14 @@ component를 더하는 연산은 그저 덧셈의 연산이므로 associative �
 
 ## mutliply by scalar in coordinate system
 
-![image](https://user-images.githubusercontent.com/50165842/156945883-409ce933-916c-4e9a-b103-af2c35ffa784.png)
+![r에 곱하는 스칼라가 2가 되고 −1이 되는 동안 두 component가 같은 비율로 변하는 그림](figure:vector/scale-components "스칼라를 곱하면 모든 component에 곱해집니다")
 
 1. scalar 2를 vector r에 곱할려고 합니다.
 2. 2 * r 은 2x3i , 2 x 2j 입니다.
 3. 즉 component를 2배하게 되므로 , 2r = [2x3,2x2] = [6,4] 가 됩니다. 
 
 
-
 1. 반대로 scalar -1을 vector r에 곱할려고 하면, -1 * r 은 =[-3,-2] 가 될 것입니다.
-
 
 
 ## substraction in coordinate system
@@ -127,12 +119,11 @@ component를 더하는 연산은 그저 덧셈의 연산이므로 associative �
 
 이를 vector substraction 이라고 합니다.  vector substraction은 -1 scalar를 곱한것을 더하는 것입니다.
 
-![image](https://user-images.githubusercontent.com/50165842/156946917-7e2e9fd6-ebb1-4514-ad90-157a86957692.png)
+![s를 뒤집은 −s를 r의 끝으로 옮겨 r − s를 구하는 그림](figure:vector/subtract-components "r − s는 r + (−s)")
 
 r-s 라는 vector는 vector sum이므로 component들을 더하면 됩니다.
 
 3i+i = 4 , 2j -2j =0 라는 결과가 나오게 됩니다. 
-
 
 
 # Application in Computer Science vector
@@ -146,9 +137,6 @@ r-s 라는 vector는 vector sum이므로 component들을 더하면 됩니다.
 이는 3개 혹은 4개의집을 구할 때도 적용할 수 있으며, 모양이 다른 집을 더할 때도 적용할 수 잇게 됩니다. 
 
 즉, vector에 대해 정의한 operation을 house object에 적용하게 되는 것입니다. 
-
-
-
 
 
 #  Reference

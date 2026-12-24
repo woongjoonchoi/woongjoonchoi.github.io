@@ -13,11 +13,11 @@ legacyUrl: /dlarchitecture/Conv-intution/
 
 # History of Visual Processing
 
-![Convolutional Networks II](data:image/jpeg;base64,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)
+![화면의 빛 막대가 회전하는 동안 시각 피질의 세포 하나가 특정 방향에서만 강하게 반응하는 실험.](figure:conv/stimulus-experiment "Hubel과 Wiesel의 실험을 단순하게 나타낸 그림. 신호는 모델로 계산한 예시입니다.")
 
 Convolution에 대한 역사에 대해 잠시 알아보도록 하겠습니다.  Wiesel,Hubel이라는 사람들이 고양이 뇌세포의 망막에 빛을 비추어 어떤 자극에 반응을 하는지 실험하였습니다. 그들은 시각피질의 세포들을 복잡한 세포와 간단한 세포로 분류하였고 , 간단한 세포에서의 시각자극이 어떻게 되는지 실험하였습니다.
 
-![1: Seminal results of Hubel and Wiesel, figure adopted from (Hubel and Wiesel, 1968), Left) orientation selectivity in V1 cells, the recorded cell shows the most sensitivity to the orientation presented in the middle of the column. The sensitivity of cells to a range of orientations is varied smoothly, as shown by the curve. Right) direction selectivity in V1 cells, the recorded cell has the maximum sensitivity to the stimulus presented in the middle of the column. ](https://www.researchgate.net/profile/Mina-A-Khoei/publication/280736145/figure/fig1/AS:614166909947916@1523440210603/Seminal-results-of-Hubel-and-Wiesel-figure-adopted-from-Hubel-and-Wiesel-1968.png)
+![막대의 방향과 운동 방향을 바꾸었을 때 세포의 spike 수가 가운데 자극에서 가장 많고 양쪽으로 갈수록 줄어드는 그림.](figure:conv/orientation-tuning "V1 세포의 방향 선택성. Hubel과 Wiesel(1968)의 결과를 바탕으로 한 개념도이며, 값은 예시입니다.")
 
 그 결과 특정 방향의 edge에 반응함을 알아내었습니다. 이 결과가 의미하는 것은 단순한 세포에서는 특정 방향의 edge같은 단순한 특징들을 포착하다가 더욱더 복잡한 세포 ,  즉 hypercomplex cell는 edge가 어떤 endpoint를 향해 다가가는지와 같은 좀 더 복잡한 특징들을 포착한다는 것입니다. 
 
@@ -31,7 +31,7 @@ Convolution에 대한 역사에 대해 잠시 알아보도록 하겠습니다.  
 
 이러한 고양이 이미지를 multilayer perceptron에 input으로 준다고 가정해보겠습니다. 고양이 이미지의 크기가 128 * 128 이고 다음 hidden layer의 unit수를 300 정도라 보면 대략 3 million 정도의 parameters가 필요할 것입니다. 만약의 , 고양이 이미지의 크기가 1000*1000이면 대략 300million 정도의 parameters가 필요하게 됩니다. 
 
-![In a convolutional neural network (CNN), when convolving the image, is the  operation used the dot product or the sum of element-wise multiplication? -  Cross Validated](https://i.stack.imgur.com/MkFSC.png)
+![3 × 3 필터가 5 × 5 이미지 위를 이동하면서 곱의 합으로 3 × 3 output을 채우는 과정.](figure:conv/sliding-filter "필터가 덮은 픽셀과 weight를 곱해 더한 값이 output 픽셀 하나가 됩니다.")
 
 Convolution Neural network는 filter라는 것을 사용하여 filter와 filter 크기 만큼의 input image의 영역을 element-wise (혹은 dot product) 해서 계산된 결과를 output image의 pixel로 사용하는 것입니다 . MLP와 달리 Filter만큼의 parameters만 사용하면 되기에 상대적으로 적은 paramters를 사용하게 됩니다. 
 
@@ -39,10 +39,9 @@ Convolution Neural network는 filter라는 것을 사용하여 filter와 filter 
 
 ## Filter Example(vertical edge)
 
-![image](https://user-images.githubusercontent.com/50165842/153734814-d8802fb5-c305-4401-b4f8-968433034dac.png)
+![왼쪽이 밝고 오른쪽이 어두운 6 × 6 이미지에 vertical edge filter를 적용하면 가운데 두 열이 30이 되는 과정.](figure:conv/vertical-edge "Vertical edge detection.")
 
 (위 사진은 Andrew 교수님의 강의에서 가져온 사진입니다.)
-
 
 
 어떤 이미지가 주어지면 pixel 값의 차이에 따라 이미지 상에서 object의 위치가 정해지게 됩니다.  여기서, vertical edge를 분류를 해야한다면 사진에서 주어진 3*3 filter를 사용하면 됩니다. 저 filter sliding해서 다음 output pixel을 계산하는 과정을 거치게 되면  , pixel값이 높은 곳에서는 output pixel이 0으로 유지되다가, 경계선에 도달하면 output pixel값이 높아지면서 , pixel 값이 낮은 곳에 가게되면 다시 pixel값이 0으로 유지되는 것을 확인할 수 있습니다. 
@@ -51,17 +50,16 @@ pixel값이 높으면 밝고 , 낮으면 어둡게 컴퓨터 화면상에서 표
 
 ## Another Filter
 
-![image](https://user-images.githubusercontent.com/50165842/153736235-911a12c9-d147-454a-98a8-9203f2b02b3d.png)
+![밝은 쪽에서 어두운 쪽으로 바뀌면 30, 반대이면 −30이 나오는 두 이미지의 비교.](figure:conv/edge-direction "같은 필터, 반대 방향의 edge.")
 
 (Andrew 교수님 강의에서 가져온 사진입니다.)
-
 
 
 위 vertical edge detector는  밝은 pixel에서 어두운 pixel의 방향으로 filter를 sliding 해나가면서 edge를 detect 하게 됩니다 .하지만, 어두운 pixel에서 밝은 pixel로 slidng을 해나가면 , 양옆이 회색 pixel , 가운데가 검은 pixel이 되는 output activation이 나오게 될 것입니다. 
 
 여기서 어두운 pixel에서 밝은 pixel로 가는것과 밝은 pixel에서 어두운 pixel로 가는 것이 중요하지 않다면, 절대값을 사용해서 vertical edge만을 detecting 하게 할 수 있을 것입니다 .
 
-![image](https://user-images.githubusercontent.com/50165842/153736518-a8d9f971-9e6c-4b80-9682-83dacd9ba2c6.png)
+![체크 무늬 이미지에 horizontal edge filter를 적용해 30, 10, −10, −30이 나오는 과정.](figure:conv/horizontal-edge "Horizontal edge detection.")
 
 vertical edge 를 감지하는 filter말고도 다양한 filter들이 있습니다. vertical 과 대조되는 horizontal filter가 그 중 하나의 예시라 볼 수 있습니다. 
 
@@ -70,10 +68,9 @@ horizontal filter는 vetrical filter를 회전하면 됩니다. 위의 vertical 
 vertical edge detctor와 마찬가지로 6*6 size의 이미지이기 때문에 , 전환영역이 눈에 띄게 됩니다. 만약에 1000 * 1000 이미지라면 전환영역은 눈에 띄지 않을 것입니다 .
 
 
-
 ## Learning Edge detector
 
-![image](https://user-images.githubusercontent.com/50165842/153736894-172992d5-e0dc-4b5e-be84-ec46ed7b41ce.png)
+![Vertical, Sobel, Scharr 필터와, gradient descent가 무작위 값에서 시작해 각 필터를 찾아가는 과정.](figure:conv/learned-filter "아래쪽 학습은 12 × 12 무작위 이미지로 실제로 계산한 결과입니다.")
 
 이 외에도 , 45도 , 70도 line같은 filter도 만들 수 있습니다. 45도 flter는 식을 구할 수 있지만, 70도 같은 특수한 filter는 식을 구하기가 어렵습니다. 그리고 , 컴퓨터 비젼 과학자들이 만든 sobel filter, scharr filter라는 것들이 있습니다. 이전에는, 과학자들이 이러한 filter 값들을 실험을 통해서 찾았지만, 딥러닝은 비전 과학자들이 이를 선택하게 하지 않고 , 이 filter를 backpropagtion을 통해서 학습을 해나가게 합니다.
 
@@ -85,7 +82,7 @@ vertical edge detctor와 마찬가지로 6*6 size의 이미지이기 때문에 ,
 
 ## Convolution forward
 
-![image](https://user-images.githubusercontent.com/50165842/153737095-2755523b-05c6-4bf0-9303-faafbfd4d72d.png)
+![5 × 5 × 3 필터가 32 × 32 × 3 이미지 위를 이동하며 28 × 28 × 1 activation map을 채우는 과정.](figure:conv/conv-layer "Convolution layer. [CS231n Lecture 5](https://www.youtube.com/watch?v=bNb2fEVKeEo&t=3164s)의 그림을 다시 그렸습니다.")
 
 (Standford cs231n lecture 5 pdf의 image를 가져왔습니다.)
 
@@ -95,7 +92,7 @@ vertical edge detctor와 마찬가지로 6*6 size의 이미지이기 때문에 ,
 
 ## Padding
 
-![image](https://user-images.githubusercontent.com/50165842/153737599-333b0cf7-17f7-4a9a-8179-f7e3022953bc.png)
+![Padding이 없으면 7 × 7 이미지의 output이 5 × 5이고, 0을 한 줄 붙이면 7 × 7로 유지되는 과정과 각 픽셀이 쓰인 횟수.](figure:conv/padding "Zero padding과 각 픽셀이 쓰인 횟수.")
 
 Convolution 연산의 단점으로는 여러가지가 있습니다.
 
@@ -103,7 +100,6 @@ Convolution 연산의 단점으로는 여러가지가 있습니다.
 2. corner 나 edge 쪽의 pixel은 output에 한번만 반영이 되어진다.
 
 이러한 단점을 해결하기 위해서 padding이라는 idea가 제시되었습니다.
-
 
 
 image의 외각에 어떤 pixel들을 붙이게 됩니다. 보통, 0을 padding하는데, 이를 zero-padding이라고 부릅니다. 만약에 , zero padding대신에 다른 value로 padding을 할 수 있느냐라고 물을 수 있는데, 답은 사용할 수 있습니다 입니다. 하지만, 보통 일반적으로는 0이 잘된다고 알려져 있기에 0을 사용하게 됩니다. 
@@ -122,19 +118,18 @@ stirde의 값을 1이상으로 주다 보면 , 반영이 되지 않는 부분이
 
 ## Convolution over Volume
 
-![image](https://user-images.githubusercontent.com/50165842/153737095-2755523b-05c6-4bf0-9303-faafbfd4d72d.png)
+![5 × 5 × 3 필터가 32 × 32 × 3 이미지 위를 이동하며 28 × 28 × 1 activation map을 채우는 과정.](figure:conv/conv-layer "Convolution layer. [CS231n Lecture 5](https://www.youtube.com/watch?v=bNb2fEVKeEo&t=3164s)의 그림을 다시 그렸습니다.")
 
 아까 설명을 보면 input image가 2d인 것처럼 가정하고 설명을 하였습니다. 하지만, 실제로 존재하는 이미지들은 대부분 rgb 이미지, 즉 3-d 이미지가 많습니다 .
 
-![image](https://user-images.githubusercontent.com/50165842/153738165-66ef0891-cae4-47b9-8ff3-434c10a7f841.png)
-
+![R, G, B 채널에 각각 3 × 3 조각을 적용하고 세 합을 더해 4 × 4 output을 만드는 과정.](figure:conv/rgb-convolution "Red 조각에만 weight가 있는 3 × 3 × 3 필터.")
 
 
 좀 더 detail하게 보면 , 2d image가 여러개가 있고, 2d filter가 여러개가 있는 것입니다.이러한 새로운 dimension을 depth 혹은 channel이라고 합니다. 이전에 보았던 convolution 연산처럼 연산을 진행하는데, 같은 depth의 image와 filter에 대해서 convolution 연산을  수행해줍니다 .
 
 위의 예시의 경우 , Red channel에서만의 vertical edge를 detect하는 것을 확인할 수 있습니다.
 
-![image](https://user-images.githubusercontent.com/50165842/153738289-1fdb7362-877c-4640-bb16-7df2aafa9f01.png)
+![Vertical edge 필터와 horizontal edge 필터의 4 × 4 output 두 장이 쌓여 4 × 4 × 2가 되는 과정.](figure:conv/multiple-filters "필터 하나가 output 채널 하나를 만듭니다.")
 
 여태까지의 convolution 연산은 output 이 2-d image였습니다. 하지만, 같은 shape 의 다른 filter를 사용함으로써 3-d output image를 만들어 낼 수 있습니다 . 이 때 , 다른 filter를 거치게 되므로 각 channel의 output은 달라진 다는 것을 기억해야 합니다. 
 
@@ -142,7 +137,7 @@ stirde의 값을 1이상으로 주다 보면 , 반영이 되지 않는 부분이
 
 이것들을 전부 합쳐본다음에 필요한 parameters 수와 hyperparameters 를 정확히 인지하는 것이 중요합니다.
 
-![image](https://user-images.githubusercontent.com/50165842/153738536-f038eeab-4646-4698-9c2e-a0aaae5f06f6.png)
+![32 × 32 × 3 이미지가 5 × 5 필터를 거치며 28 × 28 × 6, 24 × 24 × 10으로 바뀌는 과정과 parameter 수.](figure:conv/shrinking-stack "두 layer의 크기와 parameter 수. [CS231n Lecture 5](https://www.youtube.com/watch?v=bNb2fEVKeEo&t=3164s)의 그림을 다시 그렸습니다.")
 
 이러한 예시의 경우 첫번째 layer에서 2번째 layer로 갈 때 parameters수는 (5 * 5 * 3 + 1)  * 6  가 될 것입니다. 여기서 +1 은 bias를 더해주는 것을 의미합니다. 
 
@@ -160,14 +155,13 @@ stirde의 값을 1이상으로 주다 보면 , 반영이 되지 않는 부분이
 A[l]은 m개의 mini batch에 대한 output 결과를 의미합니다. Andrew 교수님은 bias의 implementation이 4 dimension이면 편하다고 하셧는데 , position이 weight와 같은 dimension으로 access가 되어서 logic상 이해하기 쉽다고 하신 의미같다고 개인적으로 생각하고 있습니다. cs231n assignment 를 보면 1 dimension으로 처리를 했는데 , 코딩 스타일의 차이라 생각이 되어집니다 .
 
 
-
 # Other Layer
 
 Convolution Neural Net에서는 Conv layer만 존재하지 않습니다. 다른 layer도 존재합니다. 그 중 하나인 pooling layer에 대해서 알아보도록 해보겠습니다.
 
 ## Max Pooling Layer
 
-![image](https://user-images.githubusercontent.com/50165842/153739642-d4a195a7-e574-4c44-b800-2195dae22362.png)
+![4 × 4 feature map의 2 × 2 영역마다 최대값을 골라 9, 2, 6, 3을 남기는 과정.](figure:conv/max-pooling "2 × 2 max pooling, stride 2.")
 
 max pooling layer는 filter 를 stride 하면서 영역에서 최대값을 뽑는 operation 입니다 . 1box(파란색)에서는 pixel값이 큰 데 , 이는 여러 다양한 feature들이 발견이 되었다는 뜻입니다.(ex.고양이의 눈 , 코, 입) . 2 box(하늘색)는 pixel값이 상대적으로 작은데 , 이는 feature들이 발견되지 않았다는 것입니다. 
 

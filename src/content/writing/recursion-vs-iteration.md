@@ -28,7 +28,6 @@ Eric Grimson 교수님이 Recursion 을 2가지 관점에서 정의를 해주십
 왠만하면, 설명은 그대로 안가져오는데, 정의하신게 너무 훌륭해서 가져왔습니다. 이 부분은 공유를 무조건 해야한다고 생각이 들었습니다. 여태까지, 들었던 Recursion 에 대한 설명중 가장 훌륭했다고 생각합니다.  Algorithm 관점에서는 divide and decrease라 설명한 것은   base case에 도달하기 위해서 input이 변하기 때문입니다. `1 or more base cases` 부분을 강조해서 설명하십니다. Recursion은 계속 자기 자신을 호출하게 됩니다. 이 과정은 언젠가 종료가 되어야합니다. 따라서, base case로 어디서 종료를 할지 설정을 해줍니다. 이는, Program이 멈추는 방법이라 보시면 됩니다. `some other input` 이라는 부분을 강조하시는데 , 이는 어떠한 input이 주어지더라도 , 같은 문제를 푼다는 의미입니다  . input이 들어오면 같은 문제를 풀고 , `base case`에 도달하면 종료한다. 이것이 Recursion입니다.
 
 
-
 ## What is Iterative Algorithm
 
 이 부분도 설명을 그대로 가져왔습니다.
@@ -58,7 +57,6 @@ def mul(a,b) :
 ```
 
 
-
 ### Multiplication - recursive solution
 
 a * b를 어떻게 recusrive 하게 생각하는지 알아보도록 하겠습니다. 어떻게 문제를 simple하고 더 small한 문제로 줄여나가는지를 고민해보시면 좋을거 같습니다.
@@ -85,7 +83,7 @@ def mult(a,b) :
 
 ## Recursive in memory view
 
-![image](https://user-images.githubusercontent.com/50165842/149150164-eb63ac0b-91d9-4e20-afbc-fbe567208a81.png)
+![fact(4)를 호출할 때 frame이 base case까지 쌓이고, 1, 2, 6, 24를 반환하면서 하나씩 사라지는 그림](figure:structure/factorial-frames "fact(4)를 호출할 때 생기고 사라지는 stack frame")
 
 Recursive Program을 computer memory 관점에서 보도록 하겠습니다. Recursive Programming은 자기 자신을 호출하는 함수입니다. 함수가 자기 자신을 호출하면 아래와 같은 과정이 일어납니다.
 
@@ -94,10 +92,29 @@ Recursive Program을 computer memory 관점에서 보도록 하겠습니다. Rec
 3. when reach base case, flow of control passes back to previous scope
 
 
-
 ## Recursion vs Iteration
 
-![image](https://user-images.githubusercontent.com/50165842/149150508-005f6b5f-4d4c-4a7c-bde0-82df184a49c2.png)
+
+**Iteration**
+
+```python
+def factorial_iter(n):
+    prod = 1
+    for i in range(1, n+1):
+        prod *= i
+    return prod
+```
+
+**Recursion**
+
+```python
+def factorial(n):
+    if n == 1:
+        return 1
+    else:
+        return n*factorial(n-1)
+```
+
 
 그렇다면 Recursion , Iteration 을 비교해보도록 하겠습니다.
 
@@ -114,7 +131,6 @@ Recursion이 왜 컴퓨터 관점에서 효율적이지 못할까요. Recursion 
 Recursive가 좋은건 알겠는데, 이것은 왜 작동할까요? 
 
 
-
 ### inductive proof
 
 ```
@@ -127,7 +143,6 @@ def mul(a,b) :
 ```
 
 Iterative mutliplication은 종료할까요? 종료합니다.  왜냐하면,  b는 초기값으로 loop 내부에서 매 iteration 마다 b가 1씩 감소하고 있고 ,  loop의 실행 조건으로 b 가 0보다 클때로 설정했습니다. 따라서 , 언젠가는 1보다 작아질 것이고 , 종료함을 알 수 있습니다.
-
 
 
 ```
@@ -154,13 +169,10 @@ def mult(a,b) :
 3. b= k+1 : mult(a,k+1)  = a + mult(a,k)  ,  정확한 값을 리턴합니다.
 
 
-
 다른 예제에 대해서도 해보시면 좋을거 같습니다.
 
 
-
-![러닝스텝 하노이탑 9단 : 다나와 가격비교](http://img.danawa.com/prod_img/500000/975/998/img/1998975_1.jpg?shrink=330:330&_v=20210520134149)
-
+![원판 4개의 하노이 타워를 재귀 프로그램이 15번 만에 A에서 B로 옮기는 그림](figure:structure/hanoi "원판 4개의 하노이 타워. 아래 프로그램이 옮기는 순서 그대로입니다")
 
 
 하노이 타워라는 유명한 예제입니다. 이 예제는 재귀적으로 풀 수 있다고 알려져 있습니다. 

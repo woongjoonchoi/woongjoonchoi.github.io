@@ -13,7 +13,6 @@ Computer Science의 알고리즘을 공부하게 되면서 가장 먼저 접하�
 하지만, Topological Ordering은 많은 Computer Science의 idea들의 전제조건이 됩니다. 이를 모르게 되면, 전제조건을 설정할 수 없기에 Topological Ordering은 Software Engineer나 Computer Scientist라면 알아야 합니다. 이 글에서 Topological Ordering이 무엇인지 알아보도록 하겠습니다. 
 
 
-
 ## Why DAG is important?
 Topological Ordering 을 구할 수 있다는 것은 주어진 Graph가 Directed Acyclic Graph라는 것을 의미합니다.혹은 Cycle이 존재하는  graph의 vertex들의 Topological Ordering을 구할 수도 있습니다. 이는 주어진 Topological Ordering 순으로 vertex를 traverse하게 된다면 주어진 graph의 DAG인 subgraph를 구하게 됨을 의미합니다 .Intro에서 언급했던 문장을 다시 설명하면 DAG는 많은 Computer Science의 idea들의 전제조건이 됩니다. 어떤 경우에 DAG를 적용해야 할지를 이해하지 못한다면 많은 Computer Science의 Idea들을 이해하지 못하고 그저 가져다가 사용해야 할 것입니다. 
 
@@ -62,10 +61,10 @@ Topological Ordering의 Ordering의 Formal 한 Definition을 알았으니 Vertex
 ### Proof
 임의의 edge (u,v) 에 대해서 증명하겠습니다.  (u,v) 는 크게 2가지 case로 나눌 수 있습니다. 
 #### case 1
-![image](https://1drv.ms/i/c/7e81bbcd99889380/IQNwehDd1CjiS5vF-7P1bnOYAclgdntFu4yPQHeDw3JGIYI?width=1024)  
+![DFS(u)가 DFS(v)를 호출해 v가 먼저 끝나고, finish order를 뒤집으면 u가 v보다 앞에 오는 그림](figure:structure/dfs-u-first "Case 1: u를 먼저 방문하는 경우")  
 이 경엔 DFS(u) 가 DFS(v)를 호출(call)하게 됩니다.따라서, DFS(v)가 먼저 호출되었기에 DFS(v)가 DFS(u)보다 먼저 종료됩니다. 따라서, finish order에 v가 u보다 먼저 포함됩니다 . 이를 reverse 하면 u가 v보다 순서상 앞에 있게 됩니다. 따라서, f(u) < f(v)가 성립하게 됩니다. 
 #### case2 
-![image](https://1drv.ms/i/c/7e81bbcd99889380/IQOaVP27YOkORL8q758x8uz4AZmndgB9kY4wUF8_k8BC6Yw?width=1024)  
+![DFS(v)가 끝난 뒤에 DFS(u)가 호출되고, finish order를 뒤집으면 u가 v보다 앞에 오는 그림](figure:structure/dfs-v-first "Case 2: v를 먼저 방문하는 경우")  
 이 경우에는 DFS(v)를 호출하고 종료한다음에 DFS(u)를 호출하고 종료하게 됩니다.  따라서, finish order는 v가 u보다 먼저 포함됩니다. 마찬가지로, f(u) < f(v)가 성립하게 됩니다.  
 ## Is it DAG?
 Topological Ordering의 Formal한 Definition과 이를 Linear Time에 구하는 알고리즘을 알게되었습니다. Topological Ordering의 궁극적인 목표는 DAG인지 판별하는 것입니다 . 추가적으로 , Cycle이 있다면 Cycle인 부분을 알고 싶을 것입니다 .위에서 배운 내용으로 , 주어진 Graph가 DAG인지 판별해보도록 하겠습니다. 

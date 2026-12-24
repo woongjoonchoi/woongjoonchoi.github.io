@@ -34,7 +34,7 @@ Tensor를 pinned memory에 복사한다는 것이 무슨 의미인지 알아보�
 
 ### nvidia
 
-![image](https://onedrive.live.com/embed?resid=7E81BBCD99889380%217834&authkey=%21ALlP7XyB6BzlyAo&width=717&height=379)
+![pageable memory의 data는 pinned memory를 거쳐 GPU DRAM으로 두 번 복사되고, pinned memory의 data는 한 번만 복사되는 그림](figure:async/pageable-vs-pinned "Pageable 전송과 pinned 전송. 속도는 예시입니다. [NVIDIA](https://developer.nvidia.com/blog/how-optimize-data-transfers-cuda-cc/)의 그림을 다시 그렸습니다.")
 
 Cuda 에서 host에서 device(GPU)로 data를 전송하기 위해서는 임시로 lock 된 page, pinned memory에 data를 전송해야만 합니다. 그다음에, device로 data를 전송하게 됩니다. git의 staging area와 비슷한 개념이라 볼 수 있습니다. git에서 commit 객체로 변경 사항을 이동시키기 위해서는 staging area를 거치는 것과 유사한 개념입니다.
 Pinned memory를 고정해 놓음으로써 host의 pageable memory와 pinned memory 사이의 전송 cost를 없앨 수 있습니다.  
@@ -57,7 +57,7 @@ non block의 pytorch docs의 정의는 다음과 같습니다.
 
 
 ### nvidia
-![image](https://onedrive.live.com/embed?resid=7E81BBCD99889380%217835&authkey=%21AK_rXcRO4cr-r1s&width=1139&height=727)  
+![copy engine과 kernel engine의 timeline: sequential version과 asynchronous version 1은 12, version 2는 8에서 끝남](figure:async/one-copy-engine "C1060의 실행 timeline. 시간 단위는 chunk 하나를 처리하는 시간입니다. [NVIDIA](https://developer.nvidia.com/blog/how-optimize-data-transfers-cuda-cc/)의 그림을 다시 그렸습니다.")  
 
 이 그림에서 h2d는 device에서 host로의 data 전송, kernel은 병렬 computation,d2h는 device에서의 hardware로의 data 전송을 의미합니다.
 NVIDIA의 Cuda 에서는 data를 작은 chunk들로 쪼갠 다음에, data transfer와 computation을 scheduling 하여 bottleneck을 줄인다고 합니다 .
@@ -71,14 +71,14 @@ NVIDIA의 Cuda 에서는 data를 작은 chunk들로 쪼갠 다음에, data trans
 
 ## All together
 worker, pinned memory, prefetch, non blocking을 전부 합쳐서 data fetching 과정을 설명해보도록 하겠습니다.  
-![image](https://onedrive.live.com/embed?resid=7E81BBCD99889380%217836&authkey=%21AO0XjU31chGSrI8&width=730&height=414)  
+![worker 두 개가 disk에서 batch를 하나씩 읽고, 완성된 batch 1과 2가 pinned memory로 들어가는 그림](figure:async/loader-workers "num_workers=2, pin_memory=True")  
 pin memory configuration이 설정되어있고 num_worker는 2 로 설정되었습니다. 따라서, main process(host)는 batch * 2 만큼의 data를 pinned memory에 loading 하게 됩니다.  
-![image](https://onedrive.live.com/embed?resid=7E81BBCD99889380%217837&authkey=%21AKiwiniQwNuDN2o&width=696&height=463)  
+![batch 1이 GPU로 전송되어 학습되는 동안 worker 1이 batch 3을 pinned memory에 로딩하는 그림](figure:async/loader-next-batch "GPU가 학습하는 동안 다음 batch를 로딩합니다.")  
 data가 device(gpu)로 전송이 되면 , host는 data 전송에 대해 asynchronous 하기 때문에 dataloader는 다음 batch data를 pinned memory에 로딩하게 됩니다.  
-![image](https://onedrive.live.com/embed?resid=7E81BBCD99889380%217838&authkey=%21AE0hAnAwRJMia-4&width=750&height=451)  
+![worker 두 개가 각각 batch 두 개씩, 모두 네 개의 batch를 pinned memory에 미리 로딩하는 그림](figure:async/loader-prefetch "num_workers=2, prefetch_factor=2이면 batch 4개를 미리 준비합니다.")  
 prefetch factor가 설정된다면,  prefetch factor*worker*batch만큼의 data를 loading하게 됩니다. 나머지 과정은 위와 동일하게 진행이 될 것입니다.  
 
-![image](https://onedrive.live.com/embed?resid=7E81BBCD99889380%217839&authkey=%21AJHSTuTRWcQ3g2s&width=1091&height=622)  
+![H2D, kernel, D2H engine의 timeline: sequential version은 12, asynchronous version 1은 6, version 2는 9에서 끝남](figure:async/two-copy-engines "copy engine이 방향마다 있는 GPU의 실행 timeline. 시간 단위는 chunk 하나를 처리하는 시간입니다. [NVIDIA](https://developer.nvidia.com/blog/how-optimize-data-transfers-cuda-cc/)의 그림을 다시 그렸습니다.")  
 non-blocking이 설정이 된다면, 내부적으로 async version 2와 같이 data transfer와 computation이 overlap 될 것입니다. d2h transfer가 일어나는 때는 ,output을 cpu로 다시 전송하거나 model의 parameter를 update하면서 checkpoint를 host에 연결된 디스크에 저장하거나 같은 상황입니다.   
 
 ## Conclusion 

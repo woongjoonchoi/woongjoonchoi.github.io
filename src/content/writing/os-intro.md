@@ -15,7 +15,7 @@ Operating System을 어떻게 설계하는지는 몰라도 된다고 개인적�
 
 #  What is OS?
 
-![image](https://user-images.githubusercontent.com/50165842/153392896-b600923f-f6a5-46b1-b46f-877927164a35.png)
+![User, application, operating system, hardware가 층을 이루고, application의 요청이 OS를 거쳐 hardware에 전달되는 그림](figure:system/os-layers "Operating system은 application과 hardware 사이에 있습니다. [Operating Systems: Principles and Practice](https://www.amazon.com/Operating-Systems-Principles-Thomas-Anderson/dp/0985673524)의 그림을 다시 그렸습니다.")
 
 OS의 정의가 무엇일까요? 
 
@@ -24,8 +24,7 @@ OS의 정의가 무엇일까요?
 OS는 기본적으로 user에게 invisible 합니다. 
 
 
-
-![image](https://user-images.githubusercontent.com/50165842/153393125-373369e0-f9a8-48e5-aeab-2918596ee1e2.png)
+![파일 읽기와 네트워크 전송 요청이 system library에서 kernel mode로 넘어가 hardware까지 갔다가 돌아오는 그림](figure:system/os-modes "User mode와 kernel mode. [Operating Systems: Principles and Practice](https://www.amazon.com/Operating-Systems-Principles-Thomas-Anderson/dp/0985673524)의 그림을 다시 그렸습니다.")
 
 위의 그림을 좀 더 확장해서 보도록 하겠습니다.  가장 아래 layer에는 hardware가 있습니다. OS는 hardware 위에서 실행되는 software입니다. OS에는 여러 device에 대해서 각 device에 특화된 layer와 application 에 제공되는 각 device만의 service가 포함되어 있습니다. 
 
@@ -71,7 +70,6 @@ while True :
 다른 user 뿐만 아니라 application끼리 소통을 해야 하는 상황이 생길 수 있습니다. 하지만, OS는 위에서 언급한 fault isolation이 한 application에서 발생한 bug가 다른 application에 영향을 끼치는 것과 malicious 한 software가 OS나 다른 application에 영향을 끼치는 것을 방지하고 있습니다. 그렇다면 application 끼리 communication을 할려면 어떻게 해야 할까요? 이러한 application끼리의 boundaries를 설정할 때 , communication이 필요해지면 , 신중하게 boundaries를 넘을 필요가 있습니다.
 
 
-
 위에서 언급한 이러한 challange들의 균형을 맞추는 것이 operating system의 역할입니다 .
 
 ## Illusionist
@@ -84,7 +82,7 @@ Virtualization이라는 것을 통해서 OS는 application에게 실제 hardware
 2. 대부분의 programmer hireachical 한 directory 안에서 이름을 가진 byte addresse 파일들로 작업을 합니다.
 3. processor의 type도 virtualize해서 한 application이 다른 smartphone에서 실행될 수 있도록 해줍니다.
 
-![image](https://user-images.githubusercontent.com/50165842/153409856-855f5e69-e003-4943-89cf-9a565144c08b.png)
+![Host OS 위에서 guest OS가 실행되고, guest의 application이 보낸 요청이 guest OS와 host OS를 차례로 거치는 그림](figure:system/virtual-machine "Virtual machine 안의 guest operating system. [Operating Systems: Principles and Practice](https://www.amazon.com/Operating-Systems-Principles-Thomas-Anderson/dp/0985673524)의 그림을 다시 그렸습니다.")
 
 전체 computer를 virtualize해서 그 위에서 os를 실행시키기도 합니다. 마치 , os위에서 실행시키는 application 처럼 실행시킵니다. 이러한 것을 virtual machine이라 부릅니다 . virtual machine에서 실행되는 os를 Guest Operating System이라 부릅니다 . 이러한 virtual machine의 장점중 하나는 바로 portability입니다. old version의 os에서만 돌아가는 applicatoin이 있을때 , new version의 OS에서 virtual machine을 만들고 guest operating system을 이용해서  실행될 수 있도록 해줍니다.  또한 , debugging을 도와줍니다. OS는 debugging을 하기가 어려운데, virtual machine은 application처럼 실행되기에 , breakpoint를 설정하고 ,kerenl을 멈추고, code의 single line을 실행할 수 있게 됩니다. 
 
@@ -100,7 +98,6 @@ OS가 제공하는 표준화된 service의 예시는 아래와 같습니다.
 - graphical user interface library
   - pull down menu
   - cut and paste
-
 
 
 # Reference

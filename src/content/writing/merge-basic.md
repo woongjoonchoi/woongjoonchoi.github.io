@@ -14,7 +14,7 @@ git에서 feature를 새로 개발하면 , 브랜치를 새로 만들게 됩니�
 
 # Fast-forward pattern
 
-![image](https://user-images.githubusercontent.com/50165842/153867718-67a869a3-4a99-4a6e-9dad-383990a437b1.png)
+![master 브랜치에 커밋 C0, C1, C2가 차례로 쌓이는 그림](figure:git/linear-history "현재 커밋 히스토리")
 
 개발을 하다보면 개발과정에서 issue가 생길 수 있습니다.  이럴 때는 새로운 issue 브랜치를 만들어서 작업을 진행하게 됩니다. 
 
@@ -22,7 +22,7 @@ git에서 feature를 새로 개발하면 , 브랜치를 새로 만들게 됩니�
 git checkout -b iss53
 ```
 
-![image](https://user-images.githubusercontent.com/50165842/153867835-8b1e2f79-9daa-415f-bb4f-229deed2c400.png)
+![git checkout -b iss53으로 C2에 iss53 브랜치가 생기고 HEAD가 iss53으로 옮겨 가는 그림](figure:git/issue-branch "브랜치 생성과 이동을 한 번에 하는 git checkout -b")
 
 서비스를 제공하는 와중에 갑작스런 버그가 발견되어 hotfix를 해야하는 상황이 생겼습니다. 하지만, 아직 issue가 해결이 되지 않았기에 , hotfix를 하는 브랜치와 issue 브랜치가 섞이면 안됩니다. 이럴 때에는 , issue branch에서 master 브랜치로 이동하면 됩니다.
 
@@ -40,7 +40,7 @@ $ git commit -a -m 'fixed the broken email address'
 
 ```
 
-![image](https://user-images.githubusercontent.com/50165842/153867936-c958f820-c20d-47d1-911a-ad79f34a4d79.png)
+![iss53에 C3를 커밋한 뒤 master로 돌아가 hotfix 브랜치를 만들고 C4를 커밋하는 그림](figure:git/hotfix-branch "iss53과 따로 진행하는 hotfix 브랜치")
 
 여기서, hotfix 가 완료가 되면 ,hotfix를 최종적으로 production 환경에 배포하기 위해서 합쳐야 합니다. 이 때, merge를 사용합니다. 
 
@@ -55,11 +55,9 @@ Fast-forward
 ```
 
 
-
 Fast-forward 방식으로 Merge가 되었다고 메세지가 출력됩니다. A브랜치에서 B브랜치로 merge를 하고자 할 때 , B 브랜치가 A브랜치 이후의 커밋을 가리키고 있으면 A 브랜치가 B가 가리키는 커밋으로 이동하게 됩니다. 이러한 패턴을 Fast-forward 패턴이라고 합니다. 
 
-![image](https://user-images.githubusercontent.com/50165842/153868290-65d6e81c-c982-4483-91ff-a1b204e5317f.png)
-
+![hotfix를 merge하면 master 포인터가 C2에서 C4로 이동하는 fast-forward 그림](figure:git/fast-forward "Fast-forward: master 포인터만 앞으로 이동합니다")
 
 
 이제 hotfix 브랜치는 필요가 없어졋으므로 삭제를 하게 됩니다.
@@ -71,10 +69,9 @@ Deleted branch hotfix (3a0874c).
 ```
 
 
-
 # 3-way-merge pattern
 
-![image](https://user-images.githubusercontent.com/50165842/153869254-67ddcd96-eb51-4f8f-a3af-d0bbdcfb67ae.png)
+![hotfix 브랜치를 삭제하고 iss53으로 돌아가 C5를 커밋하는 그림](figure:git/issue-continues "hotfix를 삭제하고 iss53에서 작업을 이어 갑니다")
 
 이제 다시 iss53 브랜치로 돌아가서 issue를 처리하게 됩니다 . 
 
@@ -88,7 +85,6 @@ $ git commit -a -m 'finished the new footer [issue 53]'
 ```
 
 
-
 현재는 hotfix에서 처리한 내용이 iss53 에 영향을 끼치지 않는다는 것이 중요합니다. issue를 처리하고 나면 바로 master 브랜치를 iss53 브랜치에 merge하게 됩니다. 
 
 ```
@@ -100,16 +96,14 @@ index.html | 1 +
 1 file changed, 1 insertion(+)
 ```
 
-![image](https://user-images.githubusercontent.com/50165842/153869598-5ad24d3a-3fa5-454b-aa55-26e98249e445.png)
+![C4와 C5에서 이전 커밋을 거슬러 올라가 공통 조상 C2를 찾는 그림](figure:git/merge-base "3-way merge에 쓰이는 세 커밋: C2, C4, C5")
 
 이 때 ,iss53 브랜치는 master 브랜치 이후의 커밋을 가리키지 않습니다 .여기서 , merge pattern은  조금 달라지게 됩니다. 우선 두 브랜치의 공통 ancestor를 찾게 됩니다. 공통 anscestor, master , iss53 을 가지고 새로운 commit을 만들어서 iss53 브랜치에 merge하게 됩니다.  3개의 commit을 이용하므로 3-way merge라 부르게 됩니다. 
 
 ## merge conflict
 
 
-
-![image](https://user-images.githubusercontent.com/50165842/153964680-0996a4ae-a6d0-4866-9e99-b0342720585f.png)
-
+![C2, C4, C5를 합치다가 생긴 conflict를 해결하고 C4와 C5를 함께 가리키는 merge commit C6를 만드는 그림](figure:git/merge-commit "Conflict를 해결한 뒤 만들어지는 merge commit C6")
 
 
 ```
@@ -120,9 +114,7 @@ Automatic merge failed; fix conflicts and then commit the result.
 ```
 
 
-
 3개의 커밋을 이용하여 merge를 만들기 때문에  같은 부분을 수정할 수도 있습니다. 이 때 , 같은 부분을 동시에 수정하게 되면 git은 자동으로 merge를 할 수가 없습니다. 
-
 
 
 git status를 이용하여 어떤 부분에서 merge가 되지 않았는지 볼 수 있습니다.

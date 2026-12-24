@@ -31,17 +31,14 @@ Data Engineering Process를 4단계로 나눌 수 있게 됩니다.
 > 4. **감독한다.**
 
 
-
 ## DataLake 란?
 
 DataLake란 Data가 모이는 공간을 지칭하는 개념입니다. DataLake는 ***<u>Data의 모든 특징</u>*** 을 잡을 수 있어야 합니다. 그러기 위해 ,Data는 raw format으로 저장됩니다.,보통 object blobs(binary object blob) 이나 file 형태로 저장이 됩니다. Datalake는 이를 위해서 **<u>모든 형식의 파일</u>**을 지원합니다. 모든 수집되는 데이터를 저장할 수 있기 위해 **<u>Update</u>** 에 특화되어있습니다.
 
 
-
 ## Data Warehouse란?
 
 DataWarehouse는 ***<u>정제가 된 데이터</u>***  들이 모이는 곳입니다. 즉, **<u>쓸만한 데이터</u>** 데이터들만이 Data Warehouse로 loading이 될 수 있습니다.  여기서 모인 정제된(processed,transformed,organized) 데이터들은 Analytics,ML..etc등등 다양한 곳에서 사용이 되어집니다. Data Warehouse의 schema는 **<u>consistent</u>** 하고 이 schema들은 다른 downstream들 data analyts, data scientist, 에서 **<u>같습니다</u>** .Data Warehouse의 data들은 **<u>structured data</u>** 이거나 **<u>semi-structured data</u>**입니다. 그리고 , **<u>organized</u>** 되어 있습니다. 위와 같은 특징을 갖는 이유는 , **<u>즉각적이고 쉽게 query와 analytics</u>**를 하기 위함입니다.
-
 
 
 ## DataLake vs DataWarehouse
@@ -56,7 +53,7 @@ DataLake와 Data Warehouse를 비교해보면 아래와 같습니다.
 
 ## Goolge Cloud Platform에서의 Data Engineering
 
-![Mapping Google Cloud services to the data lifecycle.](https://cloud.google.com/architecture/images/data-lifecycle-1.svg)
+![수집, 저장, 처리와 분석, 탐색과 시각화 단계별 Google Cloud 서비스와 예시 pipeline 세 개의 경로](figure:bigquery/data-lifecycle "Data lifecycle 단계별 Google Cloud 서비스. 경로는 예시입니다. [Google Cloud](https://cloud.google.com/architecture)의 그림을 다시 그렸습니다.")
 
 GCP(Google Cloud Platform)에서는 Data Engineering을 각 단계별로 위 service들을 이용해서 처리를 합니다.
 

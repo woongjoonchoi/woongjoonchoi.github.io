@@ -19,16 +19,14 @@ legacyUrl: /codingtechnique/ds-vs-sds/
 
 예시를 들어 보겠습니다.
 
-![Binary Search Tree에서 B+Tree까지(Database Index 추가)](https://media.vlpt.us/images/jewelrykim/post/c06eb9a7-df9d-4b79-ae10-a0885b132c84/binarysearchtree.png)
+![키 9개로 binary search tree를 만들고 15를 삽입한 뒤 13을 삭제하는 그림](figure:structure/bst-operations "Binary search tree의 construction, insert, delete")
 
 이러한 이진 트리가 주어졌다고 하겠습니다. 이진 트리의 operation은 위와 같이 ***<u>트리가 정해져 있어야 합니다</u>***. 15라는 노드를 삽입할려면  14의 노드의 right child node로 삽입을 합니다. 13이라는 노도를 삭제하려면 14의 left child가 None 노드를 가리키게 했습니다. [8, 3, 10, 1, 6, 14, 4, 7, 13] 라는 시퀸스가 주어졌을 때 binary search tree를 construct 하면 위와 같은 binary search tree가 나올 겁니다. ***<u>data 집합이 정해지고 이에   대한 질문이 들어온다면 자료구조의 정의와 operation 및 application 지식을 이용하면 될 거 같습니다.</u>***
-
 
 
 ## 임의의 데이터 집합
 
 노드가 n개인 모든 binary serach tree를 찾으라는 문제가 주어질 수 있습니다. 어떤 조건이 주어졌을때 , 이를 만족하는 모든 data structure를 찾으라고 주어질 수 있습니다. 이러한 경우, 모든 경우의 수를 생각하는 brute-force(backtracking)을 먼저 떠올린 다음에 이를 최적화는 dynamic programming으로 문제해결전략을 정하면 좋은거 같습니다.
-
 
 
 ## 결론

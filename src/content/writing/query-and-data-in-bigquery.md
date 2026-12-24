@@ -19,7 +19,7 @@ Bigquery는 ***<u>data</u>***를 가지고 ***<u>Query</u>***문을 실행하면
 
 #### Data Organization
 
-![image](https://user-images.githubusercontent.com/50165842/143584736-04953293-4638-4373-98a1-c6c1a92377f7.png)
+![Project, dataset, table의 계층에서 전체 이름의 각 부분이 범위를 좁혀 테이블 하나를 찾는 그림](figure:bigquery/dataset-hierarchy "project.dataset.table로 테이블을 찾습니다.")
 
 Bigquery의 Data는 계층형 구조(hierarchy )입니다. Project level 안에는 Dataset Level이고 그다음 level은 Table level입니다.  Bigquery에서 특정 table을 access 할 때는 project.dataset.table 이렇게 access합니다.
 
@@ -48,7 +48,7 @@ LIMIT
 
 #### Cloud IAM
 
-![image](https://user-images.githubusercontent.com/50165842/143585643-dde9487d-3a67-47dc-8722-69ad839ac46f.png)
+![Dataset, project, table에 부여한 role이 organization 계층의 아래쪽 자원에 적용되는 tree](figure:bigquery/iam-hierarchy "Role은 부여한 곳과 그 아래의 모든 resource에 적용됩니다.")
 
 Bigquery는 ***<u>Cloud IAM</u>***(Identity Access Manager)로 user에게 권한을 부여합니다.
 
@@ -70,7 +70,7 @@ Custom Role은 user-specified role입니다.
 
 #### Regional vs Multi-regional
 
-![image](https://user-images.githubusercontent.com/50165842/143586897-1b3e8ea7-066d-42b2-b7fe-9b0cf5a6a7ae.png)
+![두 project의 dataset이 region 하나 또는 EU, US 같은 multi-region에 놓이고, 멀리 있는 팀이 읽을 때 egress가 생기는 그림](figure:bigquery/dataset-locations "Regional과 multi-regional dataset. 배치는 예시입니다.")
 
 Bigquery의 Datasets는 ***<u>Multi-Regional</u>*** 이 될 수도 있고 , ***<u>regional(단일 region)</u>***이 될 수도 있습니다. 두 개의 차이점은 ***<u>replica</u>***가 multi-region에 있는가 아니면 single region안의 zone안에 있는가 차이입니다. 비용은 multi-regional이 비싼 것으로 알고 있습니다.
 
@@ -82,13 +82,13 @@ Multi-regional의 장점은 특정 region에 있는 user가 다른 region에 있
 
 #### Security
 
-![image](https://user-images.githubusercontent.com/50165842/143588406-6caf22d7-d9f4-4ddf-bdc3-01a4f53c1f12.png)
+![요청이 authentication과 Cloud IAM을 거쳐 암호화된 storage에 도달하고, 허용과 거부가 모두 audit log에 남는 그림](figure:bigquery/access-path "BigQuery의 데이터를 읽기까지. User와 요청은 예시입니다.")
 
 Bigquery Storage는 ***<u>Google Managed encryption key</u>***로 암호화 거나 , ***<u>Customer-managed encryption keys</u>***로 암호화합니다. 이 Storage에 Access 할 때는 ***<u>Service accounts 나 User accounts</u>***로 authentication을 한 후 access하게 됩니다.  Access 할 때마다 Bigquery log가 발생합니다. 이 ***<u>Bigquery log</u>*** 들은 immutable하며 ***<u>Stackdriver에 export</u>***가 가능합니다.
 
 #### view access control
 
-![image](https://user-images.githubusercontent.com/50165842/143592390-85855e64-ccb1-4a8b-ad49-efbc5bb027d5.png)
+![Table에서 year가 1950보다 큰 행의 name과 number만 view에 나타나고, user는 view만 읽을 수 있는 그림](figure:bigquery/view-access "View로 테이블의 일부만 공유하기. 행은 만든 예시입니다. 테이블 권한 없이 view만 읽게 하려면 view를 dataset에 authorized view로 등록해야 합니다.")
 
 tables에 access 할 수있도록 role을 부여하면, 모든 table의 데이터를 볼 수 있게 됩니다. 하지만, view를 만들어 table 안의 특정 data만을 보도록 access control을 할 수 있습니다. 이 view로 query result가 나오면 영원히 지속되지 않고 ***<u>24시간에 expired</u>*** 됩니다.
 
@@ -96,12 +96,11 @@ view는 standardized view, materialized view 2가지가 존재합니다.
 
 Standardized view는 위의 이유 뿐만 아니라 user에게 query의 복잡한 logic을 기억하지 않고도 result를 얻을 수 있도록 하게 할때 사용합니다.
 
-![image](https://user-images.githubusercontent.com/50165842/143593157-b24892f4-2a0d-468d-b129-2781da402a49.png)
+![Base table의 mascot별 개수가 materialized view에 저장되고 새 행이 들어오면 refresh되며, 개수를 묻는 query가 view에서 답을 얻는 그림](figure:bigquery/materialized-view "Materialized view는 query 결과를 저장하고 자동으로 갱신합니다.")
 
 Materialized View를 query result가 지속되어 매번 query결과가 필요할 때 query를 할 필요가 없습니다
 
 자동적으로 refresh되는 특징도 있습니다.
-
 
 
 ### Query Acess Control
@@ -127,7 +126,6 @@ Query를 저장하게 되면 saved queries에서 확인 할 수있습니다.
 ![image](https://user-images.githubusercontent.com/50165842/143590511-34b98828-a3a7-4e8d-bbdc-d90a8be19e5b.png)
 
 
-
 위 의 두개는 edit 권한을 수정함으로써 팀원들이 edit 할 수있게 할 수 있습니다.
 
 #### Query reuslt Acess
@@ -150,13 +148,13 @@ Cloud IAM으로 destination table에 대한 access control을 할 수 있습니�
 
 #### storage access
 
-![image](https://user-images.githubusercontent.com/50165842/143591743-44cc6798-20be-45e3-a686-3434401c69fa.png)
+![Client가 보낸 SQL로 job이 시작되고, BigQuery storage나 외부 storage를 읽어 결과 테이블에 쓰는 그림](figure:bigquery/life-of-query "BigQuery에서 query가 실행되는 과정.")
 
 Bigquery는 query문으로 cloud storage,External storage, Bigquery storage로부터 query 할 수 있습니다. Cloud Storage같은 몇몇 특정 storage로 부터 query를 할 때는 , data를 loading하지 않고 바로 query할 수 있습니다. 이를 ***<u>federated query</u>***라 합니다. Performance 에서 더 이점을 누리고 싶다면, Data를 Bigquery storage로 직접 loading해서 query하는것이 좋습니다. 추가적으로, Bigquery는 terabytes 나 petabytes 같은 거대한 dataset에서 query를 할 때 효율적으로 작동하도록 설계되었습니다.
 
 ### cost of stroage and cost of queries
 
-![image](https://user-images.githubusercontent.com/50165842/143593303-d3a91fa1-0176-441d-b429-45b6a791a837.png)
+![Project B의 dataset을 Project A에서 query하면 storage 비용은 B가, query 비용은 A가 내는 그림](figure:bigquery/storage-and-query-cost "Storage 비용은 데이터를 가진 project가, query 비용은 query를 실행한 project가 냅니다. 막대의 길이는 예시입니다.")
 
 Access Control을 통해 ***<u>Query cost랑 Storage Cost를 분리</u>***할 수 있습니다.
 

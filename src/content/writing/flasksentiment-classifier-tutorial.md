@@ -15,13 +15,11 @@ legacyUrl: /huggingface/FlaskSentiment-Classifier-tutorial/
 ODQA system을 만들어서 실제로 배포를 하려고 합니다. 하지만, 한 번도 배포를 해본 적이 없기에 우선 web으로 배포를 시도해볼려 합니다. Flask로 deep learning 모델을 배포하는 과정에 대한 배경지식이 없기에 top-down 식으로 빠르게 high-level view를 생성하기 위해서 간단한 sentiment classifier tutorial을 진행했습니다. 이를 이용해서 odqa 시스템 배포로 확장해 나갈 생각입니다.
 
 
-
 ## Flask app
 
-![image](https://user-images.githubusercontent.com/50165842/144746873-87661625-6cd1-45ed-be3b-9646ef0d185e.png)
+![브라우저가 ip/predict로 보낸 request가 Flask app의 predict 함수로 연결되고 response가 돌아오는 그림](figure:system/flask-app "Flask app의 route.")
 
 제가 한 tutorial의 app의 architecture는 위와 같습니다. predict라는 route를 설정해주고 , root/predict 하는 URL에서 request를 주고받는 식으로 동작합니다. (제가 웹에 대한 지식이 없어서 표현이 부정확 할 수 있습니다. 피드백 부탁드립니다.)
-
 
 
 ```python
@@ -44,12 +42,9 @@ if __name__ == "__main__":
 `app.run()` line을 실행하게 되면 local server에 site가 빌드가 됩니다. `@app.route("/predict")` 를 typing하고 그 아래에 predict 라는 함수를 정의하면 root/predict 라는 경로로 들어가게 되면 predict라는 함수를 실행하게 됩니다.
 
 
-
-
-
 ## Predict route
 
-![image](https://user-images.githubusercontent.com/50165842/144747174-1a0a5da4-2d4b-4f65-96d5-6b39ddc90fd4.png)
+![Request에서 문장을 읽고, 모델로 예측하고, 확률을 JSON으로 돌려주는 pipeline](figure:system/predict-route "/predict가 request 하나를 처리하는 과정.")
 
 predict 함수의 동작을 pipeline으로 표현해봤습니다. 
 
@@ -76,10 +71,9 @@ def predict() :
 ![image](https://user-images.githubusercontent.com/50165842/144747416-08b47571-916f-46f6-b513-86b99675f03c.png)
 
 
-
 ## Sentence Prediction
 
-![image](https://user-images.githubusercontent.com/50165842/144747443-57c91d81-1c41-404b-bc74-a7509012292b.png)
+![문장이 token, id, tensor를 거쳐 모델에 들어가고 출력이 sigmoid로 확률이 되는 pipeline](figure:system/sentence-prediction "한 문장의 예측 과정. Logit 7.50은 위 결과의 확률 0.9994에서 거꾸로 계산한 값입니다.")
 
 ```python
 def sentence_prediction(sentence) :
@@ -111,7 +105,6 @@ def sentence_prediction(sentence) :
     mask = mask.to(DEVICE, dtype=torch.long)
 
 
-
 #  output type변경해줘야함 cpu().detach().numpy()
     outputs = MODEL(ids=ids, mask=mask, token_type_ids=token_type_ids)
 
@@ -140,9 +133,8 @@ if __name__ == "__main__":
 하나의 모델만을 사용하고 변경할 일이 없다고 생각해서 전역변수 MODEL 변수를 선언했습니다.  이 예제에서는 binary 파일로 모델을 저장해서 loading을 했는데, 다음에는 tensor로 저장해서 loading 하는 것이 더 좋을 것 이라고 생각했습니다
 
 
-
 ## 목표
 
-![image](https://user-images.githubusercontent.com/50165842/144747713-8a968d0a-5066-43f8-8eb6-e678103ce45b.png)
+![Orchestrator가 request를 여러 request processor에 나누어 주고 processor들이 하나의 database와 통신하는 그림](figure:system/request-architecture "목표로 하는 request-based architecture.")
 
 목표는 request orchestrator를 통해서 여러개의 request processor가 db와 통신하는 request-based architecture를 디자인하는 것입니다.

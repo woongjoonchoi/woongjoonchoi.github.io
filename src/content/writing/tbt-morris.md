@@ -12,18 +12,17 @@ legacyUrl: /datastructure/TBT-morris/
 이번에는 Threaded Binary Tree와 Morris Traversal에 대해서 다루어 보도록 하겠습니다.  Threaded Binary Tree는 Recursive Binary Tree Traversal 의 한계점을 극복하기 위해서 제안된 DataStructure입니다 . Morris Traversal은 Threaded Binary Tree의 idea를 이용해서 나온 binary tree traversal algorhithm 입니다. Recursive BinaryTree Traversal의 한계점이 무엇이며 , 이 한계점을 극복하기 위해서 어떤 idae를 썻는지 알아보도록 하겠습니다.
 
 
-
 ## Recursive Binary Traversal 's Issue
 
 ### using stack in worst O(n)
 
 Recursive Algorithm을 사용하게 되면 python 기준 새로운 stackframe가 namespace가 생성이 됩니다 . 그리고 , 이 새로운 stackframe에 name이 bind 됩니다. 
 
-![5-2. [자료구조] 이진트리(binary tree)](https://onedrive.live.com/embed?resid=7E81BBCD99889380%217824&authkey=%21AKrm8cD9n11IvQg&width=500&height=306)
+![노드 7개인 perfect binary tree를 재귀로 순회하는 동안 stack frame이 최대 3개까지 쌓이는 그림](figure:structure/perfect-tree "Perfect binary tree에서는 frame이 트리의 높이만큼만 쌓입니다")
 
 만약, binary tree가 완벽한(perfect) binary tree라면 tree의 높이는$$O(\log n)$$ 이 나올 것입니다. 따라서, 최소 $$ O(\log n)$$ 의 stackframe이 생성이 될것입니다.
 
-![Creating a right skewed binary tree in C - Stack Overflow](https://onedrive.live.com/embed?resid=7E81BBCD99889380%217825&authkey=%21AATrPXZbRKvGR3Q&width=421&height=269)
+![노드 9개가 오른쪽으로 치우친 트리를 재귀로 순회하면서 stack frame이 9개까지 쌓이는 그림](figure:structure/skewed-tree "치우친(skewed) 트리에서는 frame이 노드 개수만큼 쌓입니다")
 
 만약에 binary tree 가 치우쳐져(skewed) 있다면 , tree 의 높이는 $$ O(n)$$ 가 될 것입니다. 따라서 , stackframe은 최악의 경우(worst case) $$O(n) $$ 개수 만큼 생성 될 것입니다.  Stackframe 생성에 제한이 있는 environment 라면, 상당히 큰 이슈가 될 것입니다.
 
@@ -38,14 +37,13 @@ binary tree 의 properties 중 null link 는 $$ n + 1$$ 개라는 성질이 있�
 leaf node는  left pointer, right pointer 가 null value를 가리키고 있습니다. 즉 , 이 공간은 낭비되고(wasted) 있습니다.  node를 struct 혹은 class로 구현한다고 가정했을때  , $$ n+1 $$ 만큼의 bit 가 낭비되고 있는 것입니다. 
 
 
-
 ### algorithm works in only root
 
 Tree Traversal 알고리즘은 아주 큰 단점을 가지고 있습니다. 바로 , Root에서 시작을 할 때만 사용할 수 있는 알고리즘이라는 것입니다. 예를 들어 , Inorder Traversal을 할 때  , 왼쪽 subtree의 root 에서 부터 시작을 하면 , 오른쪽 subtree 의 root를 탐색할 방법이 없습니다. 오른쪽 subtree를 가리키는 pointer가 없기 때문입니다.  따라서, 제한적인 상황에서만 사용할 수 있는 알고리즘입니다.
 
 ## TBT(Threaded Binary Tree)
 
-![스레드 이진 트리 - 위키백과, 우리 모두의 백과사전](https://onedrive.live.com/embed?resid=7E81BBCD99889380%217826&authkey=%21AKsX0Nu0H5dSFA4&width=630&height=535)
+![노드 A부터 I까지의 threaded binary tree에서 빈 link가 thread로 바뀌고, thread를 따라 stack 없이 inorder로 순회하는 그림](figure:structure/threaded-tree "Threaded binary tree와 inorder traversal")
 
 Threaded Binary Tree, 즉 TBT는 stack frame을 사용하지 않고 , space wasted 를 해결하고 , root가 아니더라도 traversal이 가능하게끔 
 
@@ -74,7 +72,6 @@ Inorder Traversal의 simulation을 해보도록 하겠습니다. (Inorder Traver
 > E의 right 가 root이기에 F를 방문합니다. ans  : a,b,c,e,f
 >
 > 그 다음에 , right subtree를 방문합니다. ans : a,b,c,e,f , g ,h ,i
-
 
 
 ### TBT Implementation
@@ -150,8 +147,7 @@ Idea는 간단합니다. 이 tree를 skewed tree로 만드는 것입니다.  대
 
 위 알고리즘을 무한히 반복하면  stack 없이 inorder traversal의 결과를 얻게 됩니다.
 
-![Morris Traversal · LeetCode](https://onedrive.live.com/embed?resid=7E81BBCD99889380%217827&authkey=%21AOOTvTfWXz2Jg_Y&width=2496&height=1060)
-
+![노드 9개인 트리에서 Morris traversal이 thread를 만들고 지우면서 1부터 9까지 방문하는 그림](figure:structure/morris-traversal "Morris traversal의 전체 과정. LeetCode의 그림을 다시 그렸습니다")
 
 
 친절하게 그림을 첨부하도록 하겟습니다. 위와 같은 순서로 노드를 방문합니다.

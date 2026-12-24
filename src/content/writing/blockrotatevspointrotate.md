@@ -15,7 +15,7 @@ legacyUrl: /codingtechnique/blockrotatevspointrotate/
 
 ### 점 중심 회전
 
-![img](https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Matrix-font-linear-map001Rota.svg/300px-Matrix-font-linear-map001Rota.svg.png)
+![블록의 모든 점이 원점을 중심으로 시계 방향으로 90도씩 회전하고, 점 (4, 1)의 좌표가 바뀌는 그림](figure:vector/point-rotation "원점을 중심으로 한 회전. 색칠한 점은 (4, 1)에서 출발합니다")
 
 제가 말한 점 중심 회전은 ***<u>원점</u>*** 중심의 회전을 의미하는 것입니다.  원점을 중심으로 회전을 하면 위의 그림과 같은 방식으로 회전하게 됩니다. 
 
@@ -36,8 +36,7 @@ def rotate(x,y,i):
 ### 블록 중심 회전
 
 
-
-![img](https://mblogthumb-phinf.pstatic.net/MjAxNjExMTdfNDQg/MDAxNDc5Mzc0ODEwMDMy.iPQD1x3dSSC9xiN1-otlcLLBaCoQzZzp0K0StWwMxVkg.p018XqVtiMbBrXBsYYF2piOkrIJWB8ng82uDG3SN4Bcg.PNG.dnpc7848/tetris_fig5.png?type=w800)
+![블록이 자기 정사각형의 중심에서 90도씩 회전하는 모습과 일곱 가지 테트로미노의 네 가지 상태](figure:vector/block-rotation "블록 중심 회전: 일곱 가지 블록의 네 가지 상태")
 
 위와 같이 블록의 중심으로 회전하는 경우도 자주 나오는거 같습니다.  이런 경우 각각의 블록 한칸이 array에서 index를 의미하게 될 때 , 한번에 계산하는 방법이 있습니다.
 

@@ -14,14 +14,13 @@ legacyUrl: /network/The-Physical-Layer/
 
 # Physical Layer?
 
-![image](https://user-images.githubusercontent.com/50165842/192401951-1c3511fd-0043-4d22-84a4-ccca355c97fc.png)
+![device 네 개에 있는 글자 B, I, T, S가 각각 8개의 bit가 되어 다른 Network로 이동하는 그림](figure:network/bits-to-network "글자마다 실제 ASCII code의 bit를 보냅니다.")
 
 Physical Layer란 여러 device에서 다른 Network로 Bit라는 정보를 보내게 됩니다. Bit는 computer가 이해할 수 있는 data 의 representation입니다. 0,1의 값을 가지고 있습니다.   
 
 
-
 구리 네트워크 케이블에 Modulation이라는 과정을 거쳐서 bit를 만들어 보내게 됩니다. Modulation이란 cable을 따라 움직이는 전하의 전압을 다르게 하는것을 의미합니다. 
-![image](https://user-images.githubusercontent.com/50165842/192905671-59927d83-99a7-4192-a317-c08583b6b058.png)
+![encoder가 bit를 높고 낮은 전압의 square wave로 바꾸고 decoder가 다시 같은 bit로 되돌리는 그림](figure:network/line-coding "Line coding: bit가 전압이 되고 다시 bit가 됩니다. Coursera의 그림을 다시 그렸습니다.")
 
 
 Computer Networking에서 이러한 Modulation을 line coding이라 부릅니다. 현대 networking에서는 10 기가비트 네트워크라는 단어가 많이 등장하는데 이는 100억개의 bit(0,1)을 각 cable마다 1초에 처리한다는 의미입니다. 
@@ -36,15 +35,15 @@ twisted pair란 구리선이 꼬아져있음을 의미합니다. 꼬아져 있�
 # Duplexing
 
 근대의 네트워킹에서 cable은 duplex communication이나 simplex communication을 사용합니다.    
-![image](https://user-images.githubusercontent.com/50165842/192907374-7139d5a2-fa5c-4ab9-9c73-eb429b4f7593.png)  
+![Sender에서 Receiver로 한 방향으로만 packet이 이동하고 반대 방향은 쓰이지 않는 그림](figure:network/simplex "Simplex: 한 방향으로만 전송합니다. [Wikipedia](https://en.wikipedia.org/wiki/Simplex_communication)의 그림을 다시 그렸습니다.")  
 
 simplex는 정보를 한 방향으로만 전송하는 communication 방식을 의미합니다.그림과 같이 한 쪽의 device가 일방적으로 수신하거나 송신하는것을 볼 수 있습니다. 대표적인 예시로는 , 라디오나 TV가 있습니다. 방송국에서 전파를 송신하고 , 청자는 그 전파를 수신하기만 합니다.  
-![image](https://user-images.githubusercontent.com/50165842/193703834-b4a8bc16-a6b1-45cb-93ed-7761ef8dc4c8.png)  
+![Client와 Server가 서로 다른 pair를 사용해 동시에 양방향으로 packet을 보내는 그림](figure:network/full-duplex "Full duplex: 두 방향을 동시에 사용합니다. [Wikipedia](https://en.wikipedia.org/wiki/Duplex_%28telecommunications%29)의 그림을 다시 그렸습니다.")  
 
 Duplex는 Client와 Server가 양방향으로 communication을 할 수 있는 방식입니다. 그렇다면 , 이것이 어떻게 가능한 것일까요?  
 cable은 여러개의 pair로 이루어져 있는데 ,각 pair를 한 방향으로만 미리 예약을 해두는 것입니다. 정확히 동시에 양방향 communication이 가능하다면 , 이를 full duplex라고 부릅니다.
 
-![image](https://user-images.githubusercontent.com/50165842/192907219-b76b3246-9525-473f-a3f5-52338320cef1.png)
+![Client와 Server가 회선 하나를 번갈아 사용하고 한쪽이 보내는 동안 다른 쪽은 기다리는 그림](figure:network/half-duplex "Half-duplex: 양방향이지만 한 번에 한 방향만 사용합니다. [Wikipedia](https://en.wikipedia.org/wiki/Duplex_%28telecommunications%29)의 그림을 다시 그렸습니다.")
 
 만약에 Network에 문제가 생긴다면, Network는 link가 degrade 되고 , half-duplex communication을 한다고 보고합니다.  
 이 때, Network는 양방향으로 communication이 가능하지만, 한번에 한방향으로만 가능합니다. 
@@ -65,7 +64,7 @@ Twisted Pair network cable에는 끝에 Plug가 있습니다.
 모든 네트워크 port는 link led, activity led라는 2개의 port를 가지고 있습니다. LinkLed는 두 Device가 잘  연결되면 전원이 켜집니다. activityLed는 data가 활발하게 전송되면 ,  LED가 깜빡입니다.   
 요즘은, 컴퓨터 네트워크가 워낙 빨라서 ,Activity Led는 실제로 traffic이 있는지 없는지 외에는 의미하지 않습니다.  
 
-![image](https://user-images.githubusercontent.com/50165842/193705887-78fbb6cf-3513-46a8-a44d-f4fd93120f73.png)
+![책상에서 나온 cable이 벽의 port와 patch panel을 지나 switch로 연결되고 data가 다른 책상으로 전달되는 그림](figure:network/patch-panel "patch panel은 port를 모아 둔 곳이고, 갈 곳은 switch가 정합니다.")
 가끔씩, 책상 아래에 network port가 붙어있는 경우가 있습니다. 이 포트들은 네트워크 케이블을 통해서 , 벽을 넘어가서 patch-panel에 도달하게 됩니다. patch-panel에는 많은 port들이 잇지만, 그저 port의 container일 뿐입니다. 이 patch panel로 부터 나온 cable은 switch나 router나 computer로 향하게 됩니다.
 
 # References

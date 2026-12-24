@@ -64,7 +64,6 @@ pre-training 없이 Xavier initialization을 사용해서 weight를 initialize�
 | *cifar/loss*  |*cifar/top-1-error* |*cifar/top-5-error*|  |
 
 
-
 ## number of random intialize layer increase 
 DeepLearning Book pg301에 보면 다음과 같은 문장이 있습니다.  
 > A further difficulty is that some initial points may be beneficial from the viewpoint of optimization but detrimental from the
@@ -84,7 +83,6 @@ accuracy가 나아지지 못하는 상황으로 보았을 때 , xavier initializ
 | *caltech(random increase)/loss*  |*caltech(random increase)/top-1-error* |*caltech(random increase)/top-5-error*|  |
 | <img src="https://github.com/woongjoonchoi/woongjoonchoi.github.io/assets/50165842/fed5b423-e763-498c-b59c-80fef8e6f175"  width="300" height="300">|<img src="https://github.com/woongjoonchoi/woongjoonchoi.github.io/assets/50165842/e51513fe-73df-4589-a768-86ef4262161c"  width="300" height="300"> | <img src="https://github.com/woongjoonchoi/woongjoonchoi.github.io/assets/50165842/5e4f35e9-6817-4550-b33f-3678e1e96f64"  width="300" height="300">|  |
 | *cifar(random increase)/loss*  |*cifar(random increase)/top-1-error* |*cifar(random increase)/top-5-error*|  |
-
 
 
 ## Dataset Change From Cifar 100 to Cifar10, MNIST
@@ -165,12 +163,11 @@ vgg model D를 학습도 B,C처럼 잘 될것이라 예상했지만, 잘 되지 
 | *imagnet-D-fail1/loss*  |*imagnet-D-fail2/loss* |*imagnet-D-fail3/loss*|  |
 
 
-
 여러 resource를 찾아보다가 DeepLearningBook에서 288pg에서 다음과 같은 내용을 발견하였습니다. 
 > On the face of an extremely steep cliff structure, the gradient update step can move the parameters extremely far, usually jumping off of the cliff structure altogether.
 
 
-<img src="https://github.com/woongjoonchoi/woongjoonchoi.github.io/assets/50165842/e10abe34-df75-4481-a57b-af04fac997c6"  width="300" height="300">
+![Loss의 절벽에서 gradient descent가 한 번의 update로 멀리 튕겨 나가고, gradient clipping을 쓰면 골짜기 근처에 남는 모습](figure:optim/loss-cliff "[Deep Learning book](https://www.deeplearningbook.org/contents/optimization.html)의 그림을 직접 계산해 다시 그리고, gradient clipping을 더했습니다.")
  
 그리고 DeepLearnigBook pg289에서 위 그림과 함께 다음과 같은 내용이 적혀져 있습니다. 
 > The objective function for highly nonlinear deep neural networks or for recurrent neural networks often contains sharp nonlinearities in parameter space resulting from the multiplication of several parameters. These nonlinearities give rise to very
@@ -199,8 +196,6 @@ DeepLearning의 세부적인 task를 고려하지 않고 abstraction 해서 생�
 
 1. 뒤의 layer에 random initialize된 layer가 있다면 이전 layer의 gradient가 weighted sum으로 인해 더 커진다. 
 2. deep layer(channel 수가 512)의 경우 xavier initialize를 하면 gradient가 vanishing되지 않는다.   
-
-
 
 
 | <img src="https://github.com/woongjoonchoi/DeepLearningPaper-Reproducing/assets/50165842/77788f14-3548-4f86-82a1-0c552c8e624b"  width="300" height="300">|<img src="https://github.com/woongjoonchoi/DeepLearningPaper-Reproducing/assets/50165842/457e6c4d-5994-4622-a979-972e5ff4c6da"  width="300" height="300"> | <img src="https://github.com/woongjoonchoi/DeepLearningPaper-Reproducing/assets/50165842/f70fedf1-c548-4eef-80d7-3f47ffb3c16a"  width="300" height="300">|  |

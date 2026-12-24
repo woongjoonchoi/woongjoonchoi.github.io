@@ -62,7 +62,7 @@ Github Actions에 들어가면 원하는 Action의 workflow를 선택할 수 있
 
 이미 workflow가 존재하면 New Workflow로 추가하고 싶은 workflow를 추가할 수 있습니다.
 
-![image](https://user-images.githubusercontent.com/50165842/147852130-03d3d0bb-1b1b-4332-bcd5-b9c1a8243ef5.png)
+![YAML 파일 안에서 workflow가 job을, job이 step을, step이 action을 포함하는 그림](figure:git/workflow-nesting "Workflow, job, step, action의 포함 관계")
 
 github action은 이러한 workflow라는 것으로 이루어져 있습니다.
 
@@ -73,7 +73,6 @@ github action은 이러한 workflow라는 것으로 이루어져 있습니다.
 가장 최상위 개념입니다. 여러 Job으로 구성이 되어집니다. Workflow는 `.github.workflows` 디렉토리에 `yaml`파일로 저장이 됩니다.
 
 ### Event
-
 
 
 ![image](https://user-images.githubusercontent.com/50165842/147851972-b9ed5f62-8cc1-4601-8e2d-93a8df31dce9.png)
@@ -87,7 +86,6 @@ on 이라는 key에 workflow를 trigger하는 event를 정의합니다.(어떤 �
 job은 runner에서 실행되는 step의 조합입니다. 이 job들은 순차적으로 실행되도록 혹은, 병렬적으로 실행되도록 지정할 수 있습니다.
 
 
-
 ### step
 
 step은  job에서 실행되는 개별 작업들입니다. Action을 실행하거나 shell command를 실행합니다. step안에서는 서로 data를 공유할 수 있습니다.
@@ -95,9 +93,6 @@ step은  job에서 실행되는 개별 작업들입니다. Action을 실행하�
 ### action
 
 action은 workflow안에 속해있는 가장 작은 단위입니다.  Workflow의 가장 작은 단위입니다. 여러  step을 job을 생성하기 위해 묶은 개념입니다.
-
-
-
 
 
 ## Reference

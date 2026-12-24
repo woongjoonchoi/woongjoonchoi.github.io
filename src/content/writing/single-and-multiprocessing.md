@@ -5,7 +5,7 @@ publishedAt: '2022-09-16'
 topics:
 - Deep Learning
 - PyTorch
-language: en
+language: ko
 draft: false
 legacyUrl: /pytorch/Single-and-MultiProcessing/
 ---

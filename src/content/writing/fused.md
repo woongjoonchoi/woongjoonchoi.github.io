@@ -46,12 +46,12 @@ Attention은 **Neural machine translation by jointly learning to align and trans
 
 <br/>
 
-![rnn-attention](/assets/images/DeepLearning/KernelFusion/rnn-attention.png)
+![인코더–디코더의 attention. 출력마다 모든 인코더 벡터에 가중치를 주어 더한다.](figure:attention/attention "인코더와 디코더 사이의 attention. 가중치는 설명을 위한 값입니다. [Bahdanau et al.](https://arxiv.org/abs/1409.0473)의 그림을 다시 그렸습니다.")
 
 입력 시퀀스는 토크나이징되어 임베딩 벡터의 시퀀스로 변환됩니다. 이 벡터들은 각 토큰의 의미를 담고 있으며, 다음 그림처럼 각 벡터의 차이와 방향성으로 관계를 나타낼 수 있습니다.
 
-![vector-diff](/assets/images/DeepLearning/KernelFusion/vectordiff.png)  
-![country-capital](/assets/images/DeepLearning/KernelFusion/country-capital.png)
+![같은 관계인 단어 쌍은 거의 같은 벡터만큼 차이가 난다.](figure:attention/word-vectors "단어 관계를 벡터의 차이로 나타낸 그림. 위치는 설명을 위한 것입니다. [Mikolov et al.](https://aclanthology.org/N13-1090.pdf)의 그림을 다시 그렸습니다.")  
+![나라와 수도의 단어 벡터 11쌍. 나라에서 수도로 가는 화살표의 길이와 방향이 비슷하다.](figure:results/country-capital "나라와 수도의 단어 벡터(PCA). 값은 [Mikolov et al.](https://arxiv.org/abs/1310.4546)의 그림 2에서 읽었습니다.")
 
 이러한 벡터 표현의 유용성은 Tomas Mikolov의 논문 [link1](https://arxiv.org/pdf/1310.4546), [link2](https://aclanthology.org/N13-1090.pdf) 에서 입증되었습니다.  
 벡터의 **방향과 크기**를 통해 단어 간 관계를 파악할 수 있으며, 임베딩 벡터들을 더하거나 평균내는 방식으로 **의미 있는 벡터**를 생성할 수도 있습니다.
@@ -64,7 +64,7 @@ Attention은 **Neural machine translation by jointly learning to align and trans
 
 <br/>
 
-![attention-result](/assets/images/DeepLearning/KernelFusion/attention-result.png)
+![문장 길이에 따른 BLEU 점수. 길이 50에서 RNNsearch-50은 26.2, RNNsearch-30은 9.6, RNNenc-50은 8.8, RNNenc-30은 3.3이다.](figure:results/bleu-by-length "문장 길이에 따른 번역 품질. 값은 [Bahdanau et al.](https://arxiv.org/abs/1409.0473)의 그림 2에서 읽은 근삿값입니다.")
 
 그 결과, decoder는 입력 시퀀스의 의미 정보를 **손실 없이 동적으로 선택**하여 활용할 수 있게 됩니다. 이는 고정된 컨텍스트 벡터의 한계를 극복하며, 자연어 처리 성능을 크게 향상시켰습니다.
 
@@ -86,11 +86,11 @@ GEMM은 병렬 처리가 가능하며, 하드웨어 수준에서 다양한 최�
 ### Efficient Attention
 
 Efficient Attention의 주요 목적은 **연산 복잡도(Computation Complexity)의 Upper Bound를 낮추는 것**입니다.  
-![window-attention](/assets/images/DeepLearning/KernelFusion/window-attention.png)  
+![Shifted window attention. attention은 4 × 4 윈도 안에서만 계산하고, 다음 층에서는 윈도를 절반만큼 옮긴다.](figure:attention/shifted-window "Shifted window attention. [Swin Transformer](https://arxiv.org/abs/2103.14030)의 그림을 다시 그렸습니다.")  
 이를 위해 대표적으로 사용되는 방법 중 하나가 **Window Attention** [link](https://arxiv.org/abs/2103.14030)으로, 전체 입력 시퀀스를 대상으로 연산하는 것이 아니라 **일부 입력(context)을 제한된 범위 내에서만 처리**하는 방식입니다.
 
 
-![window-attention](/assets/images/DeepLearning/KernelFusion/Linear-Attention.png)   
+![Q Kᵀ를 먼저 계산하면 n × n 행렬이, Kᵀ V를 먼저 계산하면 d × d 행렬만 생긴다.](figure:attention/linear-attention "같은 세 행렬을 다른 순서로 곱한 비교. 크기와 비용은 실제 비율입니다.")   
 또 다른 접근 방식인 **Linear Attention** [link](https://arxiv.org/abs/2006.04768)은 일반적인 Self-Attention에서 사용하는 $QK^T$ 연산을 재구성합니다.  
 기존 방식에서는 $(n, d)$와 $(d, n)$ 형태의 행렬을 곱해 복잡도가 $O(n^2)$에 해당했지만, Linear Attention에서는 **$K^T V$를 먼저 계산**한 뒤, 이를 이용해 $Q (K^T V)$를 구합니다.  
 즉, **$(d, n)$와 $(n, d)$의 곱셈으로 복잡도를 $O(n)$까지 낮추는 것**이 가능합니다.
@@ -134,7 +134,21 @@ $$
 
 <br/>
 
-![online-softmax](/assets/images/DeepLearning/KernelFusion/safesoftmax.png)
+```algorithm
+Algorithm 2: Safe softmax
+$m_0 \leftarrow -\infty$
+for $k \leftarrow 1, V$ do
+  $m_k \leftarrow \max(m_{k-1}, x_k)$
+end for
+$d_0 \leftarrow 0$
+for $j \leftarrow 1, V$ do
+  $d_j \leftarrow d_{j-1} + e^{x_j - m_V}$
+end for
+for $i \leftarrow 1, V$ do
+  $y_i \leftarrow \dfrac{e^{x_i - m_V}}{d_V}$
+end for
+```
+
 
 
 
@@ -152,7 +166,19 @@ Online-Softmax는 입력 전체를 한 번에 처리하는 대신, **입력의 �
 
 <br/>
 
-![online-softmax](/assets/images/DeepLearning/KernelFusion/online-softmax.png)
+```algorithm
+Algorithm 3: Safe softmax with online normalizer calculation
+$m_0 \leftarrow -\infty$
+$d_0 \leftarrow 0$
+for $j \leftarrow 1, V$ do
+  $m_j \leftarrow \max(m_{j-1}, x_j)$
+  $d_j \leftarrow d_{j-1} \times e^{m_{j-1} - m_j} + e^{x_j - m_j}$
+end for
+for $i \leftarrow 1, V$ do
+  $y_i \leftarrow \dfrac{e^{x_i - m_V}}{d_V}$
+end for
+```
+
 
 
 #### Proof 
@@ -284,7 +310,28 @@ FlashAttention은 **Tri Dao**가 제안한 것으로, 알고리즘 자체에서 
 
 
 ### Forward
-![FlashAttention](/assets/images/DeepLearning/KernelFusion/FlashAttention_forward.png)  
+
+```algorithm
+Algorithm 1: FlashAttention
+Require: Matrices $\mathbf{Q}, \mathbf{K}, \mathbf{V} \in \mathbb{R}^{N \times d}$ in HBM, on-chip SRAM of size $M$.
+Set block sizes $B_c = \left\lceil \frac{M}{4d} \right\rceil$, $B_r = \min\left(\left\lceil \frac{M}{4d} \right\rceil, d\right)$.
+Initialize $\mathbf{O} = (0)_{N \times d} \in \mathbb{R}^{N \times d}$, $\ell = (0)_N \in \mathbb{R}^N$, $m = (-\infty)_N \in \mathbb{R}^N$ in HBM.
+Divide $\mathbf{Q}$ into $T_r = \left\lceil \frac{N}{B_r} \right\rceil$ blocks $\mathbf{Q}_1, \ldots, \mathbf{Q}_{T_r}$ of size $B_r \times d$ each, and divide $\mathbf{K}, \mathbf{V}$ into $T_c = \left\lceil \frac{N}{B_c} \right\rceil$ blocks $\mathbf{K}_1, \ldots, \mathbf{K}_{T_c}$ and $\mathbf{V}_1, \ldots, \mathbf{V}_{T_c}$, of size $B_c \times d$ each.
+Divide $\mathbf{O}$ into $T_r$ blocks $\mathbf{O}_1, \ldots, \mathbf{O}_{T_r}$ of size $B_r \times d$ each, divide $\ell$ into $T_r$ blocks $\ell_1, \ldots, \ell_{T_r}$ of size $B_r$ each, divide $m$ into $T_r$ blocks $m_1, \ldots, m_{T_r}$ of size $B_r$ each.
+for $1 \le j \le T_c$ do
+  Load $\mathbf{K}_j, \mathbf{V}_j$ from HBM to on-chip SRAM.
+  for $1 \le i \le T_r$ do
+    Load $\mathbf{Q}_i, \mathbf{O}_i, \ell_i, m_i$ from HBM to on-chip SRAM.
+    On chip, compute $\mathbf{S}_{ij} = \mathbf{Q}_i \mathbf{K}_j^T \in \mathbb{R}^{B_r \times B_c}$.
+    On chip, compute $\tilde{m}_{ij} = \mathrm{rowmax}(\mathbf{S}_{ij}) \in \mathbb{R}^{B_r}$, $\tilde{\mathbf{P}}_{ij} = \exp(\mathbf{S}_{ij} - \tilde{m}_{ij}) \in \mathbb{R}^{B_r \times B_c}$ (pointwise), $\tilde{\ell}_{ij} = \mathrm{rowsum}(\tilde{\mathbf{P}}_{ij}) \in \mathbb{R}^{B_r}$.
+    On chip, compute $m_i^{\text{new}} = \max(m_i, \tilde{m}_{ij}) \in \mathbb{R}^{B_r}$, $\ell_i^{\text{new}} = e^{m_i - m_i^{\text{new}}} \ell_i + e^{\tilde{m}_{ij} - m_i^{\text{new}}} \tilde{\ell}_{ij} \in \mathbb{R}^{B_r}$.
+    Write $\mathbf{O}_i \leftarrow \mathrm{diag}(\ell_i^{\text{new}})^{-1} \left( \mathrm{diag}(\ell_i) e^{m_i - m_i^{\text{new}}} \mathbf{O}_i + e^{\tilde{m}_{ij} - m_i^{\text{new}}} \tilde{\mathbf{P}}_{ij} \mathbf{V}_j \right)$ to HBM.
+    Write $\ell_i \leftarrow \ell_i^{\text{new}}$, $m_i \leftarrow m_i^{\text{new}}$ to HBM.
+  end for
+end for
+Return $\mathbf{O}$.
+```
+  
 
 FlashAttention의 forward는 이와 같습니다. algorithm의 line별로 설명을 하도록 하겠습니다.
 

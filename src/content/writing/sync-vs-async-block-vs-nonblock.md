@@ -14,7 +14,7 @@ legacyUrl: /development/Sync-vs-Async-Block-vs-Nonblock/
 요새 딥러닝 프레임워크인 pytorch docs를 읽다가 blocking이라는 단어를 보게 되었습니다. blocking이라는 단어가 별 뜻이 없는 줄 알았는데, 관련 내용을 forum에서 찾아보다가 NVIDIA의 패트릭 형님이 깊은 이해를 위한 링크를 달아주신 걸 보았습니다. NVIDIA의 post였는데 blocking, non-blocking, synchronize,asynchronize가 수십번은 반복되는데, 내용이 전혀 이해되지 않았습니다. blocking, non-blocking을 검색하면서 이 개념은 프로세스의 동작 제어와 관련한한 내용임을 알았습니다. synchronize, asynchronize와 blocking, non-blocking은 다른 개념이라는 사실을 처음 알게 되었습니다. 관련 포스트를 보면서, synchronize, asynchronize를 세부적으로 이해하지 못하고 있음을 알았습니다. 엔지니어로서 동작 제어권은 프로세스를 설계하는 데 중요하므로 꼭 알아야 한다는 생각이 듭니다. 
 ## Sync vs Async
 
-![image](https://onedrive.live.com/embed?resid=7E81BBCD99889380%217840&authkey=%21APnBHuRo6P7JPu0&width=435&height=250)  
+![synchronous에서는 process A가 process B의 응답을 기다리고, asynchronous에서는 그동안 자기 작업을 계속하는 sequence diagram](figure:async/sync-vs-async "차이는 process A가 기다리는지입니다.")  
 위 그림은 Synchronous, Asynchronous 를 나타내는 그림입니다. 그림을 보면 프로세스 A가 프로세스 B의 동작을 기다리는지가 차이점입니다. 이를 일반적으로 정의해보겠습니다. 
  1.  synchronization is the task of coordinating multiple of processes to join up or handshake at a certain point, in order to reach an agreement or commit to a certain sequence of action.
  2.  Asynchrony, in computer programming, refers to the occurrence of events independent of the main program flow and ways to deal with such events. 
@@ -37,26 +37,33 @@ blocking,non blocking은 I/O api에서 사용되는 개념입니다. data를 rea
 2. non-blocking : 호출된 함수가 자신의 동작이 끝나지 않았음에도 호출한 함수에게 바로 제어권을 넘겨줍니다. 
 
 ## Four patterns 
-![image](https://onedrive.live.com/embed?resid=7E81BBCD99889380%217846&authkey=%21AIFoSWztVEf8__U&width=280&height=230)  
+
+
+| | Blocking | Non-blocking |
+| --- | --- | --- |
+| **Synchronous** | Read/write | Read/write (O_NONBLOCK) |
+| **Asynchronous** | I/O multiplexing (select/poll) | AIO |
+
+  
 이번에는 sync,async 그리고 blocking,non blocking을 결합한 모든 경우 4가지를 살펴보도록 하겠습니다. 아래의 예시들은 IBM의 블로그에서 가져왔습니다. 
 ### Synchronous blocking I/O
-![image](https://onedrive.live.com/embed?resid=7E81BBCD99889380%217845&authkey=%21ACDJFjlBed31WXw&width=768&height=493)  
+![application이 read()를 호출한 뒤 kernel이 data를 user space로 옮길 때까지 block되는 sequence diagram](figure:async/blocking-read "Synchronous blocking I/O. 막대의 길이는 예시입니다. [IBM](https://developer.ibm.com/articles/l-async/)의 그림을 다시 그렸습니다.")  
 user application이 system call을하고 system call이 완료될 때 까지 system call이 application을 block합니다. 
 여기서 cpu를 차지하지 않고 system call의 response를 기다리고 있기에 효율적이라 볼 수 있다고 합니다.  
 read system call이 호출되면 , system call이 application을 block하고 context는 kernel 전환되어집니다. 
 
 ### Synchronous non-blocking I/O
-![image](https://onedrive.live.com/embed?resid=7E81BBCD99889380%217849&authkey=%21APD7PUTY2InbhPo&width=546&height=392)  
+![read()가 두 번 EAGAIN을 돌려주고 세 번째 호출에서 data를 받는 sequence diagram](figure:async/nonblocking-read "Synchronous non-blocking I/O. 막대의 길이는 예시입니다. [IBM](https://developer.ibm.com/articles/l-async/)의 그림을 다시 그렸습니다.")  
 이 case에서는 user application이 system call을 요청하는데 , read는 error를 return하고 call이 수행되지 않습니다. 대부분의 case에서 user application은 data를 읽어야 다음 작업을 수행할 수 있기에 무수히 많은 system call을 read가 수행될 떄 까지 하게 됩니다.  
 data가 kerenl에서 접근이 가능해지고 , user 가 호출한 read가 다시 return 되기 까지의 시간이 길어지기에  , IO에서 latency가 증가되고, 따라서 전체적인 처리량이 감소하게 됩니다.  
 
 ### Asynchronous blocking I/O
-![image](https://onedrive.live.com/embed?resid=7E81BBCD99889380%217850&authkey=%21AOh9xd1HXab2_wU&width=622&height=408)  
+![read()가 EAGAIN을 돌려준 뒤 application이 select()에서 block되고, 읽을 수 있게 되면 다시 read()를 호출하는 sequence diagram](figure:async/select-read "Asynchronous blocking I/O. 막대의 길이는 예시입니다. [IBM](https://developer.ibm.com/articles/l-async/)의 그림을 다시 그렸습니다.")  
 이 case에서는 user application이 select라는 system call을 요청하는 case입니다. select는 file descriptor가 쓰기 가능한지, 읽기 가능한지 에 대한 것을 알려줍니다. 하나의 file descriptor만이 아니라 1024 이하의 file descriptor에 대해 알려주게 됩니다. 여기서, user application은 다음 작업을 하러 가도 됩니다. 즉, asynchronous합니다. 하지만,select가 user application을 blocking 하기에 기다리게 됩니다.  
 이 select는 비효율적이기에 고성능 I/O에서 사용되는 것은 권장되지 않는다고 합니다. 
 
 ### Asynchronous non-blocking I/O (AIO)
-![image](https://onedrive.live.com/embed?resid=7E81BBCD99889380%217848&authkey=%21AKSg7EXa9R4YtLk&width=559&height=388)  
+![aio_read()가 즉시 return하고 device가 읽는 동안 application이 다른 작업을 한 뒤 signal이나 callback을 받는 sequence diagram](figure:async/aio-read "Asynchronous non-blocking I/O (AIO). 막대의 길이는 예시입니다. [IBM](https://developer.ibm.com/articles/l-async/)의 그림을 다시 그렸습니다.")  
 asynchronous non-blocking I/O 모델은 호출한 process와 I/O의 작업을 overlap하여 실행하게 됩니다. user application이 aio_read라는 system call을 하게되면 read가 성공했다고 즉시 return을 받게됩니다. user application은 다른 process를 수행하면서, 동시에 background에서는 I/O가 read를 수행하고 있습니다.  read의 response가 user application에 도착하면 , signal이나 callback이 발생하여 data가 kernel에서 user application으로 전송되게 됩니다. 
 여러 I/O 요청에 대해 단일 프로세스에서의 계산과 I/O처리를 겹치는 것은 프로세스의 처리속도와 I/O의 처리속도의 차이를 최대한 활용합니다. 하나 이상의 느린 I/O요청이 처리되는 동안 CPU는 프로세스의 다른 작업을 처리할 수 있고, I/O가 처리가 되면 CPU는 이에 대해 동작을 수행하고 동시에 새로운 I/O요청이 수행됩니다.  
 ## Conclusion 
