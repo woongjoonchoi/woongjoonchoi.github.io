@@ -56,7 +56,7 @@ $$
 
 GPU의 **Memory Hierarchy**는 **DRAM, L2 Cache, L1 Cache/Shared Memory, Register**로 구분됩니다.  
 GPU가 연산을 수행하기 위해 데이터에 접근할 때, **일반적으로 DRAM에서 데이터를 가져와 L2 Cache, L1 Cache/Shared Memory를 거쳐 Register에 저장한 후 연산을 수행**합니다.  
-또한, **L1 Cache/Shared Memory로 직접 데이터를 로드하는 경우에는 L2 Cache를 거치지 않고 곧바로 L1 Cache/Shared Memory로 전달된 후 Register로 이동합니다.  
+또한, L1 Cache/Shared Memory로 직접 데이터를 로드하는 경우에는 L2 Cache를 거치지 않고 곧바로 L1 Cache/Shared Memory로 전달된 후 Register로 이동합니다.  
 
 GPU는 **Streaming Multiprocessor (SM)** 라는 연산 유닛을 포함하고 있으며, **프로그램이 실행될 때 SM 내에서 PTX라는 Instruction Set Architecture (ISA)** 가 동작합니다. **PTX 명령어는 opcode와 operand로 구성되며**, opcode는 사전에 정의된 명령어 코드들이고, **operand는 주로 Register에 저장된 값들**을 사용합니다. 따라서, **GPU가 실제로 연산을 수행하려면 필요한 데이터가 DRAM으로부터 최종적으로 Register까지 전송되어야 합니다.**
 

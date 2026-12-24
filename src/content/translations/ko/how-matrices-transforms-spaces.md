@@ -33,7 +33,7 @@ $$e_1=(1,0) ,e_2=(0,1) ,\hat e_1=(2,10) , \hat e_2=(3,1) $$ 라고 가정합니�
 >
 > $$ A \cdot (r + s) = Ar + As $$
 
-그러면 $$(A (n_1 \cdot e_1  + n_2 \cdot e_2 )  =  n_1 \cdot A \cdot e_1 + n_2 \cdot A \cdot e_2 = n_1 \cdot \hat e_1 + n_2 \cdot \hat e_2 $$ 를 유도할 수 있습니다.
+그러면 $$A (n_1 \cdot e_1  + n_2 \cdot e_2 )  =  n_1 \cdot A \cdot e_1 + n_2 \cdot A \cdot e_2 = n_1 \cdot \hat e_1 + n_2 \cdot \hat e_2 $$ 를 유도할 수 있습니다.
 
 vector sum 규칙(어떤 벡터든 vector sum으로 만든다)이 잘 작동함을 알 수 있습니다. 구체적인 예시를 보겠습니다. 
 

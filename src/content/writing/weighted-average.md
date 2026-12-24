@@ -97,8 +97,8 @@ $$
 
 따라서 ,   전체 에서 얼마나 항이 제외되는지를 수식화 하면 위와 같이 나타낼 수 있습니다. 예를 들어 , k번째 까지 의 term이 99 퍼센트를 반영하게 해보도록 하겠습니다.
 $$ 0.01 = {(1-\alpha) }^k  $$ 
-$$ k =  {\ln (0.01)} \over {\ln (1-\alpha)} $$ 
-가 됩니다.   테일러 급수에 따르면 $$ \alpha \to 0 \ as \ N \to \inf $$ 이면 $$ \ln  { (1-alpha) }  \to  {- \alpha } $$ 가 된다고 합니다.  
+$$ k = {\ln (0.01) \over \ln (1-\alpha)} $$ 
+가 됩니다.   테일러 급수에 따르면 $$ \alpha \to 0 \text{ as } N \to \infty $$ 이면 $$ \ln  { (1-\alpha) }  \to  {- \alpha } $$ 가 된다고 합니다.  
 
 $$
 k   \approx  { {\ln (0.01)} \over {- \alpha} }

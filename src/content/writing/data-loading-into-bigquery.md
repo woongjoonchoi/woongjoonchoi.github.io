@@ -92,7 +92,7 @@ bq --location=EU cp \
 ```
 
 
-. B***<u>igquery는 7일 동안 query의 history를 cache에 보관합니다</u>***. 따라서, ***<u>특정 시간대의 data의 snapshot을 query 할 수 있습니다</u>***. 즉, 쉽게 이전의 data로 revert 할 수 있습니다. Data는 Dataset 안에 같은 id를 가진 table이 없을 때만 recover 될 수 있습니다.  Streaming Pipeline의 경우, empty table을 만들 수 있기 때문에, recover를 할 수 없습니다. 
+. ***<u>Bigquery는 7일 동안 query의 history를 cache에 보관합니다</u>***. 따라서, ***<u>특정 시간대의 data의 snapshot을 query 할 수 있습니다</u>***. 즉, 쉽게 이전의 data로 revert 할 수 있습니다. Data는 Dataset 안에 같은 id를 가진 table이 없을 때만 recover 될 수 있습니다.  Streaming Pipeline의 경우, empty table을 만들 수 있기 때문에, recover를 할 수 없습니다. 
 
 
 #### From Saas

@@ -16,7 +16,7 @@ leetcode 96번 문제를 리뷰 해보도록 하겠습니다. 중요한 키포�
 
 ### Description
 
-Given an integer `n`, return *the number of structurally unique **BST'**s (binary search trees) which has exactly* `n` *nodes of unique values from* `1` *to* `n`.
+Given an integer `n`, return *the number of structurally unique **BST**'s (binary search trees) which has exactly* `n` *nodes of unique values from* `1` *to* `n`.
 
 ### key point
 
@@ -94,7 +94,7 @@ $$G(n) = \sum_{k=1}^n G(i-1) G(n-i ) $$ 가 됩니다. 즉 , 순서대로 G(1) ,
 
 이 G(n)이라는 것은 [Catalan number](https://en.wikipedia.org/wiki/Catalan_number) 라는 것으로 정의되어 있습니다.
 
-$$C_(n+1) = \frac{2(2n+1)}{n+2} C_n $$ 으로 정의가 됩니다.
+$$C_{n+1} = \frac{2(2n+1)}{n+2} C_n $$ 으로 정의가 됩니다.
 
 ```python
 class Solution(object):

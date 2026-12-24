@@ -52,7 +52,7 @@ LIMIT
 
 Bigquery는 ***<u>Cloud IAM</u>***(Identity Access Manager)로 user에게 권한을 부여합니다.
 
-Access Control은 R***<u>esource level(Organization , Project , Dataset , Table, View)</u>***에 각각 access control을 할 수 있습니다. 계층형 구조(hierarchy)이기 때문에 상위 level에 권한을 가지고 있으면 하위 level에 전부 access 할 수 있습니다.
+Access Control은 ***<u>Resource level(Organization , Project , Dataset , Table, View)</u>***에 각각 access control을 할 수 있습니다. 계층형 구조(hierarchy)이기 때문에 상위 level에 권한을 가지고 있으면 하위 level에 전부 access 할 수 있습니다.
 
 Bigquery의 IAM 으로 Resource에 부여할 수  있는 Role은 3가지 유형이 있습니다.
 

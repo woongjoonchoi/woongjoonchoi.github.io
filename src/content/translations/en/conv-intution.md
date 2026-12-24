@@ -137,16 +137,16 @@ In this example, the number of parameters going from the first layer to the seco
 
 Let us define the general l-th conv layer.
 
-- f[l] = filter size, p[l] = padding size , s[l] = stride size
-- Input : n_h[l-1] * n_w[l-1] * n_c[l-1]
-- output : n_h[l] * n_w[l] * n_c[l]
-- activation_size  : n_h[l] * n_w[l] * n_c[l]
-- filter size: f[l] * f[l] * n_c[l-1] * n_c[l]
-- bias : 1 * 1 * 1* n_c[l]
-- n_h,w[l] = $$ (\lfloor {(n_h,w[l-1+2p[l]-f[l]) \over s[l]} \rfloor + 1 ) $$
-- A[l] : m * n_h[l] * n_w[l] * n_c[l] 
+- $$f^{[l]}$$ = filter size, $$p^{[l]}$$ = padding size, $$s^{[l]}$$ = stride size
+- Input : $$n_h^{[l-1]} \times n_w^{[l-1]} \times n_c^{[l-1]}$$
+- output : $$n_h^{[l]} \times n_w^{[l]} \times n_c^{[l]}$$
+- activation_size : $$n_h^{[l]} \times n_w^{[l]} \times n_c^{[l]}$$
+- filter size: $$f^{[l]} \times f^{[l]} \times n_c^{[l-1]} \times n_c^{[l]}$$
+- bias : $$1 \times 1 \times 1 \times n_c^{[l]}$$
+- $$n_{h,w}^{[l]} = \left\lfloor \frac{n_{h,w}^{[l-1]} + 2p^{[l]} - f^{[l]}}{s^{[l]}} \right\rfloor + 1$$
+- $$A^{[l]}$$ : $$m \times n_h^{[l]} \times n_w^{[l]} \times n_c^{[l]}$$ 
 
-A[l] is the output for a mini batch of m examples. Professor Andrew said that it is convenient to implement the bias with 4 dimensions. My personal guess is that he meant the logic is easier to follow because positions are accessed with the same dimensions as the weights. The cs231n assignment handles it with 1 dimension, and I think this is just a difference in coding style.
+$$A^{[l]}$$ is the output for a mini batch of m examples. Professor Andrew said that it is convenient to implement the bias with 4 dimensions. My personal guess is that he meant the logic is easier to follow because positions are accessed with the same dimensions as the weights. The cs231n assignment handles it with 1 dimension, and I think this is just a difference in coding style.
 
 
 # Other Layer

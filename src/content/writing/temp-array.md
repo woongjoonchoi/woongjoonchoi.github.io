@@ -113,7 +113,7 @@ class Solution:
 
 n,d의 gcd가 존재한다면 $$ n = m * g \quad d = q *  g$$ 의 관계를 만족하게 됩니다. m , q 는 서로소의 관계를 만족합니다.  d칸 왼쪽으로 이동을 할 때 offset 의 범위를 벗어난다면 회전의 관계이므로 N을 더해주게 됩니다. 이는 modular 연산과 과정이 일치하므로 , modular연산으로 구할 수 있습니다. 마찬가지로, 현재 위치에 들어오는 값의 offset(index) 은 현재 위치에서 오른쪽으로 +해준 값입니다.  만약에 , offset이 범위를 벗어난다면 N을 빼주게 되므로 , modular연산의 결과와 일치하게 됩니다. 
 
-d칸씩 왼쪽으로 매번 이동을 한다고 했을 때 , 시작점을 offset 0의 위치로 가정하고 , d칸을 왼쪽으로 이동하게 된다면 다음 offset은 $$ -D\ , \bmod\ , N $$ 이 될 것입니다. 2번째 이동을 하게 된다면 $$ ({(-D\, \bmod\, N)} - D ) \bmod N $$ 가 될 것입니다. mod연산을 중첩해서 적용해도 결과값은 같으므로  $$(-D\, \bmod\, N) - (D  \bmod N)$$ 이므로 이는 modular 연산의 성질에 의하여  $$ ({(-2D\, \bmod\, N)} - D ) \bmod N $$ 가 됩니다. mathmatical induction을 적용하면 k 일 때 $$(- kD\, \bmod\, N) $$ 가 성립한다고 가정하면 비슷하게 k+1일 때 도
+d칸씩 왼쪽으로 매번 이동을 한다고 했을 때 , 시작점을 offset 0의 위치로 가정하고 , d칸을 왼쪽으로 이동하게 된다면 다음 offset은 $$ -D \bmod N $$ 이 될 것입니다. 2번째 이동을 하게 된다면 $$ ({(-D\, \bmod\, N)} - D ) \bmod N $$ 가 될 것입니다. mod연산을 중첩해서 적용해도 결과값은 같으므로  $$(-D\, \bmod\, N) - (D  \bmod N)$$ 이므로 이는 modular 연산의 성질에 의하여  $$ ({(-2D\, \bmod\, N)} - D ) \bmod N $$ 가 됩니다. mathmatical induction을 적용하면 k 일 때 $$(- kD\, \bmod\, N) $$ 가 성립한다고 가정하면 비슷하게 k+1일 때 도
 
 $$
 \begin{aligned}

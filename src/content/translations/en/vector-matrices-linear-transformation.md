@@ -76,15 +76,15 @@ Then what are some examples of non-linear transformations?
 Let us look at linear transformations from the vector point of view. To do so, we only need to know how the two basis vectors $$ \hat i , \hat j$$ are transformed. The transformation of other vectors is obtained from the transformed basis vectors.  
 For example, let $$ \overrightarrow v =  -1 \cdot \hat i + 2 \cdot \hat j $$ .  
 After the transformation, $$ \overrightarrow v $$ is the sum of -1 times the transformed $$ \hat i$$ and 2 times the transformed $$\hat j $$ . This is because before the transformation $$ \overrightarrow  v $$ is made up of the basis vectors $$ \hat i , \hat j $$ , and the same linear combination is kept after the transformation. 
-That is, $$ \overrightarrow transformed \ v =  -1 \cdot \hat transformed \ i + 2 \cdot \hat transformed \ j $$ . So if we know the transformed $$ \hat i , \hat j $$ , we can infer the transformed $$ \overrightarrow v $$ . 
+That is, $$ \text{transformed } \overrightarrow{v} =  -1 \cdot \text{transformed } \hat{i} + 2 \cdot \text{transformed } \hat{j} $$ . So if we know the transformed $$ \hat i , \hat j $$ , we can infer the transformed $$ \overrightarrow v $$ . 
 
-<!-- $$ \overrightarrow transformed \ v =  -1 \cdot \hat transformed \ i + 2 \cdot \hat transformed \ j $$ -->
+<!-- $$ \text{transformed } \overrightarrow{v} =  -1 \cdot \text{transformed } \hat{i} + 2 \cdot \text{transformed } \hat{j} $$ -->
 ### Matrix View
 We can look at this from the matrix point of view instead of the vector point of view. 
-For example, consider the matrix and vector $$ \begin{bmatrix} a & b \\ c &  d \end{bmatrix}  \begin{bmatrix} x \\ y \end{bmatrix}$$ . This is the same equation as $$ x \cdot \begin{bmatrix} a \\ b \end{bmatrix}  + y \cdot \begin{bmatrix} c \\ d \end{bmatrix} $$ . That is, think of  $$ \begin{bmatrix} a \\ b \end{bmatrix} $$ as $$ \hat transformed \ i $$  , and $$ \begin{bmatrix} c \\ d \end{bmatrix} $$ as $$ \hat transformed \ j $$ . x and y are the scalars for the basis vectors. 
-For example, a clockwise 90 degree rotation is $$ \begin{bmatrix} 0 & 1 \\ -1 &  0 \end{bmatrix}  $$ , and $$ \hat transformed \ i  =  \begin{bmatrix} 0 \\ 1  \end{bmatrix} , \hat transformed \ j = \begin{bmatrix}  -1 \\  0 \end{bmatrix} $$ . 
+For example, consider the matrix and vector $$ \begin{bmatrix} a & b \\ c &  d \end{bmatrix}  \begin{bmatrix} x \\ y \end{bmatrix}$$ . This is the same equation as $$ x \cdot \begin{bmatrix} a \\ b \end{bmatrix}  + y \cdot \begin{bmatrix} c \\ d \end{bmatrix} $$ . That is, think of  $$ \begin{bmatrix} a \\ b \end{bmatrix} $$ as $$ \text{transformed } \hat{i} $$  , and $$ \begin{bmatrix} c \\ d \end{bmatrix} $$ as $$ \text{transformed } \hat{j} $$ . x and y are the scalars for the basis vectors. 
+For example, a clockwise 90 degree rotation is $$ \begin{bmatrix} 0 & 1 \\ -1 &  0 \end{bmatrix}  $$ , and $$ \text{transformed } \hat{i}  =  \begin{bmatrix} 0 \\ 1  \end{bmatrix} , \text{transformed } \hat{j} = \begin{bmatrix}  -1 \\  0 \end{bmatrix} $$ . 
 
-<!-- $$ \begin{bmatrix} 0 \ 1 \\ -1 \  0 \end{bmatrix}  $$ -->
+<!-- $$ \begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}  $$ -->
 <!-- $$ \begin{bmatrix} a \\ b \end{bmatrix} $$ -->
 
 
@@ -97,7 +97,7 @@ We have seen how to view a linear transformation as a matrix. Then what happens 
 
 
 This is expressed as a multiplication of matrices. Let us take an example. 
-Let us apply $$\begin{bmatrix} 0 \ 1 \\ -1 \  0 \end{bmatrix} $$ , a 90 degree clockwise rotation, and  $$\begin{bmatrix} 0 \ 1 \\ -1 \  0 \end{bmatrix} $$ , a shear transformation. The new $$ \hat i , \hat j $$ will be  $$ \begin{bmatrix} 1 \\ 1 \end{bmatrix}  , \begin{bmatrix} -1 \\ 1 \end{bmatrix}$$ respectively.  That is, $$ \begin{bmatrix} 1 &-1 \\ 1& 0 \end{bmatrix} $$ is the final linear transformation. It can be seen as one transformation, not 2 consecutive ones.  
+Let us apply $$\begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix} $$ , a 90 degree clockwise rotation, and  $$\begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix} $$ , a shear transformation. The new $$ \hat i , \hat j $$ will be  $$ \begin{bmatrix} 1 \\ 1 \end{bmatrix}  , \begin{bmatrix} -1 \\ 1 \end{bmatrix}$$ respectively.  That is, $$ \begin{bmatrix} 1 &-1 \\ 1& 0 \end{bmatrix} $$ is the final linear transformation. It can be seen as one transformation, not 2 consecutive ones.  
 So, since $$ \begin{bmatrix} 1& 1 \\ 0& 1 \end{bmatrix}  \begin{bmatrix} 0 &-1 \\ 1& 0 \end{bmatrix}  =  \begin{bmatrix} 1 &-1 \\ 1 &0 \end{bmatrix}  $$ , the product of two matrices is, from the geometric point of view, the same as applying one transformation and then applying another.   
 Remember that the transformation on the right is applied first, and then the one on the left. This comes from the composite function f(g(x)), so you have to read from right to left. 
 
