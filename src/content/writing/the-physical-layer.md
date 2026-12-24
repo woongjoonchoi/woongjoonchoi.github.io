@@ -1,5 +1,5 @@
 ---
-title: The Phyiscal Layer
+title: The Physical Layer
 description: TCP 5 layer model-phyiscal
 publishedAt: '2022-10-03'
 topics:

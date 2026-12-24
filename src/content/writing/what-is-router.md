@@ -1,5 +1,5 @@
 ---
-title: Network layer device :Rotuer
+title: 'Network layer device: Router'
 description: Network System device at Network Layer
 publishedAt: '2022-02-28'
 topics:
