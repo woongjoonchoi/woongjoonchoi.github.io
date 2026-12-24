@@ -25,4 +25,16 @@ const writing = defineCollection({
   }),
 });
 
-export const collections = { writing };
+/**
+ * Translations of posts: translations/<language>/<slug>.md, where <slug> is the original's file name.
+ * Only the text lives here; date, topics and series come from the original in writing/.
+ */
+const translations = defineCollection({
+  loader: glob({ pattern: '{en,ko}/*.{md,mdx}', base: './src/content/translations' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string().optional(),
+  }),
+});
+
+export const collections = { writing, translations };

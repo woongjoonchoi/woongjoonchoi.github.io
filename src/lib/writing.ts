@@ -1,23 +1,31 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { localize, type Lang } from '../i18n';
 
-export type Post = CollectionEntry<'writing'>;
+export type Post = CollectionEntry<'writing'> & {
+  /** Language the post was written in. `data.language` is the language it is shown in. */
+  original: Lang;
+  translation?: CollectionEntry<'translations'>;
+};
 
-/** Published posts, newest first. */
-export async function getPosts(): Promise<Post[]> {
+/**
+ * Published posts, newest first. With a language, title and description come from that
+ * language's version where one exists; a post without a translation stays in its original.
+ */
+export async function getPosts(lang?: Lang): Promise<Post[]> {
   const posts = await getCollection('writing', ({ data }) => !data.draft);
-  return posts.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+  const translated = new Map((await getCollection('translations')).map((t) => [t.id, t]));
+  return posts
+    .map((p) => {
+      const original = p.data.language;
+      const translation = lang && lang !== original ? translated.get(`${lang}/${p.id}`) : undefined;
+      const data = translation ? { ...p.data, ...translation.data, language: lang! } : p.data;
+      return { ...p, data, original, translation };
+    })
+    .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
 }
 
-export const postUrl = (p: Post) => `/writing/${p.id}/`;
-
-export function formatDate(d: Date, style: 'long' | 'short' = 'long') {
-  return d.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: style === 'long' ? 'long' : 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
-}
+/** Address of a post in one language of the site; without one, where its original is shown. */
+export const postUrl = (p: Post, lang: Lang = p.original) => localize(lang, `/writing/${p.id}/`);
 
 export const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 

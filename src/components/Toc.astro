@@ -4,6 +4,7 @@ import { inlineMath } from '../lib/inline-math';
 
 interface Props {
   headings: MarkdownHeading[];
+  label: string;
 }
 // h2 and h3 only; a single heading needs no table of contents.
 const items = Astro.props.headings.filter((h) => h.depth >= 2 && h.depth <= 3);
@@ -15,8 +16,8 @@ const label = inlineMath;
 {
   items.length > 1 && (
     <details class="toc" open>
-      <summary>Contents</summary>
-      <nav aria-label="Table of contents">
+      <summary>{Astro.props.label}</summary>
+      <nav aria-label={Astro.props.label}>
         <ol>
           {items.map((h) => (
             <li class={`d${h.depth}`}>

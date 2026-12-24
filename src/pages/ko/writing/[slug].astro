@@ -1,0 +1,16 @@
+---
+import PostView from '../../../views/Post.astro';
+import { getPosts, type Post } from '../../../lib/writing';
+
+export async function getStaticPaths() {
+  const posts = await getPosts('ko');
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, posts } }));
+}
+
+interface Props {
+  post: Post;
+  posts: Post[];
+}
+---
+
+<PostView {...Astro.props} lang="ko" />

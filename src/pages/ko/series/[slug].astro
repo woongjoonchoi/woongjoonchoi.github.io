@@ -1,0 +1,19 @@
+---
+import SeriesView from '../../../views/Series.astro';
+import { site } from '../../../site.config';
+import { getPosts, type Post } from '../../../lib/writing';
+
+export async function getStaticPaths() {
+  const posts = await getPosts('ko');
+  return Object.entries(site.series)
+    .map(([slug, info]) => ({ params: { slug }, props: { info, posts: posts.filter((p) => p.data.series === slug).reverse() } }))
+    .filter((s) => s.props.posts.length > 0);
+}
+
+interface Props {
+  info: { title: string; description: string; descriptionKo?: string };
+  posts: Post[];
+}
+---
+
+<SeriesView {...Astro.props} lang="ko" />
