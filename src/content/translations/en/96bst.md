@@ -10,7 +10,7 @@ Let me review leetcode problem 96. I will cover only the important key points an
 
 ### Description
 
-Given an integer `n`, return *the number of structurally unique **BST'**s (binary search trees) which has exactly* `n` *nodes of unique values from* `1` *to* `n`.
+Given an integer `n`, return *the number of structurally unique **BST**'s (binary search trees) which has exactly* `n` *nodes of unique values from* `1` *to* `n`.
 
 ### key point
 
@@ -88,7 +88,7 @@ I solved it by defining the problem F(0, n-1). I defined F(0, n-1) as the number
 
 This G(n) is defined as something called the [Catalan number](https://en.wikipedia.org/wiki/Catalan_number).
 
-It is defined by $$C_(n+1) = \frac{2(2n+1)}{n+2} C_n $$.
+It is defined by $$C_{n+1} = \frac{2(2n+1)}{n+2} C_n $$.
 
 ```python
 class Solution(object):

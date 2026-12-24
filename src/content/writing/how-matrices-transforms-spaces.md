@@ -39,7 +39,7 @@ Here is rules that we defined.
 >
 > $$ A \cdot (r + s) = Ar + As $$
 
-Then , we induce that $$(A (n_1 \cdot e_1  + n_2 \cdot e_2 )  =  n_1 \cdot A \cdot e_1 + n_2 \cdot A \cdot e_2 = n_1 \cdot \hat e_1 + n_2 \cdot \hat e_2 $$ .
+Then , we induce that $$A (n_1 \cdot e_1  + n_2 \cdot e_2 )  =  n_1 \cdot A \cdot e_1 + n_2 \cdot A \cdot e_2 = n_1 \cdot \hat e_1 + n_2 \cdot \hat e_2 $$ .
 
 We see that vector sum rule(make any vector in vector sum) works well . Let's see concrete example. 
 

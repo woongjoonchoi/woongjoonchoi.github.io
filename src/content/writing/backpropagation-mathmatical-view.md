@@ -36,19 +36,19 @@ $$
 \begin{aligned}
 &
 \begin{bmatrix}
-\frac{\partial{ \partial J}}{\partial w_{1, 1}^{[l]}} & \dots & \frac{\partial{ \partial J}}{\partial w_{1, k}^{[l]}} & \dots & \frac{\partial{ \partial J}}{\partial w_{1, n^{[l-1]}}^{[l]}} \\
+\frac{\partial J}{\partial w_{1, 1}^{[l]}} & \dots & \frac{\partial J}{\partial w_{1, k}^{[l]}} & \dots & \frac{\partial J}{\partial w_{1, n^{[l-1]}}^{[l]}} \\
 \vdots & \ddots & \vdots & \ddots & \vdots \\
-\frac{\partial{ \partial J}}{\partial w_{j, 1}^{[l]}}& \dots & \frac{\partial{ \partial J}}{\partial w_{j, k}^{[l]}}& \dots & \frac{\partial{ \partial J}}{\partial w_{j, n^{[l-1]}}^{[l]}}\\
+\frac{\partial J}{\partial w_{j, 1}^{[l]}}& \dots & \frac{\partial J}{\partial w_{j, k}^{[l]}}& \dots & \frac{\partial J}{\partial w_{j, n^{[l-1]}}^{[l]}}\\
 \vdots & \ddots & \vdots & \ddots & \vdots \\
-\frac{\partial{ \partial J}}{\partial w_{ n^{[l]} , 1}^{[l]}}& \dots & \frac{\partial{ \partial J}}{\partial w_{ n^{[l]} , k}^{[l]}}& \dots & \frac{\partial{ \partial J}}{\partial w_{ n^{[l]} , n^{[l-1]}}^{[l]}}
+\frac{\partial J}{\partial w_{ n^{[l]} , 1}^{[l]}}& \dots & \frac{\partial J}{\partial w_{ n^{[l]} , k}^{[l]}}& \dots & \frac{\partial J}{\partial w_{ n^{[l]} , n^{[l-1]}}^{[l]}}
 \end{bmatrix} \\
 &=
 \begin{bmatrix}
-\frac{\partial{ \partial J}}{\partial Z_{1, 1}^{[l]}} & \dots & \frac{\partial{ \partial J}}{\partial Z_{1, i}^{[l]}}  & \dots & \frac{\partial{ \partial J}}{\partial Z_{1, m}^{[l]}} \\
+\frac{\partial J}{\partial Z_{1, 1}^{[l]}} & \dots & \frac{\partial J}{\partial Z_{1, i}^{[l]}}  & \dots & \frac{\partial J}{\partial Z_{1, m}^{[l]}} \\
 \vdots & \ddots & \vdots & \ddots & \vdots \\
-\frac{\partial{ \partial J}}{\partial Z_{j, 1}^{[l]}} & \dots & \frac{\partial{ \partial J}}{\partial Z_{j, i}^{[l]}} & \dots & \frac{\partial{ \partial J}}{\partial Z_{j, m}^{[l]}} \\
+\frac{\partial J}{\partial Z_{j, 1}^{[l]}} & \dots & \frac{\partial J}{\partial Z_{j, i}^{[l]}} & \dots & \frac{\partial J}{\partial Z_{j, m}^{[l]}} \\
 \vdots & \ddots & \vdots & \ddots & \vdots \\
-\frac{\partial{ \partial J}}{\partial Z_{n^{[l]}, 1}^{[l]}} & \dots & \frac{\partial{ \partial J}}{\partial Z_{n^{[l]}, i}^{[l]}}& \dots & \frac{\partial{ \partial J}}{\partial Z_{n^{[l]}, m}^{[l]}}
+\frac{\partial J}{\partial Z_{n^{[l]}, 1}^{[l]}} & \dots & \frac{\partial J}{\partial Z_{n^{[l]}, i}^{[l]}}& \dots & \frac{\partial J}{\partial Z_{n^{[l]}, m}^{[l]}}
 \end{bmatrix} \notag \\
 &\ \cdot
 \begin{bmatrix}
@@ -100,7 +100,7 @@ $$
 \vdots & \ddots & \vdots & \ddots & \vdots \\
 \frac{\partial a_{1, i}^{[l]}}{ \partial z_{j, i}^{[l]}} & \dots & \frac{\partial a_{j, i}^{[l]}}{ \partial z_{j, i}^{[l]}} & \dots & \frac{\partial a_{n^{[l]}, i}^{[l]}}{ \partial z_{j, i}^{[l]}} \\
 \vdots & \ddots & \vdots & \ddots & \vdots \\
-\frac{a_{1, i}^{[l]}}{ \partial z_{n^{[l]}, i}^{[l]}} & \dots & \frac{\partial a_{j, i}^{[l]}}{ \partial z_{n^{[l]}, i}^{[l]}} & \dots & \frac{\partial a_{n^{[l]}, i}^{[l]}}{ \partial z_{n^{[l]}, i}^{[l]}}
+\frac{\partial a_{1, i}^{[l]}}{ \partial z_{n^{[l]}, i}^{[l]}} & \dots & \frac{\partial a_{j, i}^{[l]}}{ \partial z_{n^{[l]}, i}^{[l]}} & \dots & \frac{\partial a_{n^{[l]}, i}^{[l]}}{ \partial z_{n^{[l]}, i}^{[l]}}
 \end{bmatrix}
 \begin{bmatrix}
 \frac{ \partial J}{\partial a_{1, i}^{[l]}} \\

@@ -36,7 +36,7 @@ Error = {1 \over \Sigma w} \sum_{i=1}^{m_{dev}} w^{(i)} L( \widehat{y}^{(i)} \ne
 $$
 
 $$
-w^{(i)} =  \begin{cases} 1 ,  & \mbox{if  }\quad x^{(i)}\quad\mbox{nonpornographic } \\ 10, & \mbox{if  }\quad x^{(i)}\quad \mbox{	pornographic} \end{cases}
+w^{(i)} =  \begin{cases} 1 ,  & \text{if } x^{(i)}\text{ is nonpornographic} \\ 10, & \text{if } x^{(i)}\text{ is pornographic} \end{cases}
 $$
 
 이렇게 metric을 재정의하면 정확률과 음란물 검출을 전부 고려한 metric이 됩니다.

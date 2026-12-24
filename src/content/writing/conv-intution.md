@@ -143,16 +143,16 @@ stirde의 값을 1이상으로 주다 보면 , 반영이 되지 않는 부분이
 
 일반적인 l번째 conv layer에 대한 정의를 해보겠습니다.
 
-- f[l] = filter size, p[l] = padding size , s[l] = stride size
-- Input : n_h[l-1] * n_w[l-1] * n_c[l-1]
-- output : n_h[l] * n_w[l] * n_c[l]
-- activation_size  : n_h[l] * n_w[l] * n_c[l]
-- filter size: f[l] * f[l] * n_c[l-1] * n_c[l]
-- bias : 1 * 1 * 1* n_c[l]
-- n_h,w[l] = $$ (\lfloor {(n_h,w[l-1+2p[l]-f[l]) \over s[l]} \rfloor + 1 ) $$
-- A[l] : m * n_h[l] * n_w[l] * n_c[l] 
+- $$f^{[l]}$$ = filter size, $$p^{[l]}$$ = padding size, $$s^{[l]}$$ = stride size
+- Input : $$n_h^{[l-1]} \times n_w^{[l-1]} \times n_c^{[l-1]}$$
+- output : $$n_h^{[l]} \times n_w^{[l]} \times n_c^{[l]}$$
+- activation_size : $$n_h^{[l]} \times n_w^{[l]} \times n_c^{[l]}$$
+- filter size: $$f^{[l]} \times f^{[l]} \times n_c^{[l-1]} \times n_c^{[l]}$$
+- bias : $$1 \times 1 \times 1 \times n_c^{[l]}$$
+- $$n_{h,w}^{[l]} = \left\lfloor \frac{n_{h,w}^{[l-1]} + 2p^{[l]} - f^{[l]}}{s^{[l]}} \right\rfloor + 1$$
+- $$A^{[l]}$$ : $$m \times n_h^{[l]} \times n_w^{[l]} \times n_c^{[l]}$$ 
 
-A[l]은 m개의 mini batch에 대한 output 결과를 의미합니다. Andrew 교수님은 bias의 implementation이 4 dimension이면 편하다고 하셧는데 , position이 weight와 같은 dimension으로 access가 되어서 logic상 이해하기 쉽다고 하신 의미같다고 개인적으로 생각하고 있습니다. cs231n assignment 를 보면 1 dimension으로 처리를 했는데 , 코딩 스타일의 차이라 생각이 되어집니다 .
+$$A^{[l]}$$은 m개의 mini batch에 대한 output 결과를 의미합니다. Andrew 교수님은 bias의 implementation이 4 dimension이면 편하다고 하셧는데 , position이 weight와 같은 dimension으로 access가 되어서 logic상 이해하기 쉽다고 하신 의미같다고 개인적으로 생각하고 있습니다. cs231n assignment 를 보면 1 dimension으로 처리를 했는데 , 코딩 스타일의 차이라 생각이 되어집니다 .
 
 
 # Other Layer

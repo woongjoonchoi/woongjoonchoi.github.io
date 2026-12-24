@@ -91,8 +91,8 @@ $$
 
 So how much of the total is left out can be expressed as the formula above. For example, let us make the terms up to the k-th reflect 99 percent.
 $$ 0.01 = {(1-\alpha) }^k  $$ 
-$$ k =  {\ln (0.01)} \over {\ln (1-\alpha)} $$ 
-is what we get.   According to the Taylor series, if $$ \alpha \to 0 \ as \ N \to \inf $$ then $$ \ln  { (1-alpha) }  \to  {- \alpha } $$.  
+$$ k = {\ln (0.01) \over \ln (1-\alpha)} $$ 
+is what we get.   According to the Taylor series, if $$ \alpha \to 0 \text{ as } N \to \infty $$ then $$ \ln  { (1-\alpha) }  \to  {- \alpha } $$.  
 
 $$
 k   \approx  { {\ln (0.01)} \over {- \alpha} }

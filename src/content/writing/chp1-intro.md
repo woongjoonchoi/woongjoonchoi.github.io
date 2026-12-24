@@ -16,7 +16,7 @@ pattern recognition and machine learning이라는 책으로 high-level 관점에
 
 ![손글씨 숫자를 28 × 28 픽셀로 그리고, 한 행씩 읽어 숫자 784개의 벡터로 바꾸는 과정](figure:regression/handwritten-digits "손글씨 숫자가 classifier의 입력 벡터가 되는 과정입니다. 숫자는 직접 그린 예시입니다.")
 
-이 책은 처음에 손글씨 digit classifier의 예제로 시작을 합니다.   28 X 28의 hand-written-digit이 있습니다. 이 digit들은 $${X_1, X_2 ,... X_n}$$ 라고 표기할 수 있습니다. 이 digit들은 ***training*** 단계를 거치고 test set과 ***비교***를 합니다. 그러면서  *** generalization*** 됩니다. 이 generalization이 training의 목적입니다.
+이 책은 처음에 손글씨 digit classifier의 예제로 시작을 합니다.   28 X 28의 hand-written-digit이 있습니다. 이 digit들은 $${X_1, X_2 ,... X_n}$$ 라고 표기할 수 있습니다. 이 digit들은 ***training*** 단계를 거치고 test set과 ***비교***를 합니다. 그러면서  ***generalization*** 됩니다. 이 generalization이 training의 목적입니다.
 
 ### preprocess
 
@@ -84,7 +84,7 @@ $$
 
 이 sum-of-squares error의 기하학적인 표현은 위의 그림과 같습니다.
 
-우리의 문제를 풀기 위해서는 $$E(w)$$ 를 최소화 하는 해 $$w*$$ 를 찾는 것입니다. 따라서, 최종 예측되는 모델은 $$y(x,w^*)$$ 가 될 것입니다. 
+우리의 문제를 풀기 위해서는 $$E(w)$$ 를 최소화 하는 해 $$w^*$$ 를 찾는 것입니다. 따라서, 최종 예측되는 모델은 $$y(x,w^*)$$ 가 될 것입니다. 
 
 ### M=1,2...,9
 
@@ -116,7 +116,7 @@ Rmse를 plot을 해보면 M= 9인 시점부터 test error 가 급격하게 증�
 | $$w_9^*$$ |  |  |  | 125201.43 |
 
 
-위 table로 부터 M이 증가함에 따라 $$w*$$ 의 절대값이 점점 커짐을 알 수 있습니다.
+위 table로 부터 M이 증가함에 따라 $$w^*$$ 의 절대값이 점점 커짐을 알 수 있습니다.
 
 ### sampe size and model complexity
 

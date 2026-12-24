@@ -186,7 +186,7 @@ $$\mu_{t-1}$$는 posterior 평균(exploitation), $$\sigma_{t-1}$$는 posterior�
 
 GPR의 문제점으로는 
 
-- $$O(n**3)$$ 의 complexity를 가진다.
+- $$O(n^3)$$ 의 complexity를 가진다.
 - ***<u>conditional , con,dist configuration이 혼재되어 있는것을 고려할 때 적용하기 힘들다.</u>***
 
 ​	

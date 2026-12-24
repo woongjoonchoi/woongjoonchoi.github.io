@@ -78,7 +78,7 @@ $$
 
 The picture above is the geometric representation of this sum-of-squares error.
 
-To solve our problem, we find the solution $$w*$$ that minimizes $$E(w)$$ . The final prediction model is then $$y(x,w^*)$$ . 
+To solve our problem, we find the solution $$w^*$$ that minimizes $$E(w)$$ . The final prediction model is then $$y(x,w^*)$$ . 
 
 ### M=1,2...,9
 
@@ -110,7 +110,7 @@ If we plot the RMSE, we can see that the test error increases sharply from M=9.
 | $$w_9^*$$ |  |  |  | 125201.43 |
 
 
-From the table above, we can see that the absolute values of $$w*$$ get larger as M increases.
+From the table above, we can see that the absolute values of $$w^*$$ get larger as M increases.
 
 ### sample size and model complexity
 

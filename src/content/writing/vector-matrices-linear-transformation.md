@@ -82,15 +82,15 @@ Vector를 Point로 볼 때 , vector를 변환시키는 것은 함수라 볼 수 
 linear transformation을 vector 관점에서 보도록 하겠습니다. vector 관점에서 볼려면, 두 개의 basis vector $$ \hat i , \hat j$$ 이 어떻게 transformation이 되는지 알면 됩니다. 다른 vector들의 transformation은 transformed basis vector로 구하게 됩니다.  
 예를 들어 $$ \overrightarrow v =  -1 \cdot \hat i + 2 \cdot \hat j $$ 라고 하겠습니다.  
 transformation 후의 $$ \overrightarrow v $$ 는 transformation 후의 $$ \hat i$$ 의 -1 배 , $$\hat j $$의 2배의 덧셈입니다. 왜냐하면 , transformation 전에 $$ \overrightarrow  v $$ 는 basis vector $$ \hat i , \hat j $$ 로 이루어져 있고 transformation 후에도 같은 linear combination 을 유지합니다. 
-즉 , $$ \overrightarrow transformed \ v =  -1 \cdot \hat transformed \ i + 2 \cdot \hat transformed \ j $$ 가 됩니다. 따라서 , transformed된 $$ \hat i , \hat j $$를 알 수 있다면 transformed된 $$ \overrightarrow v $$를 추론할 수 있습니다. 
+즉 , $$ \text{transformed } \overrightarrow{v} =  -1 \cdot \text{transformed } \hat{i} + 2 \cdot \text{transformed } \hat{j} $$ 가 됩니다. 따라서 , transformed된 $$ \hat i , \hat j $$를 알 수 있다면 transformed된 $$ \overrightarrow v $$를 추론할 수 있습니다. 
 
-<!-- $$ \overrightarrow transformed \ v =  -1 \cdot \hat transformed \ i + 2 \cdot \hat transformed \ j $$ -->
+<!-- $$ \text{transformed } \overrightarrow{v} =  -1 \cdot \text{transformed } \hat{i} + 2 \cdot \text{transformed } \hat{j} $$ -->
 ### Matrix View
 이를 vector 관점이 아닌 matrix 관점에서 볼 수 있습니다 . 
-예를들어 , $$ \begin{bmatrix} a & b \\ c &  d \end{bmatrix}  \begin{bmatrix} x \\ y \end{bmatrix}$$ 라는 matrix,vector를 고려해보겠습니다. 이는 $$ x \cdot \begin{bmatrix} a \\ b \end{bmatrix}  + y \cdot \begin{bmatrix} c \\ d \end{bmatrix} $$ 와 같은 equation입니다. 즉 ,  $$ \begin{bmatrix} a \\ b \end{bmatrix} $$ 를 $$ \hat transformed \ i $$  , $$ \begin{bmatrix} c \\ d \end{bmatrix} $$ 를 $$ \hat transformed \ j $$ 로 생각하면 됩니다. x,y는 basis vector에 대한 scaler가 될 것입니다. 
-예를 들어 , clockwise 90 degree rotation의 경우 $$ \begin{bmatrix} 0 & 1 \\ -1 &  0 \end{bmatrix}  $$ 가 될 것이고 , $$ \hat transformed \ i  =  \begin{bmatrix} 0 \\ 1  \end{bmatrix} , \hat transformed \ j = \begin{bmatrix}  -1 \\  0 \end{bmatrix} $$  가 될 것입니다. 
+예를들어 , $$ \begin{bmatrix} a & b \\ c &  d \end{bmatrix}  \begin{bmatrix} x \\ y \end{bmatrix}$$ 라는 matrix,vector를 고려해보겠습니다. 이는 $$ x \cdot \begin{bmatrix} a \\ b \end{bmatrix}  + y \cdot \begin{bmatrix} c \\ d \end{bmatrix} $$ 와 같은 equation입니다. 즉 ,  $$ \begin{bmatrix} a \\ b \end{bmatrix} $$ 를 $$ \text{transformed } \hat{i} $$  , $$ \begin{bmatrix} c \\ d \end{bmatrix} $$ 를 $$ \text{transformed } \hat{j} $$ 로 생각하면 됩니다. x,y는 basis vector에 대한 scaler가 될 것입니다. 
+예를 들어 , clockwise 90 degree rotation의 경우 $$ \begin{bmatrix} 0 & 1 \\ -1 &  0 \end{bmatrix}  $$ 가 될 것이고 , $$ \text{transformed } \hat{i}  =  \begin{bmatrix} 0 \\ 1  \end{bmatrix} , \text{transformed } \hat{j} = \begin{bmatrix}  -1 \\  0 \end{bmatrix} $$  가 될 것입니다. 
 
-<!-- $$ \begin{bmatrix} 0 \ 1 \\ -1 \  0 \end{bmatrix}  $$ -->
+<!-- $$ \begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}  $$ -->
 <!-- $$ \begin{bmatrix} a \\ b \end{bmatrix} $$ -->
 
 
@@ -103,7 +103,7 @@ Linear Transformation을 Matrix 관점에서 보는 법을 알아보았습니다
 
 
 이는 matrix의 곱셈으로 표현이 됩니다. 예시를 들어보겠습니다. 
-90 degree clockwise rotation인 $$\begin{bmatrix} 0 \ 1 \\ -1 \  0 \end{bmatrix} $$와 sheer transformation인  $$\begin{bmatrix} 0 \ 1 \\ -1 \  0 \end{bmatrix} $$ 를 적용해보도록 하겠습니다. 새로운 $$ \hat i , \hat j $$는 각각  $$ \begin{bmatrix} 1 \\ 1 \end{bmatrix}  , \begin{bmatrix} -1 \\ 1 \end{bmatrix}$$ 가 될 것입니다.  즉 , $$ \begin{bmatrix} 1 &-1 \\ 1& 0 \end{bmatrix} $$ 가 최종적인 linear transformation이 됩니다. 이는 2개의 연속적인 transformation이 아닌 하나의 transformation으로 볼 수 있습니다.  
+90 degree clockwise rotation인 $$\begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix} $$와 sheer transformation인  $$\begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix} $$ 를 적용해보도록 하겠습니다. 새로운 $$ \hat i , \hat j $$는 각각  $$ \begin{bmatrix} 1 \\ 1 \end{bmatrix}  , \begin{bmatrix} -1 \\ 1 \end{bmatrix}$$ 가 될 것입니다.  즉 , $$ \begin{bmatrix} 1 &-1 \\ 1& 0 \end{bmatrix} $$ 가 최종적인 linear transformation이 됩니다. 이는 2개의 연속적인 transformation이 아닌 하나의 transformation으로 볼 수 있습니다.  
 따라서 $$ \begin{bmatrix} 1& 1 \\ 0& 1 \end{bmatrix}  \begin{bmatrix} 0 &-1 \\ 1& 0 \end{bmatrix}  =  \begin{bmatrix} 1 &-1 \\ 1 &0 \end{bmatrix}  $$ 이므로 , 두 matrix의 product는 geometric 관점에서 한 transformation을 적용하고 다른 transformation을 적용한 것과 같습니다.   
 여기서, 오른쪽의 transformation을 먼저 적용하고 왼쪽의 transformation을 적용한다는 것을 기억해야합니다. 합성함수인 f(g(x))에서 유래했기에 오른쪽에서 왼쪽으로 읽어야 합니다. 
 

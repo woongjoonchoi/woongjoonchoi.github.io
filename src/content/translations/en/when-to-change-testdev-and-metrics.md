@@ -29,7 +29,7 @@ Error = {1 \over \Sigma w} \sum_{i=1}^{m_{dev}} w^{(i)} L( \widehat{y}^{(i)} \ne
 $$
 
 $$
-w^{(i)} =  \begin{cases} 1 ,  & \mbox{if  }\quad x^{(i)}\quad\mbox{nonpornographic } \\ 10, & \mbox{if  }\quad x^{(i)}\quad \mbox{	pornographic} \end{cases}
+w^{(i)} =  \begin{cases} 1 ,  & \text{if } x^{(i)}\text{ is nonpornographic} \\ 10, & \text{if } x^{(i)}\text{ is pornographic} \end{cases}
 $$
 
 Redefining the metric this way gives us one that takes both accuracy and the detection of pornographic images into account.

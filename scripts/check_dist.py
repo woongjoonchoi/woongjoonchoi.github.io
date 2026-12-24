@@ -56,7 +56,7 @@ for root, _, files in os.walk(dist):
             if not resolves(target):
                 broken.append((page, ref))
         if '/writing/' in page and not page.endswith('/writing/'):
-            n = html.count('class="katex-error"')
+            n = html.count('class="katex-error"') + html.count('color:#cc0000')  # red: a command KaTeX does not know
             if n:
                 math_errors[page] = n
             body = re.sub(r'<(pre|code|script|annotation)[\s\S]*?</\1>', '', html)

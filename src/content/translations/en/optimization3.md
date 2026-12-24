@@ -180,7 +180,7 @@ $$\mu_{t-1}$$ is the posterior mean (exploitation), $$\sigma_{t-1}$$ the posteri
 
 The problems with GPR are:
 
-- It has a complexity of $$O(n**3)$$ .
+- It has a complexity of $$O(n^3)$$ .
 - ***<u>It is hard to apply when you consider that conditional and continuous/discrete configurations are mixed together.</u>***
 
 

@@ -107,7 +107,7 @@ The idea of saving the very first element and moving the earlier elements D posi
 
 If the gcd of n and d exists, the relation $$ n = m * g \quad d = q *  g$$ is satisfied. m and q are coprime. When moving d positions to the left, if the offset goes out of range, we add N because of the rotation. This is the same process as the modular operation, so we can compute it with the modular operation. Likewise, the offset (index) of the value that comes into the current position is the current position plus d to the right. If that offset goes out of range, we subtract N, so it matches the result of the modular operation. 
 
-Suppose we move d positions to the left each time. If we take offset 0 as the starting point and move d positions to the left, the next offset will be $$ -D\ , \bmod\ , N $$. After the 2nd move, it will be $$ ({(-D\, \bmod\, N)} - D ) \bmod N $$. Applying the mod operation repeatedly gives the same result, so this is $$(-D\, \bmod\, N) - (D  \bmod N)$$, and by the properties of the modular operation it becomes $$ ({(-2D\, \bmod\, N)} - D ) \bmod N $$. Applying mathematical induction, if we assume that $$(- kD\, \bmod\, N) $$ holds for k, then similarly for k+1
+Suppose we move d positions to the left each time. If we take offset 0 as the starting point and move d positions to the left, the next offset will be $$ -D \bmod N $$. After the 2nd move, it will be $$ ({(-D\, \bmod\, N)} - D ) \bmod N $$. Applying the mod operation repeatedly gives the same result, so this is $$(-D\, \bmod\, N) - (D  \bmod N)$$, and by the properties of the modular operation it becomes $$ ({(-2D\, \bmod\, N)} - D ) \bmod N $$. Applying mathematical induction, if we assume that $$(- kD\, \bmod\, N) $$ holds for k, then similarly for k+1
 
 $$
 \begin{aligned}
