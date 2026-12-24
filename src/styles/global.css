@@ -50,6 +50,8 @@
   --map-2: #e8e0d1;
   --map-3: #efe9de;
   --map-4: #e6ddcd;
+  --map-5: #ebe4d6;
+  --map-deep: #b9a88e;
   --map-sep: #fbf8f2;
   --map-ring: #d9cfbf;
   --map-on: #e3b29c;
@@ -76,6 +78,8 @@
   --map-2: #302c27;
   --map-3: #282521;
   --map-4: #2e2a25;
+  --map-5: #2a2622;
+  --map-deep: #6b6053;
   --map-sep: #1c1a17;
   --map-ring: #403a32;
   --map-on: #7c4535;
@@ -104,6 +108,8 @@
     --map-2: #302c27;
     --map-3: #282521;
     --map-4: #2e2a25;
+    --map-5: #2a2622;
+    --map-deep: #6b6053;
     --map-sep: #1c1a17;
     --map-ring: #403a32;
     --map-on: #7c4535;

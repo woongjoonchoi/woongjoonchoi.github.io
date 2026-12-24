@@ -28,15 +28,18 @@ export const intro = {
 export type Workload = { id: string; label: string[]; title: string; note: Text };
 export type Layer = { id: string; title: string; note: Text };
 
-/** What gets computed: the map's angular axis. Order is not a ranking. */
+/**
+ * What gets computed: the map's angular axis, clockwise from the upper left. Order is not a
+ * ranking, and the areas overlap in practice (differentiable rendering, learned control, ...).
+ */
 export const workloads: Workload[] = [
   {
-    id: 'physics',
-    label: ['Physics &', 'Simulation'],
-    title: 'Physics & Simulation',
+    id: 'scientific',
+    label: ['Scientific', 'Computing &', 'Simulation'],
+    title: 'Scientific Computing & Simulation',
     note: {
-      en: 'Large state advanced step by step; locality and parallelism decide how far a simulation can go.',
-      ko: '큰 상태를 시간 단계마다 갱신하는 계산. 데이터 지역성과 병렬성이 다룰 수 있는 규모를 정합니다.',
+      en: 'Numerical methods and physics simulation: large state advanced step by step, where locality and parallelism decide how far a computation can scale.',
+      ko: '수치 해석과 물리 시뮬레이션. 큰 상태를 단계마다 갱신하며, 데이터 지역성과 병렬성이 다룰 수 있는 규모를 정합니다.',
     },
   },
   {
@@ -50,11 +53,20 @@ export const workloads: Workload[] = [
   },
   {
     id: 'probabilistic',
-    label: ['Probabilistic', 'Computing'],
-    title: 'Probabilistic Computing',
+    label: ['Probabilistic &', 'Differentiable'],
+    title: 'Probabilistic & Differentiable Computing',
     note: {
-      en: 'Sampling and inference, where randomness and dependencies between variables decide how work can be split.',
-      ko: 'Sampling과 inference. 무작위성과 변수 사이의 의존 관계가 작업을 나누는 방식을 정합니다.',
+      en: 'Sampling, inference and gradients through programs. Dependencies between variables decide how work can be split, and which intermediate values must be kept or recomputed.',
+      ko: 'Sampling과 inference, 그리고 프로그램을 통과하는 gradient. 변수 사이의 의존 관계가 작업을 나누는 방식과, 중간값을 저장할지 다시 계산할지를 정합니다.',
+    },
+  },
+  {
+    id: 'control',
+    label: ['Decision &', 'Control'],
+    title: 'Decision & Control',
+    note: {
+      en: 'Planning, optimization and feedback control: search over possible actions, with an answer due before the next step.',
+      ko: 'Planning, optimization, feedback control. 가능한 행동을 탐색하되 다음 단계가 오기 전에 답을 내야 합니다.',
     },
   },
   {
@@ -68,13 +80,17 @@ export const workloads: Workload[] = [
   },
 ];
 
-/** How it runs: the map's radial axis, from the algorithm outwards to many machines. */
+/**
+ * How it runs: the map's radial axis, ordered by level of abstraction. The first entry is the
+ * innermost ring; each following one is a step closer to the hardware.
+ */
 export const layers: Layer[] = [
   { id: 'algorithms', title: 'Algorithms', note: { en: 'Choose a formulation that exposes reuse and parallelism.', ko: '재사용과 병렬성이 드러나는 formulation을 고릅니다.' } },
-  { id: 'compilers', title: 'Compilers', note: { en: 'Turn that formulation into code shaped for the memory hierarchy.', ko: '그 formulation을 memory hierarchy에 맞는 코드로 바꿉니다.' } },
+  { id: 'distributed', title: 'Distributed Systems', note: { en: 'Split work across machines and keep communication off the critical path.', ko: '작업을 여러 머신에 나누고, 통신이 critical path를 막지 않게 합니다.' } },
+  { id: 'compilers', title: 'Compilers', note: { en: 'Turn a formulation into code shaped for the memory hierarchy.', ko: 'Formulation을 memory hierarchy에 맞는 코드로 바꿉니다.' } },
   { id: 'runtimes', title: 'Runtimes', note: { en: 'Schedule work and data movement while the program runs.', ko: '실행 중에 작업과 데이터 이동을 scheduling합니다.' } },
   { id: 'os', title: 'Operating Systems', note: { en: 'Share devices, memory and time between programs.', ko: '여러 프로그램이 장치, 메모리, 시간을 나눠 쓰게 합니다.' } },
-  { id: 'distributed', title: 'Distributed Systems', note: { en: 'Split work across machines and keep communication off the critical path.', ko: '작업을 여러 머신에 나누고, 통신이 critical path를 막지 않게 합니다.' } },
+  { id: 'hardware', title: 'Hardware', note: { en: 'Compute units, memory hierarchy and interconnect: the constraints the other layers are designed around.', ko: '연산 장치, memory hierarchy, interconnect. 다른 계층을 설계할 때 고려해야 하는 제약입니다.' } },
 ];
 
 /** Where existing posts sit on the map. Shown as small marks when an area is selected. */

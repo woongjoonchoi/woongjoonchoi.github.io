@@ -6,13 +6,13 @@ export const site = {
   name: 'Woongjoon Choi',
   title: 'Woongjoon Choi',
   description:
-    'Algorithm–system co-design: designing algorithms and computational systems together, from physics simulation to deep learning.',
+    'Algorithm–system co-design: designing algorithms and computational systems together, from scientific computing to deep learning.',
   url: 'https://woongjoonchoi.github.io',
   locale: 'en',
 
   intro: {
     heading: 'Algorithm–System Co-design',
-    lead: 'I am interested in designing algorithms and computational systems together, across workloads from physics simulation to deep learning.',
+    lead: 'I am interested in designing algorithms and computational systems together, across workloads from scientific computing to deep learning.',
     detail:
       'I look at how the mathematical structure of a computation and the conditions it runs under — compilers, runtimes, operating systems and distributed execution — can be designed as one problem.',
   },

@@ -49,9 +49,9 @@ const en = {
 
   map: {
     title:
-      'Research map. Around the circle, four workloads; from the centre outwards, five design layers; at the centre, algorithm–system co-design.',
+      'Research map. Around the circle, five workloads; from the centre outwards, six layers ordered from algorithms to hardware; at the centre, algorithm–system co-design.',
     kicker: 'Research map',
-    note: 'Around the circle, <em>what we compute</em>; from the centre outwards, <em>how it runs</em>. The map shows how long-term interests connect. It does not measure skill or progress.',
+    note: 'Around the circle, <em>what we compute</em>; from the centre outwards, <em>how it runs</em>, each ring a step closer to the hardware. The map shows how long-term interests connect. It does not measure skill or progress.',
     centre: 'Centre',
     what: 'What we compute',
     how: 'How it runs',
@@ -61,6 +61,8 @@ const en = {
     pause: 'Pause motion',
     play: 'Play motion',
     layers: 'How it runs',
+    abstract: 'Abstract',
+    toHardware: 'Closer to hardware',
   },
 
   writing: {
@@ -128,9 +130,9 @@ const ko: Dict = {
   },
 
   map: {
-    title: '연구 지도. 둘레를 따라 네 가지 계산 대상, 중심에서 바깥으로 다섯 가지 설계 관점, 가운데에 Algorithm–System Co-design.',
+    title: '연구 지도. 둘레를 따라 다섯 가지 계산 대상, 중심에서 바깥으로 알고리즘부터 하드웨어까지 여섯 계층, 가운데에 Algorithm–System Co-design.',
     kicker: '연구 지도',
-    note: '둘레를 따라 <em>계산 대상</em>, 중심에서 바깥으로 <em>설계 관점</em>이 놓입니다. 장기 관심사 사이의 연결을 그린 지도이며, 숙련도나 진행 정도를 나타내지 않습니다.',
+    note: '둘레를 따라 <em>계산 대상</em>, 중심에서 바깥으로 <em>설계 관점</em>이 놓이고, 바깥 고리일수록 하드웨어에 가깝습니다. 장기 관심사 사이의 연결을 그린 지도이며, 숙련도나 진행 정도를 나타내지 않습니다.',
     centre: '중심',
     what: '계산 대상',
     how: '설계 관점',
@@ -140,6 +142,8 @@ const ko: Dict = {
     pause: '움직임 멈춤',
     play: '움직임 재생',
     layers: '설계 관점',
+    abstract: '추상적',
+    toHardware: '하드웨어에 가까움',
   },
 
   writing: {

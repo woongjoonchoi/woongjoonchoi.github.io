@@ -1,10 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
-import ResearchMap from '../components/ResearchMap.astro';
+import ResearchFilm from '../components/research/ResearchFilm.astro';
 import PostList from '../components/PostList.astro';
 import { site } from '../site.config';
 import { getPosts } from '../lib/writing';
-import { mapLinks } from '../lib/map-links';
 import type { Lang } from '../i18n';
 
 interface Props {
@@ -13,7 +12,6 @@ interface Props {
 const { lang } = Astro.props;
 
 const posts = await getPosts();
-const links = mapLinks(posts);
 const current = posts.filter((p) => p.data.topics.includes('GPU Programming')).slice(0, 4);
 
 const c = {
@@ -24,10 +22,10 @@ const c = {
       'How should the mathematical structure of a computation and the conditions it runs under be designed together?',
     interests: 'Long-term interests',
     interestsBody:
-      'The computations I care about come from different fields — physics simulation, graphics, probabilistic computing and deep learning — but they meet the same questions once they have to run: how data moves, where memory runs out, and what can happen in parallel.',
+      'The computations I care about come from different fields — scientific computing and simulation, graphics, probabilistic and differentiable computing, decision and control, and deep learning — but they meet the same questions once they have to run: how data moves, where memory runs out, and what can happen in parallel.',
     perspectives: 'Design perspectives',
     perspectivesBody:
-      'I approach those workloads from the layers that decide how a computation is executed: the algorithm and how it is represented, compilers, runtimes, operating systems and distributed systems. Hardware enters as constraints on compute, memory and communication.',
+      'I approach those workloads from the layers that decide how a computation is executed: the algorithm and how it is represented, distributed systems, compilers, runtimes and operating systems, each a step closer to the hardware. Hardware enters as constraints on compute, memory and communication.',
     example: 'One example: Physical AI',
     exampleBody:
       'A physical AI system shows how these interests connect. One control loop combines several kinds of computation, each with its own execution constraints. It is one case where they meet, not the boundary of the research.',
@@ -56,10 +54,10 @@ const c = {
     question: '계산의 수학적 구조와 그 계산이 실행되는 조건을 어떻게 함께 설계할 수 있을까?',
     interests: '장기 관심사',
     interestsBody:
-      '제가 관심을 두는 계산은 물리 시뮬레이션, 그래픽스, 확률적 계산, 딥러닝처럼 서로 다른 분야에서 나옵니다. 하지만 실제로 실행해야 하는 순간에는 같은 질문을 만납니다. 데이터가 어떻게 움직이는지, 메모리가 어디서 부족해지는지, 무엇을 병렬로 처리할 수 있는지.',
+      '제가 관심을 두는 계산은 과학 계산과 시뮬레이션, 그래픽스, 확률적·미분 가능 계산, 의사결정과 제어, 딥러닝처럼 서로 다른 분야에서 나옵니다. 하지만 실제로 실행해야 하는 순간에는 같은 질문을 만납니다. 데이터가 어떻게 움직이는지, 메모리가 어디서 부족해지는지, 무엇을 병렬로 처리할 수 있는지.',
     perspectives: '설계 관점',
     perspectivesBody:
-      '이 계산들을 실행 방식을 결정하는 계층에서 바라봅니다. 알고리즘과 그 표현, 컴파일러, 런타임, 운영체제, 분산 시스템입니다. 하드웨어는 연산, 메모리, 통신에 대한 제약으로 들어옵니다.',
+      '이 계산들을 실행 방식을 결정하는 계층에서 바라봅니다. 알고리즘과 그 표현에서 시작해 분산 시스템, 컴파일러, 런타임, 운영체제로 갈수록 하드웨어에 가까워집니다. 하드웨어는 연산, 메모리, 통신에 대한 제약으로 들어옵니다.',
     example: '하나의 예: Physical AI',
     exampleBody:
       'Physical AI 시스템은 이 관심사들이 어떻게 이어지는지 보여 줍니다. 하나의 제어 루프 안에 실행 제약이 서로 다른 여러 종류의 계산이 함께 들어 있습니다. 이 관심사들이 만나는 한 가지 사례일 뿐, 연구의 경계는 아닙니다.',
@@ -95,6 +93,8 @@ const paradigms = ['Deterministic', 'Probabilistic', 'Differentiable', 'Symbolic
       <h1>{c.question}</h1>
     </header>
 
+    <ResearchFilm lang={lang} />
+
     <section class="block" aria-labelledby="interests">
       <div class="label"><h2 id="interests">{c.interests}</h2></div>
       <div class="body">
@@ -106,9 +106,6 @@ const paradigms = ['Deterministic', 'Probabilistic', 'Differentiable', 'Symbolic
       <div class="label"><h2 id="perspectives">{c.perspectives}</h2></div>
       <div class="body">
         <p>{c.perspectivesBody}</p>
-        <div class="figure-wide">
-          <ResearchMap links={links} lang={lang} />
-        </div>
       </div>
     </section>
 
@@ -224,19 +221,6 @@ const paradigms = ['Deterministic', 'Probabilistic', 'Differentiable', 'Symbolic
     margin: 2.25rem 0 0.75rem;
     font-size: 1rem;
   }
-  .figure-wide {
-    margin-top: 1.75rem;
-    width: min(100%, 860px);
-  }
-  @media (min-width: 1100px) {
-    .body:has(.figure-wide) {
-      max-width: none;
-    }
-    .body:has(.figure-wide) > p {
-      max-width: var(--measure);
-    }
-  }
-
   .loop {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));

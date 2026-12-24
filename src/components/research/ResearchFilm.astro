@@ -1,0 +1,304 @@
+---
+/**
+ * Animated research theme. The drawing lives in src/lib/research-film.js; this component holds the
+ * canvas, the controls and the captions.
+ *
+ * It plays only while on screen. Under prefers-reduced-motion it shows the final overview, still,
+ * and plays only if asked. Without JavaScript the captions remain as an ordered list.
+ */
+import type { Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = {
+  en: {
+    label: 'Animated research theme, from the problems being computed down through agents and models, the Transformer block and the system layers.',
+    scenes: 'Scenes',
+    play: 'Play',
+    pause: 'Pause',
+    chapters: [
+      ['Problems', 'Simulate, render, decide', 'Simulation moves the world forward, graphics turns it into something that can be seen, and control picks the next move from what has been seen so far. Each move changes what comes into view next, and the loop repeats. On a real robot, the physical world and its sensors take the place of the first two. Simulation and graphics also stand on their own, well beyond control.'],
+      ['Agents and models', 'Agents divide the work, models do it', 'Agents split a goal into jobs and send each to a free model: vision that finds and outlines objects, a VLM that reads video frame by frame, a language model that writes token by token, and generators that remove noise.'],
+      ['Transformer', 'One block they share', 'Most of these models repeat the same Transformer block. Inference makes one token at a time and reuses earlier keys and values; training handles all tokens at once and sends gradients back. Same block, different bottlenecks.'],
+      ['Systems', 'Each layer closer to the hardware', 'Algorithms, distributed systems, compilers, runtimes, operating systems, hardware. Each changes the computation in its own way: reshaping, splitting, fusing, overlapping, placing, and finally moving through the chip.'],
+      ['Whole', 'Designed together', 'Demands travel down and hardware constraints travel up. Not everything passes through every level: simulation and control often go straight to the systems. Instead of optimizing one level on its own, I treat all four as one design problem.'],
+    ],
+  },
+  ko: {
+    label: '연구 테마 애니메이션: 풀려는 문제에서 에이전트와 모델, Transformer block, 시스템 계층까지 내려간다.',
+    scenes: '장면',
+    play: '재생',
+    pause: '멈춤',
+    chapters: [
+      ['문제', '시뮬레이션하고, 그리고, 결정하기', '시뮬레이션은 세상을 다음 순간으로 옮기고, 그래픽스는 그 세상을 눈에 보이는 모습으로 바꾸고, 제어는 지금까지 본 것만으로 다음 움직임을 고릅니다. 움직이면 다음에 보이는 것이 달라지고, 이 과정이 반복됩니다. 실제 로봇에서는 현실과 센서가 앞의 두 단계를 대신합니다. 시뮬레이션과 그래픽스는 제어와 상관없이 그 자체로도 쓰입니다.'],
+      ['에이전트와 모델', '일을 나누는 에이전트, 일을 하는 모델', '에이전트가 목표를 작은 작업으로 나눠 비어 있는 모델에 보냅니다. 물체를 찾고 영역을 나누는 비전, 영상을 프레임 단위로 읽는 VLM, 토큰을 하나씩 만드는 언어 모델, 잡음을 걷어 내는 이미지·영상 생성 모델입니다.'],
+      ['Transformer', '모두가 함께 쓰는 하나의 블록', '이 모델들은 대부분 같은 Transformer block을 반복합니다. 추론은 토큰을 하나씩 만들며 앞의 key와 value를 재사용하고, 학습은 모든 토큰을 한꺼번에 처리한 뒤 gradient를 되돌려 보냅니다. 같은 블록이지만 병목이 다릅니다.'],
+      ['시스템 계층', '아래로 갈수록 하드웨어에 가깝게', '알고리즘, 분산 시스템, 컴파일러, 런타임, 운영체제, 하드웨어. 각 계층은 계산을 다르게 바꿉니다. 형태를 바꾸고, 나누고, 합치고, 겹치고, 배치하고, 실제 칩 위에서 움직입니다.'],
+      ['전체', '함께 설계하기', '위의 요구는 아래로 내려가고, 하드웨어의 제약은 위로 올라옵니다. 모든 계산이 모든 층을 거치지는 않으며, 시뮬레이션이나 제어는 바로 시스템 계층으로 내려가기도 합니다. 한 층만 따로 최적화하지 않고 네 층을 하나의 설계 문제로 봅니다.'],
+    ],
+  },
+}[lang];
+---
+
+<figure class="film" data-film data-lang={lang} data-flow="/assets/research/flow.png">
+  <div class="stage"><canvas role="img" aria-label={t.label}></canvas></div>
+  <div class="bar" data-bar hidden>
+    <button type="button" class="play" data-play aria-label={t.pause} data-label-play={t.play} data-label-pause={t.pause}>
+      <svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3.6v12H2zM8.4 1H12v12H8.4z"></path></svg>
+      <svg class="i-play" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l10 6-10 6z"></path></svg>
+    </button>
+    <div class="scenes" role="group" aria-label={t.scenes}>
+      {
+        t.chapters.map(([name]) => (
+          <button type="button" data-scene aria-label={name}>
+            <i aria-hidden="true" />
+            <span>{name}</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  <figcaption>
+    <ol>
+      {
+        t.chapters.map(([, title, body]) => (
+          <li data-caption>
+            <strong>{title}</strong>
+            <p>{body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </figcaption>
+</figure>
+
+<style>
+  .film {
+    margin: 0 0 clamp(2.5rem, 6vw, 4rem);
+  }
+  .stage {
+    aspect-ratio: 1600 / 1000;
+    overflow: hidden;
+    border-block: 1px solid var(--line);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem;
+    align-items: center;
+    margin-top: 0.9rem;
+  }
+  .bar[hidden] {
+    display: none;
+  }
+  button {
+    font: inherit;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  button:hover {
+    color: var(--text);
+  }
+  .play {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+  }
+  .play svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+  .i-play,
+  .film[data-paused] .i-pause {
+    display: none;
+  }
+  .film[data-paused] .i-play {
+    display: block;
+  }
+  .scenes {
+    display: grid;
+    grid-template-columns: 10fr 12fr 10fr 13fr 11fr; /* scene lengths in seconds */
+    gap: 6px;
+  }
+  .scenes button {
+    position: relative;
+    min-height: 44px;
+    padding: 0.55rem 0 0.2rem;
+    border-top: 3px solid var(--line);
+    font-size: 0.9rem;
+    line-height: 1.3;
+    text-align: left;
+  }
+  .scenes i {
+    position: absolute;
+    inset: -3px 0 auto;
+    height: 3px;
+    background: var(--accent);
+    transform: scaleX(var(--p, 0));
+    transform-origin: left;
+  }
+  .scenes [aria-current='true'] {
+    color: var(--text);
+    font-weight: 600;
+  }
+  figcaption {
+    margin-top: 1.2rem;
+    max-width: 44rem;
+  }
+  ol {
+    display: grid;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  li p {
+    margin: 0.4rem 0 0;
+    color: var(--muted);
+    line-height: 1.75;
+  }
+  /* Once running, captions share one cell, so the page below never shifts between scenes. */
+  .film[data-ready] ol {
+    gap: 0;
+  }
+  .film[data-ready] li {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+  .film[data-ready] li[data-on] {
+    visibility: visible;
+  }
+  @media (max-width: 640px) {
+    .stage {
+      aspect-ratio: 760 / 1340;
+    }
+    .scenes span {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import * as film from '../../lib/research-film.js';
+
+  const root = document.querySelector<HTMLElement>('[data-film]');
+  if (root) {
+    const canvas = root.querySelector('canvas')!;
+    const playButton = root.querySelector<HTMLButtonElement>('[data-play]')!;
+    const scenes = [...root.querySelectorAll<HTMLButtonElement>('[data-scene]')];
+    const captions = [...root.querySelectorAll<HTMLElement>('[data-caption]')];
+    const dark = matchMedia('(prefers-color-scheme: dark)');
+    const portrait = matchMedia('(max-width: 640px)');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const ends = [...film.CHAPTERS.slice(1), film.DURATION];
+
+    let time = reduce.matches ? 50 : 0; // 50 s: the overview
+    let wanted = !reduce.matches;
+    let visible = false;
+    let scene = -1;
+    let frame = 0;
+    let last = 0;
+    let sharpness = Math.min(2, devicePixelRatio || 1);
+    let slow = 0;
+
+    const paint = () => {
+      film.draw(time);
+      let now = 0;
+      film.CHAPTERS.forEach((start, i) => {
+        if (time >= start) now = i;
+        scenes[i].style.setProperty('--p', String(Math.min(1, Math.max(0, (time - start) / (ends[i] - start)))));
+      });
+      if (now === scene) return;
+      scene = now;
+      scenes.forEach((b, i) => b.setAttribute('aria-current', String(i === now)));
+      captions.forEach((c, i) => c.toggleAttribute('data-on', i === now));
+    };
+    const tick = (stamp: number) => {
+      // A long gap (a slow frame, a restored tab) must not make the film jump.
+      const gap = stamp - last;
+      time = (time + Math.min(0.1, gap / 1000)) % film.DURATION;
+      // On a slow device, trade sharpness for smoothness.
+      slow = gap > 34 && gap < 500 ? slow + 1 : Math.max(0, slow - 1);
+      if (slow > 40 && sharpness > 1) {
+        sharpness = Math.max(1, sharpness * 0.75);
+        slow = 0;
+        fit();
+      }
+      last = stamp;
+      paint();
+      frame = requestAnimationFrame(tick);
+    };
+    const sync = () => {
+      const run = wanted && visible && !document.hidden;
+      root.toggleAttribute('data-paused', !wanted);
+      playButton.setAttribute('aria-label', (wanted ? playButton.dataset.labelPause : playButton.dataset.labelPlay)!);
+      if (run && !frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      } else if (!run && frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    };
+    const theme = () => {
+      film.setTheme(document.documentElement.dataset.theme ?? (dark.matches ? 'dark' : 'light'));
+      paint();
+    };
+    const fit = () => {
+      film.resize(canvas.clientWidth, sharpness, portrait.matches);
+      paint();
+    };
+
+    film.init(canvas, root.dataset.flow!, root.dataset.lang!).then(() => {
+      root.dataset.ready = '';
+      root.querySelector<HTMLElement>('[data-bar]')!.hidden = false;
+      fit();
+      theme();
+      new ResizeObserver(fit).observe(canvas);
+      new MutationObserver(theme).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+      dark.addEventListener('change', theme);
+      new IntersectionObserver(([e]) => {
+        visible = e.isIntersecting;
+        sync();
+      }).observe(canvas);
+      document.addEventListener('visibilitychange', sync);
+      reduce.addEventListener('change', () => {
+        if (reduce.matches) wanted = false;
+        sync();
+      });
+      playButton.addEventListener('click', () => {
+        wanted = !wanted;
+        sync();
+      });
+      scenes.forEach((b, i) =>
+        b.addEventListener('click', () => {
+          // Skip the camera move into the scene; the overview needs a moment to settle.
+          time = film.CHAPTERS[i] + [0, 0.7, 0.7, 0.7, 2][i];
+          paint();
+        }),
+      );
+    });
+  }
+</script>
