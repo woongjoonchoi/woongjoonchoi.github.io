@@ -12,17 +12,19 @@ interface Props {
   /** Interface language of the page. */
   lang?: Lang;
   /**
-   * True for pages that exist in both languages (/x/ and /ko/x/). Other pages — posts, series,
-   * 404 — have one URL; on those the menu follows the visitor's saved language instead.
+   * True for pages that exist in both languages (/x/ and /ko/x/). The 404 page has one URL; there
+   * the menu follows the visitor's saved language instead.
    */
   bilingual?: boolean;
+  /** Set when this page only repeats another one: a post shown untranslated. */
+  canonicalPath?: string;
   noindex?: boolean;
 }
 
-const { title, description = site.description, type = 'website', publishedAt, lang = 'en', bilingual = false, noindex = false } = Astro.props;
+const { title, description = site.description, type = 'website', publishedAt, lang = 'en', bilingual = false, canonicalPath, noindex = false } = Astro.props;
 const t = ui[lang];
 const pageTitle = title ? `${title} · ${site.name}` : site.name;
-const canonical = new URL(Astro.url.pathname, site.url).href;
+const canonical = new URL(canonicalPath ?? Astro.url.pathname, site.url).href;
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => !href.includes('#') && href !== '/' && (path === href || path.startsWith(href));
 // Publications and CV appear only when there is something real to link to.
@@ -66,7 +68,7 @@ const home = localize(lang, '/');
     <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1c1a17" media="(prefers-color-scheme: dark)" />
     {
-      bilingual && (
+      bilingual && !canonicalPath && (
         <>
           <link rel="alternate" hreflang="en" href={new URL(enPath!, site.url).href} />
           <link rel="alternate" hreflang="ko" href={new URL(koPath!, site.url).href} />
@@ -184,7 +186,7 @@ const home = localize(lang, '/');
     {
       !bilingual && (
         <script is:inline>
-          // Single-language pages (posts, series): show the menu in the saved interface language.
+          // Single-language page (404): show the menu in the saved interface language.
           (function () {
             var chosen = 'en';
             try {
@@ -227,7 +229,7 @@ const home = localize(lang, '/');
     <script>
       // Language switch: remember the choice. On two-language pages the links navigate; on
       // single-language pages the buttons only change the menu.
-      for (const el of document.querySelectorAll<HTMLElement>('.lang-switch [data-set-lang]')) {
+      for (const el of document.querySelectorAll<HTMLElement>('[data-set-lang]')) {
         el.addEventListener('click', () => {
           const l = el.dataset.setLang!;
           try {

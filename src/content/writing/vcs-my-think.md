@@ -16,15 +16,13 @@ legacyUrl: /ci/cd/VCS-my-think/
 
 Version Control System의 모든 것을 알면 좋지만, 이 내용 자체도 방대하다는 것을 느꼈습니다. 따라서 , 제가 생각하는 Version Control System을 도식화 하고 여기서 떠오르는 의문들을 해결해나가면서 공부하겠다는 방향을 잡았습니다.
 
-![vcs drawio (1)](https://user-images.githubusercontent.com/50165842/148645299-21277e70-e099-4236-9019-2fa9d19fbb0c.png)
-
+![개발자 네 명이 main branch에 commit을 반영하고 서로의 commit을 주고받는 그림](figure:git/team-flow "내가 생각하는 VCS. 동그라미의 글자는 commit을 만든 사람입니다.")
 
 
 이게 제가 생각하는 VCS입니다. main branch가 있고 , 여러 명이 각자의 local branch에서 main branch에 작업한 내용들을 commit으로 반영합니다.(실제로는 code review, test,build 등의과정을 거치고 반영될 것입니다.) 그리고, 각자의 branch끼리 commit 로그를 가져오기도 하고 commit 을 내보내기도 합니다. 
 
 
-
-![single_repo drawio (1)](https://user-images.githubusercontent.com/50165842/148645565-d58ea675-5793-46e4-9d3c-c1cd9a8e00c7.png)
+![Developer A의 저장소에 팀원들의 커밋과 브랜치 포인터가 함께 있고 HEAD가 이전 버전으로 이동하는 그림](figure:git/team-repository "한 저장소의 commit history와 포인터")
 
 그리고 , 제가 생각하는 개인의 Repo main branch의 Commit history입니다.  여기서, WoongjoonChoi repo의 소유자인 저는 이 commit history를 보고 issue가 생길때 마다 이전 버전들로 이동해야 합니다. 이 version들에는 main repo 의 commit뿐만 아니라 다른 팀원들의 commit도 있어야 합니다. 
 
@@ -51,12 +49,11 @@ VCS는 Version Control System의 약자입니다. VCS는 파일의 변화 기록
 위의 글을 읽다보면 git 이전에도 VCS가 존재했음을 알 수 있습니다. 이전에는 VCS를 어떻게 구현해서 사용했는지 알아보도록 하겠습니다.
 
 
-
 ### local version
 
 가장 간단한 형태의 version 관리라 볼 수 있습니다 디렉토리를 복사해서 local에 저장합니다. 생각이 있는 프로그래머라면 어떠한 구별자를 넣어둘 것입니다.(timestamp) . 하지만 , 일일이 복사 붙여넣기 를 하다보면 실수로 디렉토리가 누락되고 삭제되는 경우도 발생할 수 있습니다. 
 
-![image](https://user-images.githubusercontent.com/50165842/148646196-a379089b-b618-433f-af79-5debe2c756f2.png)
+![로컬 데이터베이스에 버전별 patch를 저장하고 patch를 차례로 적용해 버전 2의 파일을 되살리는 그림](figure:git/local-versions "Local VCS. 파일 내용은 설명을 위한 예시입니다. [Pro Git](https://git-scm.com/book/ko/v2)의 그림을 다시 그렸습니다.")
 
 따라서 , 사람들은 local VCS 라는 것을 만들었습니다. local에 DB를 만들어서 파일이 어떻게 변화했는지 기록한 것입니다. 그리고 , 책에 따르면 많이 쓰는 VCS 도구중에 RCS(revision control system) 라고 부르는 것이 있다고 합니다. 오늘까지도 많은 회사들이 사용을 하고 있다고 합니다. RCS는 기본적으로 Patch Set(파일이 변경되는 부분)을 관리하고  , 이 Patch Set은 특별한 파일 형식으로 저장을 합니다. 그리고 , 일련의 Patch Set을 적용해서 모든 파일을 특정 시점으로 되돌릴 수 있다고 합니다.
 
@@ -73,8 +70,7 @@ CVCS는 협업을 할 때 local version 보다 여러 장점을 갖고 있습니
 ### distributed version
 
 
-
-![image](https://user-images.githubusercontent.com/50165842/148646951-ae0ccd4f-c8a0-4c71-b252-0ea4a38ca71a.png)
+![서버와 Computer A, B가 모든 버전을 복제해 가지고 있고, 서버가 고장 나면 복제본으로 되살리는 그림](figure:git/distributed-versions "Distributed VCS: 모든 복제본이 전체 history를 가집니다. [Pro Git](https://git-scm.com/book/ko/v2)의 그림을 다시 그렸습니다.")
 
 이러한 문제를 해결하는 방법은 간단하다 , 중앙화에서 탈중앙화가 되면 되는 것이다. 마치 , 은행의 집중관리형 시스템의 문제점을 극복하기 위해서 BlockChain으로 갈아타는 것과 마찬가지라고 저는 생각합니다. 이를 DVCS(distributed VCS) 라고 합니다 .DVCS에 대표적인 tool로는 git,mercurial,Bazaar, Darcs가 있습니다. 이들은 , 기존의 CVCS처럼 마지막 snapshot만을 checkout 하지 않습니다.  이들은 저장소 전체와 모든 history를 그대로 복제(clone) 합니다. 서버에 문제가 생기면 다른 서버로 부터 저장소와 history 전체를 복제(clone) 해서 다시 작업을 하면 됩니다. 
 

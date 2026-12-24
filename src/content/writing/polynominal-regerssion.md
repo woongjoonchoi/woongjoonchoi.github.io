@@ -33,30 +33,26 @@ $$
 
 여기서 주의할 점은 모든 feature를사용하는 것이 아니라 , 필요한 만큼의 feature를 사용한다는 것입니다.
 
-![image](https://user-images.githubusercontent.com/50165842/170036215-31ef848c-168f-4f1d-9f17-e7c39509d458.png)
+![거의 직선으로 늘어선 데이터에 feature 하나로 직선을 맞춘 모습](figure:regression/one-feature "점은 원래 스케치를 따라 놓았고, 모델은 least squares로 계산했습니다.")
 
 예를 들어, 위와 같이 데이터가 주어진 경우에는 feature를 1개만 사용하면 충분합니다.
 
-![image](https://user-images.githubusercontent.com/50165842/170036527-36e28dc6-2dea-4dab-8e9e-affe47055672.png)
+![빠르게 오르다가 완만해지는 데이터에 x와 x²로 맞춘 포물선이 데이터 오른쪽에서 떨어지는 모습](figure:regression/quadratic-feature "점은 원래 스케치를 따라 놓았고, 모델은 least squares로 계산했습니다.")
 
 이렇게 데이터가 주어진 경우 , feature를 2개 (x, x*x) 를 사용하게 된다면 , 빨간색과 같은  model을 얻게 될 것입니다. 이는 데이터를 잘 표현하지 못하는 model입니다. 
 
-![image](https://user-images.githubusercontent.com/50165842/170037696-19d8cc0f-6b60-406e-b677-682a83f1e860.png)
-
+![같은 데이터에 x, x², x³으로 맞춘 3차 곡선이 데이터 오른쪽에서 급격히 올라가는 모습](figure:regression/cubic-feature "점은 원래 스케치를 따라 놓았고, 모델은 least squares로 계산했습니다.")
 
 
 만약에 , feature를 3개(x,x*x,x*x*x) 사용하게 된다면, 3차 함수가 되어서 , 위와 같은  model을 만들게 될 것입니다.
 
 
-
-![image](https://user-images.githubusercontent.com/50165842/170037425-e9b1f125-6509-4e66-ae16-905a7445b020.png)
+![같은 데이터에 x와 x의 제곱근으로 맞춘 곡선이 완만하게 계속 증가하는 모습](figure:regression/root-feature "점은 원래 스케치를 따라 놓았고, 모델은 least squares로 계산했습니다. Feature는 x와 √x입니다.")
 
 하지만 , feature를 다르게 사용한다면(x,x*x x*(1/2) (root x) ) 위와같이 점진적으로 증가하는 model이 되어서 데이터를 잘 표현하는 model이 될 것입니다. 
 
 
-
 위의 데이터의 경우 , feature가 x1 ,x2... xn 만큼 주어졋다하더라도, 임의의 feature xk만을 사용하여 표현할 수 있고 , 이 feature의 지수를 어떻게 설정하느냐에 따라 data를 저 잘 표현할 수 있습니다.
-
 
 
 ## Learning Polynomial Regression 
@@ -103,7 +99,7 @@ Polynomial Regression model을 학습할 방법을 알아봤습니다. 바로 �
 
 #### Scaling Variables
 
-![image](https://user-images.githubusercontent.com/50165842/170268003-1fd87952-68ed-492f-9ba4-e0169e7117ae.png)
+![Scale이 다른 두 feature에서는 loss 등고선이 길쭉해 gradient descent가 지그재그로 움직이고, scaling한 뒤에는 곧바로 최솟값으로 가는 모습](figure:regression/feature-scaling "두 parameter의 2차 loss에서 gradient descent를 직접 계산했습니다.")
 
 Variable간의 scale 차이가 크다면 Loss Function이  위와 같은 형태를 보일 것입니다.  scale이 큰 variable의  parameter를 update하면 loss function의 값이 상대적으로 크게 변하고 , scale이 작은 variable의 parameter를 update하면 loss function의 값이 상대적으로 작게  변하기 때문에 위와같이 찌그러진 모양이 나오게 됩니다. 
 
@@ -119,21 +115,18 @@ $$
 Model의 weight를 update할 때  , $$\alpha$$ 라는 term을 곱하게 됩니다. 이 값을 learning rate라고 합니다. 만약에  , 이 learning rate값이 크다면,  loss function의 값이 아래와 같이 convergence 할 것입니다. convergence 값이 일정하게 감소하지 않을 것입니다.
 
 
-
-![image](https://user-images.githubusercontent.com/50165842/171631540-d4abe530-7f8d-4327-bc79-462b28a0f437.png)
+![Learning rate가 커서 step마다 최솟값을 넘어 반대편으로 건너뛰는 gradient descent](figure:regression/learning-rate-large "J(θ) = θ²/2에서 gradient descent를 직접 계산했습니다.")
 
 만약에 , learning rate 값이 작다면 , loss function의 값이 convergence하는데 시간이 오래 걸릴 것입니다.
 
-![image](https://user-images.githubusercontent.com/50165842/171632233-0ca16407-0ddd-4db1-903e-ea386539c8d6.png)
+![Learning rate가 작아서 24번 update해도 최솟값에 도달하지 못하는 gradient descent](figure:regression/learning-rate-small "J(θ) = θ²/2에서 gradient descent를 직접 계산했습니다.")
 
 learning rate값이 적절한 값을 가진다면, loss function의 값은 상대적으로 잘 convergence할 것입니다.
 
 
-
-![image](https://user-images.githubusercontent.com/50165842/171632544-af33dc99-875b-4b16-899f-62bbd3e2da6f.png)
+![적절한 learning rate로 몇 번 만에 최솟값에 도달하는 gradient descent](figure:regression/learning-rate-good "J(θ) = θ²/2에서 gradient descent를 직접 계산했습니다.")
 
 즉, 적절한 learning rate 값이란, 매 update마다 loss function의 값이 감소하면서 , 너무 적지 않게 감소하게 하는 값이라 할 수 있습니다. 
-
 
 
 # References

@@ -22,7 +22,14 @@ Huggingface Datasets는 dataset을 external filesystem으로 부터 loading을 �
 
 ## load_dataset
 
-![image](https://user-images.githubusercontent.com/50165842/147385759-663a26d3-a631-4bf5-a3c0-c96d70276d8a.png)
+
+| 데이터 형식 | Loading script | 예시 |
+|---|---|---|
+| CSV | `csv` | `load_dataset('csv', data_files='my_file.csv')` |
+| 텍스트 파일 | `text` | `load_dataset('text', data_files='my_file.txt')` |
+| JSON | `json` | `load_dataset('json', data_files='my_file.json')` |
+| Parquet | `parquet` | `load_dataset('parquet', data_files='my_file.parquet')` |
+
 
 Huggingface Datasets는 csv,txt , json, parquet format으로 부터 Datasets 클래스를 생성할 수 있도록 지원합니다. load_datasets은 Dataset dict를 반환하며 key를 지정해주지 않으면 default로 'train' 이라는 key에 mapping이 됩니다.
 
@@ -78,11 +85,9 @@ load_dataset('json' , data_files = {'train' : 'my_train.json' , 'validation' : '
 2개 이상의 file을 datasets dict에서 지정하는 key값에 mapping할 수 도 있습니다. 
 
 
-
 ### summary
 
 요약하면, txt,csv,json 은 3개 모두 line by line으로 data를 읽어서 loading 할 수 있습니다. 하지만, json의 경우 nested한 구조이면 , field를 정해서 읽을 수 있습니다.
-
 
 
 ## slice,shuffle
@@ -148,6 +153,13 @@ flatten은 nested column을 denormalize하는 method입니다.
 
 ## to_json,to_csv,..etc
 
-![image](https://user-images.githubusercontent.com/50165842/147386907-cd1f584f-b964-4ac8-b878-66261f507f40.png)
+
+| 파일 형식 | Export method |
+|---|---|
+| CSV | `datasets.Dataset.to_csv()` |
+| JSON | `datasets.Dataset.to_json()` |
+| Parquet | `datasets.Dataset.to_parquet()` |
+| 메모리의 Python 객체 | `datasets.Dataset.to_pandas()` 또는 `datasets.Dataset.to_dict()` |
+
 
 마지막으로 , 이렇게 반환한 dataset 을 다른 format으로 export할 수 있습니다.

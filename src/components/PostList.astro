@@ -25,7 +25,7 @@ const names = ui[lang].language_;
         data-topics={filterable ? p.data.topics.map(slugifyTopic).join(' ') : undefined}
       >
         <H class="post-title">
-          <a href={postUrl(p)} lang={p.data.language}>
+          <a href={postUrl(p, lang)} lang={p.data.language}>
             {p.data.title}
           </a>
         </H>
@@ -41,7 +41,7 @@ const names = ui[lang].language_;
           {p.data.topics.slice(0, 2).map((t) => (
             <span lang="en">{t}</span>
           ))}
-          <span class="language">{names[p.data.language]}</span>
+          {p.data.language !== lang && <span class="language">{names[p.data.language]}</span>}
           <time datetime={isoDate(p.data.publishedAt)}>{formatDate(p.data.publishedAt, lang, 'short')}</time>
         </p>
       </li>

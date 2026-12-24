@@ -18,10 +18,9 @@ NAS란 neural architecture search의 약자입니다. NAS는 이미 존재하는
 이론강의에서 top-down 방식으로 대략적인 NAS에 대한 개념을 구축했습니다. optuna tutorial 코드를 해보아서 optuna의 메소드에 익숙해졌다고 생각해서 일반적인 image classification training code(baseline code)에 NAS를 구축해보려 시도했습니다. (필자는 baseline에서 op tuna library를 import 한 것을 본 적이 없기에 scratch부터 NAS를 구현했다고 생각했습니다.)
 
 
-
 ## optuna 파이프라인
 
-![optuna drawio](https://user-images.githubusercontent.com/50165842/144431785-f54f2209-952c-425b-950d-ece1065fb7f0.png)
+![Study가 값을 제안하면 trial이 모델을 만들어 학습하고 평가한 뒤 점수를 study로 돌려주는 반복 과정](figure:system/optuna-pipeline "Optuna의 pipeline. Loss 값은 만든 예시입니다.")
 
 필자가 생각하는 Optuna의 pipeline입니다. High-level view에서 보면 아래의 3가지 단계를 거칩니다.
 
@@ -30,7 +29,6 @@ NAS란 neural architecture search의 약자입니다. NAS는 이미 존재하는
 3. objective function을 optimize 한다.
 
 objective 안에 일반적인 모델의 training pipeline이 들어간다고 필자는 생각했습니다.  필자는 bayesian search알고리즘을 사용했습니다.  필자가 작성한 optuna 파이프라인은 다음과 같습니다.
-
 
 
 ```python
@@ -58,9 +56,7 @@ objective 안에 일반적인 모델의 training pipeline이 들어간다고 필
 필자는 objective 대상을 4개로 정했습니다. loss, f1, acc, params. 정확성과 latency에서 좋은 performance를 보여주는 모델을 찾는 것이 목표였습니다. 필자는 정확성이 더 중요하다고 생각했기에, 정확성과 관련된 objective 을 3개 쓰고, latency와 관련된 objective를 1개 사용했습니다.
 
 
-
 ## dataset size 수정
-
 
 
 ## module 수정
@@ -206,7 +202,6 @@ model_config는 고정된 상수 값이였기에 best_model의 config와 다를 
 한번의 trial이 끝난후 best모델을 저장하게 됩니다. model 그 자체를 binary 값으로 저장하는 것이 아닌 model의 parameters 값들을 state_dict() 메소드로 호출해서 저장을 하였습니다. 
 
 
-
 ```python
     # Create trainer
     trainer = TorchTrainer(
@@ -235,7 +230,6 @@ model_config는 고정된 상수 값이였기에 best_model의 config와 다를 
 train이 끝난 후 best_model의 state를 loading 하는데 , 마지막 epoch의 모델이 운좋게 best_model이면 버그가 발생하지 않을 것입니다. 그렇지 않다면, 위와 같이 model_config와 best_model의 config가 다르기 때문에 똑같은 버그가 발생할 것입니다.
 
 
-
 ## 어떻게 해야하는가?
 
 이와 같은 문제를 방지하기 위해서는 어떻게 해야 할까요? 여러가지 해결책이 있을 것입니다. 제가 알고 있는 여러가지 해결책에 대해서 알아보도록 하겠습니다.
@@ -251,7 +245,6 @@ binary object로 모델 그 자체를 저장하는 방법도 해결책이 될 �
 제가 생각한 다른 방법 중 하나는 매번 모델 instance를 생성할 때 마다 yaml파일을 새로 만들어서 저장하는 것입니다. best_model에 대해서만 저장을 해준다면 best_model을 loading 할 때 마다 이 yaml파일로 model_instance를 새로 만들면 위에서 발생한 문제가 발생하지 않을 것입니다.
 
 idea는 떠 올랐지만 구현은 아직 못했습니다.
-
 
 
 ## 느낀점

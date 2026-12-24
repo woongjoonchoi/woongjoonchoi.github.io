@@ -4,7 +4,7 @@ description: Boostcampai model optimziation 4
 publishedAt: '2021-11-28'
 topics:
 - Machine Learning
-language: en
+language: ko
 draft: false
 legacyUrl: /modeloptimization/modelopt4Optuna/
 ---
@@ -32,11 +32,11 @@ if __name__ == "__main__":
 
 ## Optuna Sample Code
 
-![image](https://user-images.githubusercontent.com/50165842/143770131-541dc3a0-1a62-46a0-b0bb-a0ad22441879.png)
+![설정 λ를 고르고, 학습하고, f(λ)를 측정하고, 그 결과로 다음 λ를 고르는 loop.](figure:compress/blackbox-loop "Blackbox optimization. f(λ)는 만든 예시이고, 탐색은 실제로 계산했습니다. 부스트캠프 AI Tech 강의 자료의 그림을 다시 그렸습니다.")
 
 logical view로 표현하며 위와 같이 됩니다.
 
-![image](https://user-images.githubusercontent.com/50165842/143770157-48764504-df95-413a-8613-8417cdfd2b07.png)
+![Search 함수, train_model, evaluate, study.optimize가 같은 loop를 이루는 그림.](figure:compress/optuna-loop "함수로 나타낸 같은 loop. 그래프는 예시입니다. 부스트캠프 AI Tech 강의 자료의 그림을 다시 그렸습니다.")
 
 이를 코드블럭으로 대치 해서 표현하면 위와 같이 됩니다.
 
@@ -86,18 +86,61 @@ def objective(trial: optuna.trial.Trial, device) -> Tuple[float, int, float]:
 ```
 
 
-
 대략 pseudocode로 적어보면 위와 같이 나오게 됩니다.   obejctvie를 정의하고 위에서 봐왔던 대로 이를 optimize 합니다.
 
 ### architecture config
 
-![image](https://user-images.githubusercontent.com/50165842/143770199-fc6d8681-27ec-4d2c-aefe-082f98e3ecdd.png)
+
+**ResNet, ResNeXt**
+
+| stage | output | ResNet-50 | ResNeXt-50 (32×4d) |
+|---|---|---|---|
+| conv1 | 112×112 | 7×7, 64, stride 2 | 7×7, 64, stride 2 |
+| conv2 | 56×56 | 3×3 max pool, stride 2 | 3×3 max pool, stride 2 |
+| conv2 | 56×56 | (1×1, 64; 3×3, 64; 1×1, 256) × 3 | (1×1, 128; 3×3, 128, C=32; 1×1, 256) × 3 |
+| conv3 | 28×28 | (1×1, 128; 3×3, 128; 1×1, 512) × 4 | (1×1, 256; 3×3, 256, C=32; 1×1, 512) × 4 |
+| conv4 | 14×14 | (1×1, 256; 3×3, 256; 1×1, 1024) × 6 | (1×1, 512; 3×3, 512, C=32; 1×1, 1024) × 6 |
+| conv5 | 7×7 | (1×1, 512; 3×3, 512; 1×1, 2048) × 3 | (1×1, 1024; 3×3, 1024, C=32; 1×1, 2048) × 3 |
+|  | 1×1 | global average pool, 1000-d fc, softmax | global average pool, 1000-d fc, softmax |
+| # params. |  | $25.5 \times 10^6$ | $25.0 \times 10^6$ |
+| FLOPs |  | $4.1 \times 10^9$ | $4.2 \times 10^9$ |
+
+**MobileNetV2**
+
+| Input | Operator | $t$ | $c$ | $n$ | $s$ |
+|---|---|---|---|---|---|
+| 224² × 3 | conv2d | - | 32 | 1 | 2 |
+| 112² × 32 | bottleneck | 1 | 16 | 1 | 1 |
+| 112² × 16 | bottleneck | 6 | 24 | 2 | 2 |
+| 56² × 24 | bottleneck | 6 | 32 | 3 | 2 |
+| 28² × 32 | bottleneck | 6 | 64 | 4 | 2 |
+| 14² × 64 | bottleneck | 6 | 96 | 3 | 1 |
+| 14² × 96 | bottleneck | 6 | 160 | 3 | 2 |
+| 7² × 160 | bottleneck | 6 | 320 | 1 | 1 |
+| 7² × 320 | conv2d 1×1 | - | 1280 | 1 | 1 |
+| 7² × 1280 | avgpool 7×7 | - | - | 1 | - |
+| 1 × 1 × 1280 | conv2d 1×1 | - | k | - |  |
+
+**EfficientNet**
+
+| Stage $i$ | Operator | Resolution | #Channels | #Layers |
+|---|---|---|---|---|
+| 1 | Conv3x3 | 224 × 224 | 32 | 1 |
+| 2 | MBConv1, k3x3 | 112 × 112 | 16 | 1 |
+| 3 | MBConv6, k3x3 | 112 × 112 | 24 | 2 |
+| 4 | MBConv6, k5x5 | 56 × 56 | 40 | 2 |
+| 5 | MBConv6, k3x3 | 28 × 28 | 80 | 3 |
+| 6 | MBConv6, k5x5 | 14 × 14 | 112 | 3 |
+| 7 | MBConv6, k5x5 | 14 × 14 | 192 | 4 |
+| 8 | MBConv6, k3x3 | 7 × 7 | 320 | 1 |
+| 9 | Conv1x1 & Pooling & FC | 7 × 7 | 1280 | 1 |
+
 
 위 와 같이 논문들은 architecture들을 표의 형태로 표현을 합니다. 따라서, 이 모델의 module(block)들을 configure 파일로 만들 수 있지 않을까 라는 생각이 들 수 있습니다.
 
-![image](https://user-images.githubusercontent.com/50165842/143770267-beed1e83-51b1-462a-a79e-1fce82714625.png)
+![ResNet-50 표의 각 행이 반복 횟수, module 이름, argument로 이루어진 config 한 줄로 바뀌는 과정.](figure:compress/resnet-config "ResNet-50 표에서 resnet50.yaml로. 부스트캠프 AI Tech 강의 자료의 그림을 다시 그렸습니다.")
 
-![image](https://user-images.githubusercontent.com/50165842/143770292-6c64858f-c82e-49b3-ad47-401b7255126b.png)
+![MobileNetV2 표의 n, c, t, s가 InvertedResidualv2 config 한 줄의 자리로 옮겨 가는 과정.](figure:compress/mobilenet-config "MobileNetV2 표에서 mobilenetv2.yaml로. 부스트캠프 AI Tech 강의 자료의 그림을 다시 그렸습니다.")
 
 ### hyperparameter config
 
@@ -119,7 +162,6 @@ hyperparameter serach를 위한 configuration으로 강의에서 소개해준 �
         
         pseudo code로 작성한거니 tab키나 이런것들은 신경쓰지 말자.
 ```
-
 
 
 suggest_categorical은 docs에 위 사진 같이 정의되어 있다. 첫번째 argument가 name parameter고 , 두번째 parameter가 선택 대상이다. string type 인지 numerical type인지 명시를 안해줘도 되는 듯 합니다.
@@ -168,7 +210,6 @@ q 간격의 discrete sampling을 해줍니다.
 ```python
 momentum = trial.suggest_uniform("momentum", 0.0, 1.0)
 ```
-
 
 
 linear domain에서 low ,high 범위 내의 continuous parameter를 sample해준답니다. continous parameter가 필요할 때 사용하면 될듯 합니다.
@@ -224,10 +265,9 @@ m2 = trial.suggest_categorical(
 
 ### module안보단 architecture에 집중하자.
 
-![image](https://user-images.githubusercontent.com/50165842/143771574-3c14d2c3-1e34-4485-9a96-9e15a6f638fb.png)
+![Normal cell을 N번 반복하고 reduction cell로 크기를 줄이는 CIFAR-10용 구조와 ImageNet용 구조.](figure:compress/scalable-architecture "Normal cell과 reduction cell로 만든 network. [Learning Transferable Architectures for Scalable Image Recognition](https://arxiv.org/abs/1707.07012)의 그림을 다시 그렸습니다. ImageNet 입력 크기 224는 예시입니다.")
 
 Nas 논문을 언급하자면, 여기서 말하자는 내용은 Enigneering 관점에서 ***<u>module(micro)을 연구할 것이 아니라 , module들을 어떻게 잘 연결할지를 연구</u>***하자는 것입니다.
-
 
 
 ### 예시1
@@ -245,7 +285,6 @@ Nas 논문을 언급하자면, 여기서 말하자는 내용은 Enigneering 관�
 ## Model code
 
 이제 yaml파일로 부터 어떻게 모델을 생성하는지 알아보도록 하겠습니다.
-
 
 
 ### model parser
@@ -325,12 +364,10 @@ class ModelParser:
 
 yaml파일을 받으면 line별로 yaml 파일을 읽습니다. 
 
-![image](https://user-images.githubusercontent.com/50165842/143772193-0206a248-b07b-4f00-b4cf-872fb3b7d129.png)
-
+![YAML 파일의 input_channel, depth_multiple, width_multiple, backbone이 ModelParser의 attribute에 하나씩 들어가는 과정.](figure:compress/config-fields "YAML의 항목과 ModelParser의 attribute. 부스트캠프 AI Tech 강의 자료의 그림을 다시 그렸습니다.")
 
 
 예시를 들면 위 첫 3줄이 각각, in_channel,depth_multiply,width_multiply에 assign 됩니다.
-
 
 
 ### module generator
@@ -348,20 +385,18 @@ yaml파일을 받으면 line별로 yaml 파일을 읽습니다.
 
 mode_cfg 를 config의 'backbone' 에 위에서 assign 시켰습니다. repeat,module_name , module_args를 반복문을 돌며 unpacking 한다음 이를 ModuleGenerator로 넘겨줍니다. 이를 그림으로 표현하면 아래와 같습니다.
 
-![image](https://user-images.githubusercontent.com/50165842/143772410-c45209aa-9875-413e-84aa-58ce8cc1ae28.png)
+![Config를 한 줄씩 읽어 generator를 고르고, 만든 module을 layers에 추가하면서 in_channel을 갱신하는 과정.](figure:compress/module-generator "Config에서 module을 만드는 과정. 부스트캠프 AI Tech 강의 자료의 그림을 다시 그렸습니다.")
 
 아래의 그림에선 repeat에 대해 얘기합니다.
 
-![image](https://user-images.githubusercontent.com/50165842/143772470-68093404-4f83-4610-a289-3c1c0530b2f7.png)
+![depth_multiple에 따라 Bottleneck의 반복 횟수가 줄고, width_multiple에 따라 채널 수가 늘어나는 과정.](figure:compress/repeat-scaling "depth_multiple과 width_multiple. 부스트캠프 AI Tech 강의 자료의 그림을 다시 그렸습니다.")
 
 repeat이라는 개념은 mobilenetv2에서 나왔다고 합니다. 훈련된 모델을 작은 devcice나 웹 , 진짜 큰서버 등등 여러 application에서 쓸 수 있을 겁니다.  ***<u>edge device에서는 module이 너무 클 수도 있기 때문에</u>*** , depth_multiple이라는 것을 이용해서 repeat 횟수를 줄이는 것입니다.  
 
 예를 들어 , depth_multiple이 0.5이면 repeat 횟수를 절반으로 줄입니다.
 
 
-
 여기에서는 언급이 되어있지 않지만, width_multiple은 모델의 output size를 조절해줍니다. 예를들어 ,width_multiple이 2.0이면 output 은 64가아닌 128이 됩니다. 마스터님께서는 이것이 모델을 조율 하는데 효과적이라고 생각을 하신답니다.
-
 
 
 ```python
@@ -383,15 +418,29 @@ layers 에 모듈들을 append 해주면 모델이 차곡차곡 쌓아져서 생
 
 ### AbstactClass(module generaotr)
 
-![image](https://user-images.githubusercontent.com/50165842/143773218-d2790084-a701-44f5-9fe4-64288ade678f.png)
+
+각 module을 parsing하는 데 필요한 최소 기능만 갖춘 abstract class `GeneratorAbstract`입니다.
+
+| 명칭 | 기능 |
+|---|---|
+| `out_channel` | out channel 개수(뒷 module의 in channel) |
+| `__call__` | `nn.Module` 생성 |
+
 
 ModuleAbstract 클래스를 정의해보도록 하겠습니다. 최소한의 기능으로 out_channel을 결정해주기 위해서 out_channel과 callable 정의만 해주면 됩니다.
 
 
-
 ### Module 추가 과정
 
-![image](https://user-images.githubusercontent.com/50165842/143773588-eedf911e-f5db-45b0-9de9-a918949574c6.png)
+
+![1 × 1로 채널을 늘리고 depthwise 3 × 3과 linear 1 × 1을 거치는 inverted residual block. Stride 1에는 shortcut이 있고 stride 2에는 없습니다.](figure:conv/inverted-residual "Inverted residual block. [MobileNetV2](https://arxiv.org/abs/1801.04381)의 그림을 다시 그렸습니다.")
+
+| Input | Operator | Output |
+|---|---|---|
+| $h \times w \times k$ | 1×1 conv2d, ReLU6 | $h \times w \times (tk)$ |
+| $h \times w \times tk$ | 3×3 dwise s=$s$, ReLU6 | $\frac{h}{s} \times \frac{w}{s} \times (tk)$ |
+| $\frac{h}{s} \times \frac{w}{s} \times tk$ | linear 1×1 conv2d | $\frac{h}{s} \times \frac{w}{s} \times k'$ |
+
 
 여기서 제시된 inverted residual block을 module로 추가해보도록 하겠습니다.
 

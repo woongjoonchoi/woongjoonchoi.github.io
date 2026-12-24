@@ -18,7 +18,7 @@ const { lang } = Astro.props;
 const t = ui[lang];
 const L = (path: string) => localize(lang, path);
 
-const posts = await getPosts();
+const posts = await getPosts(lang);
 const picks = selected.map((slug) => posts.find((p) => p.id === slug)).filter((p) => p !== undefined);
 const { tree } = learningTree(posts);
 const counts = Object.fromEntries(areas.map((a) => [a.id, posts.filter((p) => p.data.area === a.id).length]));
@@ -122,7 +122,7 @@ const [g1, g2] = [glue(s1), glue(s2)];
           picks.map((p) => (
             <li class="pick row-link">
               <h3 class="pick-title display" lang={p.data.language}>
-                <a href={postUrl(p)} set:html={inlineMath(p.data.title)} />
+                <a href={postUrl(p, lang)} set:html={inlineMath(p.data.title)} />
               </h3>
               {p.data.description && (
                 <p class="pick-desc" lang={p.data.language} set:html={inlineMath(p.data.description)} />

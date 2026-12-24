@@ -13,7 +13,7 @@ legacyUrl: /dls_c3/TransferLearning-Mutlitasklearning-end-to-end/
 NeuralNetwork를 학습할 때 , 원하는 만큼의 data가 주어진다면 NeuralNetwork를 학습하는데 전략을 세울 필요가 없습니다. 하지만, realworld에서는 data가 충분히 주어지는 경우가 드뭅니다. 따라서, 상황에 따른 학습 전략들을 알고 있다면 큰 도움이 될 것입니다. 
 
 ## Transfer Learning
-![image](https://1drv.ms/i/c/7e81bbcd99889380/IQPzJrVtcL4jT5_Hh47sGhFfAScwCAmYd0tmRZC4tKauyos?width=588&height=278)  
+![Task A로 학습한 layer 네 개는 그대로 두고 끝부분만 Task B용으로 바꾼다.](figure:nlp/shared-layers "Task A에서 Task B로 옮기는 transfer learning.")  
 
 Transfer Learning은 어떤 Task A를 수행하는 NeuralNetwork를 학습하게 된다면 학습한 NeuralNetwork를 이용하여 Task B를 수행하는 NeuralNetwork를 훈련하는 방법입니다. 이 때 , Task A를 학습하는 것을 Pre-training , Task B를 학습하는 것을 Fine-tuning이라고 합니다.  
 
@@ -22,7 +22,7 @@ Transfer Learning의 예시에는 다음과 같은 것들이 있습니다.
 * image recognition -> radiology diagnosis
 * speech recognition -> wakeword/keyword detection  
   
-![image](https://1drv.ms/i/c/7e81bbcd99889380/IQPEmziav-dfRJRUx_7zY2ZdAan91LOB6qjkohYtJmVak9U?width=416&height=195)
+![Task A의 데이터는 1,000,000개, Task B의 데이터는 1,000개다.](figure:nlp/task-data "Task A와 Task B의 데이터 수. 사각형 하나가 1,000개입니다.")
 
 Transfer Learning의 경우 Task A의 data가 Task B의 data보다 개수가 더 많을 경우 적용할 수 있습니다.  이는, Task A의 data가 Task B의 data보다 상대적으로 더 가치가 있다고 볼 수 있습니다. 
 ### when to apply transfer learning

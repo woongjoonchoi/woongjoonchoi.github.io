@@ -50,8 +50,8 @@ $$
 
 ### Memory Hierarchy
 
-![memory-hierarch](/assets/images/software_engineering/gpu_programming/memory-hierarchy-in-gpus-1-625x381.png)
-![flashattention](/assets/images/software_engineering/gpu_programming/flashattention.png)
+![GPU 메모리 계층. 데이터가 global memory에서 L2 cache, L1/shared memory를 거쳐 register로 올라간다.](figure:gpu/memory-hierarchy "GPU의 메모리 계층. 크기는 A100 기준이고, register와 L1은 SM 하나의 크기입니다. NVIDIA의 그림을 다시 그렸습니다.")
+![10 MB를 옮기는 시간. GPU SRAM은 약 0.5 µs, HBM은 6.7 µs, CPU DRAM은 781 µs.](figure:gpu/memory-bandwidth "각 메모리의 대역폭과 크기. 수치는 [FlashAttention](https://arxiv.org/abs/2205.14135) 논문에서 가져왔습니다.")
 
 
 GPU의 **Memory Hierarchy**는 **DRAM, L2 Cache, L1 Cache/Shared Memory, Register**로 구분됩니다.  
@@ -94,7 +94,7 @@ GPU에서 프로그램을 실행할 때는 **데이터를 분산하여 여러 �
 각 **warp는 32개의 thread로 구성**되어 있습니다.  
 반면, **AMD GPU에서는 "wavefront"라는 단위를 사용하며**,  
 각 **wavefront는 64개의 thread로 구성**됩니다.   
-![coallesced](/assets/images/software_engineering/gpu_programming/GMEM_coalescing.png)  
+![thread들이 이웃한 주소를 요청하면 thread 8개를 load 2번으로 처리한다.](figure:gpu/coalesced "Coalescing이 되는 경우. warp당 thread 8개, load당 4칸으로 줄여 그렸습니다. [siboehm](https://siboehm.com/articles/22/CUDA-MMM)의 그림을 다시 그렸습니다.")  
 특히, **여러 개의 thread가 동시에 load instruction을 수행할 때**,  
 **warp (NVIDIA)나 wavefront (AMD) 내에서 연속적인 데이터에 접근**하게 되면,  
 **여러 개의 데이터를 하나의 load instruction으로 여러 thread가 동시에 가져올 수 있습니다.**  
@@ -215,7 +215,7 @@ __global__ void sgemm_naive(int M, int N, int K, float alpha, const float *A,
   }
 }
 ```
-![naive_kernel](/assets/images/software_engineering/gpu_programming/naive_kernel_pattern.png)  
+![Naive kernel. 한 warp의 thread들이 B의 값은 공유하지만, A의 값은 메모리에서 한 행씩 떨어져 있다.](figure:gpu/naive-kernel "Naive kernel의 접근 패턴. [siboehm](https://siboehm.com/articles/22/CUDA-MMM)의 그림을 다시 그렸습니다.")  
 
 각 thread는 **행렬(Matrix)의 하나의 element를 계산**합니다.  
 특히 **행렬 A에 대해서는 각 thread가 각 row를 담당하기 때문에**,  
@@ -231,7 +231,7 @@ __global__ void sgemm_naive(int M, int N, int K, float alpha, const float *A,
 이로 인해 **B의 데이터는 여러 thread가 같은 값을 참조하게 되어 메모리 로드 측면에서 효율적**입니다.
 .
 
-![coallesced](/assets/images/software_engineering/gpu_programming/Naive_kernel_mem_coalescing.png)  
+![thread들이 떨어진 주소를 요청하면 같은 값 8개에 load가 4번 필요하다.](figure:gpu/uncoalesced "Coalescing이 되지 않는 경우. 위 그림과 같은 크기로 그렸습니다. [siboehm](https://siboehm.com/articles/22/CUDA-MMM)의 그림을 다시 그렸습니다.")  
 
 따라서,아래와 같이 access pattern을 변경해줍니다.
 
@@ -251,7 +251,7 @@ if (x < M && y < N) {
 
 
 ```
-![coallesced](/assets/images/software_engineering/gpu_programming/coalescing_pattern.png)  
+![Coalescing kernel. 한 warp의 thread들이 A의 값을 공유하고, B의 값은 메모리에서 이웃한다.](figure:gpu/coalescing-kernel "Coalescing kernel의 접근 패턴. [siboehm](https://siboehm.com/articles/22/CUDA-MMM)의 그림을 다시 그렸습니다.")  
 
 
 각 thread가 **행렬 A로부터 데이터를 사용할 때**,  
@@ -289,7 +289,7 @@ Matrix 전체를 한 번에 Cache에 로드하기는 현실적으로 어렵고,
 이처럼 **Matrix의 일부를 나누어 로드하고 계산하는 방식은 결국 Matrix Multiplication을 Block Multiplication으로 해석한 것**이라 할 수 있습니다.  
 즉, **큰 행렬 연산을 작은 블록 단위로 나누어 처리함으로써, 데이터 로드와 메모리 사용을 최적화하는 기법**입니다.
 
-![Block-Tiling](/assets/images/software_engineering/gpu_programming/Block-tiling.png)  
+![Block tiling. A와 B의 블록을 shared memory에 올리고, 블록 곱을 C의 블록에 누적한다.](figure:gpu/block-tiling "Block tiling. [NVIDIA CUTLASS](https://developer.nvidia.com/blog/cutlass-linear-algebra-cuda/)의 그림을 다시 그렸습니다.")  
 **Output Matrix에서 Block을 설정하여 GPU의 각 코어(core)들이 해당 Block을 병렬적으로 계산**하게 됩니다.  
 이렇게 **Matrix를 Block 단위로 나누어 처리하는 Block Multiplication 방식**은  
 상대적으로 **작은 크기의 Matrix 연산으로 분할**되기 때문에, **이 블록 데이터를 Cache Memory에 로드하여 사용할 수 있는 장점**이 있습니다.  
@@ -341,7 +341,7 @@ for bm M
 이를 통해 **Shared Memory로부터 동일한 데이터를 반복해서 로드하는 비용을 줄일 수 있으며**,  
 결과적으로 **메모리 접근을 최소화하고 연산 성능을 향상**시킬 수 있습니다.
 
-![Warp-Tiling](/assets/images/software_engineering/gpu_programming/warp-tiling.png)  
+![Warp tiling. A의 열 조각과 B의 행 조각을 register에 올리고, outer product를 warp 타일에 누적한다.](figure:gpu/warp-tiling "Warp tiling. [NVIDIA CUTLASS](https://developer.nvidia.com/blog/cutlass-linear-algebra-cuda/)의 그림을 다시 그렸습니다.")  
 
 GPU에서 프로그램이 실행될 때는 **연속된 thread 그룹(warp 또는 wavefront)이 같은 instruction을 서로 다른 데이터에 대해 동시에 실행**합니다.  
 이를 통해 **데이터 병렬성(Data Parallelism)을 극대화**할 수 있습니다.
@@ -369,7 +369,7 @@ GPU에서 프로그램이 실행될 때는 **연속된 thread 그룹(warp 또는
 **중복된 Register 로드 문제를 해결하기 위한 추가적인 고려가 필요**합니다.
 
 
-![Thread-Tiling](/assets/images/software_engineering/gpu_programming/thread-tile.png)  
+![Thread tiling. 각 thread는 A와 B에서 자기 몫 8개씩만 올려 타일의 8 × 8 부분을 갱신한다.](figure:gpu/thread-tiling "Thread tiling. [NVIDIA CUTLASS](https://developer.nvidia.com/blog/cutlass-linear-algebra-cuda/)의 그림을 다시 그렸습니다.")  
 
 **Warp 내의 각 thread가 자신이 담당한 데이터만 Register로 로드하여 Output Product를 계산하고, 그 결과를 Output Matrix C에 누적**하도록 합니다.  
 이 방식은 **각 thread가 필요한 데이터만 직접 로드해서 사용하기 때문에**,  

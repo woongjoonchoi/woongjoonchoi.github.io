@@ -5,6 +5,7 @@
  * canonical link to the new address.
  */
 import { getCollection } from 'astro:content';
+import { localize } from '../i18n';
 import { site, slugifyTopic } from '../site.config';
 import { CATEGORY_TOPICS } from '../lib/legacy';
 
@@ -16,7 +17,7 @@ export async function getStaticPaths() {
   for (const p of all) {
     if (!p.data.legacyUrl) continue;
     const from = decodeURIComponent(p.data.legacyUrl).replace(/^\/|\/$/g, '');
-    add(from, p.data.draft ? '/writing/' : `/writing/${p.id}/`);
+    add(from, p.data.draft ? '/writing/' : localize(p.data.language, `/writing/${p.id}/`));
   }
   for (const [cat, topic] of Object.entries(CATEGORY_TOPICS)) {
     add(`categories/${cat}`, topic ? `/writing/?topic=${slugifyTopic(topic)}` : '/writing/');

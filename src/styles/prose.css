@@ -128,7 +128,9 @@
   border-collapse: collapse;
   font-size: 0.92em;
   line-height: 1.55;
-  word-break: normal;
+  /* Whole words in narrow columns; the table scrolls sideways when it must. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 .prose :where(th, td) {
   padding: 0.5em 0.8em;
@@ -173,4 +175,131 @@
   :root:not([data-theme='light']) .prose img {
     filter: brightness(0.88);
   }
+}
+
+/* Algorithm boxes and animated figures, both written by src/lib/remark-figures.mjs. */
+.prose .algorithm {
+  margin-inline: 0;
+  border-block: 2px solid var(--text);
+  font-size: 0.95em;
+  line-height: 1.65;
+}
+.prose .algorithm figcaption {
+  padding-block: 0.35em;
+  border-bottom: 1px solid var(--text);
+}
+.prose .algorithm .algo-io {
+  margin: 0.5em 0 0;
+}
+.prose .algorithm ol {
+  margin: 0;
+  padding: 0.5em 0 0.6em;
+  list-style: none;
+  counter-reset: line;
+}
+.prose .algorithm li {
+  display: grid;
+  grid-template-columns: 1.6em minmax(0, 1fr);
+  gap: 0.7em;
+  margin: 0;
+  counter-increment: line;
+}
+.prose .algorithm li::before {
+  content: counter(line) ':';
+  color: var(--faint);
+  font-size: 0.85em;
+  line-height: 1.95;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.prose .algorithm li > div {
+  padding-block: 0.12em;
+  padding-left: calc(var(--level, 0) * 1.5em);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.prose .anim {
+  container-type: inline-size;
+  margin: 2em 0;
+}
+.prose .anim-stage {
+  aspect-ratio: var(--wide);
+}
+@container (max-width: 519.98px) {
+  .prose .anim-stage {
+    aspect-ratio: var(--narrow);
+  }
+}
+.prose .anim canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.prose .anim-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.prose .anim-bar button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -15px;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.prose .anim-bar button:hover {
+  color: var(--accent);
+}
+.prose .anim-bar svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.prose .anim-bar input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(to right, var(--accent) var(--at, 0%), var(--line-strong) var(--at, 0%)) center / 100% 2px no-repeat;
+  cursor: pointer;
+}
+.prose .anim-bar input::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.prose .anim-bar input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.prose .anim-steps {
+  display: grid;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.prose .anim-steps p {
+  grid-area: 1 / 1;
+  margin: 0;
+  visibility: hidden;
+}
+.prose .anim-steps .on {
+  visibility: visible;
+}
+.prose .anim figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--muted);
 }

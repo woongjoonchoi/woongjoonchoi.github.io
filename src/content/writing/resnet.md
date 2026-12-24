@@ -19,14 +19,12 @@ Deep Neural Net에서 위와 같은 문제점이 발생하는 이유는 gradient
 
 Neural Net의 Layer Block은 아래와 같이 이루어 집니다.
 
-![image](https://user-images.githubusercontent.com/50165842/160216325-cd462626-a284-4917-83d4-17c447a34b64.png)
+![값 네 개짜리 vector가 Linear/Conv와 ReLU를 번갈아 통과하는 일반 layer block.](figure:conv/plain-block "일반적인 layer block. Weight는 예시 값입니다.")
 
 NeuralNet 의 layer , activation을 forward propagation을 시킨 것을 a 라 하겠습니다. a[L]은  l번째 layer의 forward propagtion후 activation을 적용한 output이라 정의 하겠습니다. l번째 layer에서 forward propagation을 한 것을 z[L] 이라 하겠습니다. 마찬가지로, weight는 W[L] , bias는 b[L] , activation 은 g[L] 이라 정의하겠습니다.
 
 
-
-![image](https://user-images.githubusercontent.com/50165842/160216684-69e00ecb-4693-4415-90e7-4fe054d94fd6.png)
-
+![L번째 layer의 activation이 shortcut을 통해 두 layer 뒤의 z에 더해지는 residual block. Weight가 0이면 output이 입력과 같습니다.](figure:conv/residual-block "Residual block. Weight는 예시 값입니다.")
 
 
 Residual Block이란 a[L+2] 를 계산하기 전에 a[L]을    z[L+2] 을 concatenate한 다음에 , a[L+2]를 계산하는 것입니다.  
@@ -41,7 +39,6 @@ a^{[L+2]} &= g^{[L+2]}(z^{[L+2]} +a^{[L]} ) \\
 $$
 
 수식으로 표현하게 되면 위와 같이 표현할 수 있습니다. 
-
 
 
 # Why Resnet Work?
@@ -61,7 +58,6 @@ $$
 단순히 hidden-layer없이 , activation만이 전달되는 상황을 가정한다면, 단순히 항등함수만을 배우게 될 것입니다. 하지만, hidden-layer가 존재한다면 좀 더 복잡한 function을 배울 수 있습니다. 따라서, hidden layer를 추가하게 되면, Identity function으로 activation이 그대로 전달되어 최소한의 성능이 보장이 되고 , 뿐만 아니라, 좀더 복잡한 function으로 성능이 더 올라갈 수 있습니다. 왜냐하면 , 복잡한 function을 만들게 되면 , 이에 대한 activation이 L+2 번째 activation에 반영이 되고 , back-propagation으로 배울수 있기 때문입니다. L+2번째  layer의 activation이 0보다 크더라도 , back-propagation시 L번째 layer 에 대한 gradient가 직접적으로 전달되기 때문에 , vanishing gradient나 exploding gradient가 발생하지 않습니다.
 
 따라서, hidden layer를 추가하는게 좋은 선택입니다.
-
 
 
 # Implementation

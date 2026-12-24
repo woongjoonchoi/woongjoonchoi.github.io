@@ -12,7 +12,6 @@ legacyUrl: /algorithm/Recursion-to-Iteration/
 저번에 Recursion , Iteration 에 대해서 다루었습니다. Recursion , Iteration은 서로가 서로를 대체하는 것이 아닌, 상황에 맞게 바꿔서 사용하는 Algorithm 입니다. Computer Architecture 관점에서 보았을 때 , Recursion, Iteration 은 모두 같은 일을 합니다. 따라서, 서로 간의 전환이 언제든지 가능하다는 것입니다. 하지만, 이에 대한 일반적인 방법론은 찾아보았지만, 없었습니다. 제가 이를 시행착오 하면서 얻은 둘의 차이점에 대한 고찰과 제 나름의 방법론을 제시해볼려고합니다. (이번 글은 평소보다 가독성이 좀 떨어질 수 있습니다.)
 
 
-
 ## Recursion vs Iteration
 
 Recursion 과 Iteration을 비교해보도록 하겠습니다. 우선 둘의 공통점은 특정 서브루틴(파이썬의 경우 `함수`) 의 수행을 완료하면 State를 변환시킨 다는 것입니다. 
@@ -52,7 +51,7 @@ while stack :
 
 둘의 차이점은 우선 namespace의 개수라 볼 수 있습니다. 
 
-![image](https://user-images.githubusercontent.com/50165842/149150164-eb63ac0b-91d9-4e20-afbc-fbe567208a81.png)
+![fact(4)를 호출할 때 frame이 base case까지 쌓이고, 1, 2, 6, 24를 반환하면서 하나씩 사라지는 그림](figure:structure/factorial-frames "fact(4)를 호출할 때 생기고 사라지는 stack frame")
 
 recursion program의 경우 자기 자신을 호출할 때 마다 새로운 stack frame을 형성합니다.  연속된 주소에 할당하지 않고 , 임의의 주소에 할당하게 됩니다.
 
@@ -79,7 +78,6 @@ fact(4)
 ## where to go?
 
 Python 뿐만 아니라 대부분의 programming language는 recursion concept을 지원합니다 . 함수(서브루틴)를 수행후 이전 caller의 frame(scope)으로 돌아가게 됩니다. 이는, 각 frame 안에  이전 caller의 frame에 대한 포인터가 있음을 의미합니다. 하지만, iteration의 경우 frame이 1개입니다 . 돌아갈 frame이 없습니다. 이를 다른 말로 표현하면, ***<u>recursion은 이전 state를 caller 의 frame으로 돌아가서복구할 수  있지만, iteration은 이전의 frame으로 돌아가는 방법으로 state를 복구할 수 없습니다</u>*** . 따라서, iteration 의 경우 state를 복구해주어야 한다면, 추가적인 저장공간이 필요합니다. 따라서, auxiliary stack이 필요하게 됩니다. 추가적인 stack을 이용해서 이전 state로 복구를 해주는 것입니다. 
-
 
 
 ## Steps : Recursion to Iteration

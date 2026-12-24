@@ -4,7 +4,7 @@ description: How to plot vectors in pytho?
 publishedAt: '2021-11-19'
 topics:
 - Data
-language: en
+language: ko
 draft: false
 legacyUrl: /data%20visualization/Quiver/
 ---

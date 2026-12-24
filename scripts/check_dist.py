@@ -55,7 +55,7 @@ for root, _, files in os.walk(dist):
             target = urllib.parse.urljoin(page, u.path)
             if not resolves(target):
                 broken.append((page, ref))
-        if page.startswith('/writing/') and page != '/writing/':
+        if '/writing/' in page and not page.endswith('/writing/'):
             n = html.count('class="katex-error"')
             if n:
                 math_errors[page] = n

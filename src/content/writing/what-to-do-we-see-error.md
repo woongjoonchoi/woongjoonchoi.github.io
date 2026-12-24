@@ -19,7 +19,7 @@ Error-rate를 train,dev, test에 대해서 logging 할 것입니다. 이 log 값
 여기서는 human-level performance와 avoidable bias라는 용어의 정의와 이에 대해 간략한 설명을 하겠습니다.
 
 ### Human-level performance
-![image](https://onedrive.live.com/embed?resid=7E81BBCD99889380%217819&authkey=%21AFm_FOTf9RHr9A4&width=611&height=351)
+![시간에 따라 모델의 정확도가 human-level performance까지 빠르게 오르고, 그 뒤에는 Bayes optimal error에 천천히 가까워지는 곡선](figure:optim/human-level "개념을 나타낸 곡선이며, 측정한 값이 아닙니다.")
 
 Machine Learning의 성능은 시간이 지나면서 사람의 능력을 뛰어넘게 되었습니다. 하지만, 이론상 최고 성능에는 도달하지 못하고 계속 근접하게 됩니다. 이론상 최고치를 Bayes optimal error라고 합니다. 여기서, 사람의 능력을 human level performance라고 합니다. Bayes error는 이론상의 최대치이고 계산할 수 있지만 조건에 따라 계산이 매우 복잡하여 수치적으로 근사하는 것이 최선일 수 있습니다. 즉, ***언제나 정확한 Bayes error 값을 알 수 없습니다.*** Bayes error를 human level performance가 넘을 수는 없지만, human level performance는 Bayes error에 상당히 근접해 있습니다. 따라서, human level performance를 Bayes error의 approximation이라 여기고 Bayes error 대신 사용하게 됩니다. 
 
@@ -109,7 +109,6 @@ ML project team에서 ML의 새로운 model의 performance를 올릴 때는 아�
 1. bias, variance 값에 따라 approach를 적용할 수 있는 system을 만든다.
 2. system build 후 error analysis를 통해 distribution mismatch인지 아닌지를 점검한다.
 3. distribution이 mismatch가 아니라면 error case 중 비율이 높은 것을 우선시한다.
-
 
 
 # Reference 

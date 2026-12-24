@@ -7,7 +7,7 @@ import { areas } from '../data/areas';
 import { learningTree } from '../data/learning';
 import { getPosts, postUrl, isoDate } from '../lib/writing';
 import { inlineMath } from '../lib/inline-math';
-import { ui, type Lang } from '../i18n';
+import { ui, localize, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
@@ -16,7 +16,7 @@ const { lang } = Astro.props;
 const t = ui[lang].learning;
 
 const info = areas[0];
-const posts = await getPosts();
+const posts = await getPosts(lang);
 const { tree, rest } = learningTree(posts);
 const total = tree.reduce((n, d) => n + d.count, 0) + rest.length;
 const badge = t.badge;
@@ -70,7 +70,7 @@ const ym = (d: Date) => isoDate(d).slice(0, 7).replace('-', '.');
                           <p class="g-desc">
                             {lang === 'ko' && g.descriptionKo ? g.descriptionKo : g.description}
                             {g.href && (
-                              <a href={g.href}>
+                              <a href={localize(lang, g.href)}>
                                 {t.readingOrder} <span class="arrow">→</span>
                               </a>
                             )}
@@ -79,7 +79,7 @@ const ym = (d: Date) => isoDate(d).slice(0, 7).replace('-', '.');
                         <ol class="notes">
                           {g.posts.map((p) => (
                             <li>
-                              <a href={postUrl(p)} lang={p.data.language} set:html={inlineMath(p.data.title)} />
+                              <a href={postUrl(p, lang)} lang={p.data.language} set:html={inlineMath(p.data.title)} />
                               <time datetime={isoDate(p.data.publishedAt)}>{ym(p.data.publishedAt)}</time>
                             </li>
                           ))}
@@ -101,7 +101,7 @@ const ym = (d: Date) => isoDate(d).slice(0, 7).replace('-', '.');
               <ol class="notes">
                 {rest.map((p) => (
                   <li>
-                    <a href={postUrl(p)} lang={p.data.language} set:html={inlineMath(p.data.title)} />
+                    <a href={postUrl(p, lang)} lang={p.data.language} set:html={inlineMath(p.data.title)} />
                     <time datetime={isoDate(p.data.publishedAt)}>{ym(p.data.publishedAt)}</time>
                   </li>
                 ))}

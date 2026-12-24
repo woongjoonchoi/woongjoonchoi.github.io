@@ -14,7 +14,7 @@ This article was expressed in my own words after listening to the DLS batch norm
 
 이전에 보았던 Input Normalization은 Input 의 range(scale)를 조정해줘서  , weight의 update가 균일하게 끔 되게 해주었습니다. 따라서, 상대적으로 수렴이 빠르게 되도록 해주는 역할을 하였습니다.
 
-![Neural Network 적용 전에 Input data를 Normalize 해야 하는 이유](https://camo.githubusercontent.com/1f4da8632894c7220f804bcddc6e50bc708e6481/68747470733a2f2f692e696d6775722e636f6d2f32784e423261552e6a7067)
+![두 입력에서 평균을 빼고 표준편차로 나누면 loss의 등고선이 둥글어지고 gradient descent가 곧바로 최솟값으로 가는 모습](figure:optim/input-normalization "직접 만든 데이터 60개의 linear regression에서 등고선과 gradient descent를 계산했습니다.")
 
 ## 왜 batch normalization을 사용하는가?
 

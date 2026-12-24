@@ -12,7 +12,6 @@ legacyUrl: /optimization/Why-batchnorm-works/
 이 글은 Coursera의 batch norm강의를 듣고 작성한 강의 입니다. 강의 내용을 그대로 정리하기 보다는 나의 말로 표현한 글입니다.
 
 
-
 ## Why batch norm works
 
 저번 글에서는 Batch Norm을 어떻게 implementation을 하고 어떤 learnable parameters를 설정하는지에 대한 내용을 적었습니다. 이번 글은 batch norm이 왜 작동하는 지를 좀 더 low-level에서 바라볼 예정입니다.
@@ -22,27 +21,25 @@ legacyUrl: /optimization/Why-batchnorm-works/
 ![image](https://user-images.githubusercontent.com/50165842/145677607-cca1342b-037f-4857-8cf5-e592cd38d6b8.png)
 
 
-
 고양이를 분류하는 '이미지 분류' 모델을 만든는 시나리오를 가정하겠습니다. 저희의 train dataset은 검은 고양이의 사진만 들어있습니다. 
 
 ![image](https://user-images.githubusercontent.com/50165842/145677619-f0fcd942-ff8d-4518-b5a4-1789736b05a8.png)
 
 하지만, test dataset에는 컬러풀한 고양이 사진들이 들어있습니다. 
 
-![image](https://user-images.githubusercontent.com/50165842/145677666-4cd7f905-3735-4a87-b0bb-9694d70c5d18.png)
+![Training data의 영역에서만 배운 직선 경계가 분포가 다른 test data에서는 틀리는 모습. 실제 경계는 바뀌지 않는다](figure:optim/covariate-shift "직접 만든 데이터에 logistic regression을 학습한 결과입니다.")
 
 모델이 train에서는 잘 작동하더라도 test에서는 잘 작동하지 않을 가능성이 높습니다. ***<u>이는 data의 분포가 다르기 때문에 test에서 잘 분류하지 못할 가능성이 높습니다.</u>*** 이러면 , 모델을 처음부터 다시 학습을 시켜야 할 수 있습니다.  ground truth가 변하지 않더라도 다시 학습을 시켜야 할 것입니다. ***<u>이러한 분포의 차이를 covariance shift 라고 부릅니다.</u>***
 
 ## Batch Norm In Neural Net
 
-![image](https://user-images.githubusercontent.com/50165842/145677792-35461997-97df-4974-b98f-0f1b7b585538.png)
+![앞의 두 layer를 가린 neural network. 뒤의 layer는 layer 2의 출력을 고정된 입력으로 보고 학습한다](figure:optim/later-layers "데이터 24개로 실제로 학습한 작은 tanh 네트워크입니다. 이 그림에서는 뒤의 세 layer만 학습합니다.")
 
 두 번째 히든 레이어의 아웃풋인 $$ a^{[2]} $$가 있습니다. ***<u>전체 3번째, 4번쨰 ,5번째 hidden layer 관점에서는</u>*** $$ a^{[2]} $$ ***<u>라는 input에 잘 generalization이 될 수 있도록 다음 hidden layer들의 parameter들을 update를 진행합니다.</u>***
 
-![image](https://user-images.githubusercontent.com/50165842/145678460-dcf38ef3-1bf6-43b5-8af1-913b8511740e.png)
+![앞의 layer도 학습하면 layer 2의 출력 분포가 계속 이동하고, normalize하면 평균 0과 분산 1이 유지되는 모습](figure:optim/shifting-input "데이터 24개로 실제로 학습한 작은 tanh 네트워크입니다. γ와 β는 본문의 α와 β이며, 마지막에 보이는 값은 예시입니다.")
 
 하지만, 첫번째 , 두번쨰 layer의 hidden layer 학습을 통해 parameter가 update가 됩니다. 즉, 매번 $$ a^{[2]} $$  ***<u>의 분포가 바뀌므로 , 전체 Neural Net 관점에서는 매번 새로운 input에 대해 generalization을 시도하게 됩니다.</u>*** 즉, covaraince shift가 발생합니다. 따라서 , batch norm을 통하여 mean, variance를 통일을 시켜주어서 좀 더 빠르게 convergence할 수 있도록 해주는 것 입니다. 다시 한번 상기하자면, mean, variance가 normalization을 한후 N(0,1) 을 항상 따르는 것이 아닙니다. $$ \alpha , \beta $$ 라는 learnable parameter를 이용해서 mean,variance도 generalization을 잘 하는 값으로 update를 해 나갑니다.
-
 
 
 ## Batch Norm이 본질적으로 하는것

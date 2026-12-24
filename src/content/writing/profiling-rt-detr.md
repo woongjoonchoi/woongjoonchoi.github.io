@@ -76,8 +76,7 @@ Profiling은 소프트웨어의 **성능을 분석**하기 위한 중요한 기�
 
 ## Overview of Nvidia Nsight Tools
 
-![Nvidia_Gpu_Profiler_-_Layered_Architecture](https://github.com/user-attachments/assets/82e96014-7625-4c7c-b4ce-b56bb6f23785)  
-
+![Nsight Compute가 application을 실행하고, 주입된 library가 CUDA 호출을 보면서 CUPTI에서 측정값을 받아 report로 보내는 그림](figure:system/nsight-layers "Nsight Compute의 계층 구조.")  
 
 
 GPU의 성능을 최대한 활용하기 위해 **정확한 성능 분석**이 필요합니다. Nvidia는 이를 위해 **Nsight Tools**라는 강력한 프로파일링 도구를 제공합니다. Nsight Tools는 GPU 하드웨어와 CUDA 애플리케이션의 성능을 상세하게 분석할 수 있어, 병렬 컴퓨팅과 최적화 작업에 필수적인 도구로 자리 잡았습니다.
@@ -100,7 +99,6 @@ GPU에서 딥러닝 모델을 Training 하거나 Inference를 할 때 다음과 
 2. **정밀한 성능 메트릭 제공**: 메모리 사용, GPU 활용도, 커널 실행 시간 등의 다양한 메트릭을 통해 최적화에 필요한 데이터를 제공합니다.
 3. **GPU 최적화 지원**: GPU 리소스의 활용도를 높여, 연산 효율성을 극대화하고 비용 절감을 가능하게 합니다.
 4. **확장성 있는 분석 기능**: 단일 GPU에서 다중 GPU, 그리고 클러스터 환경까지 다양한 규모에서 성능 분석이 가능합니다.
-
 
 
 ---
@@ -165,7 +163,6 @@ Transformer architecture를 기반의 복잡한 모델을 다룰 때, 모델이 
 그렇다면, 모델을 최적화하기 위한 프로파일링 환경을 어떻게 설정할 수 있을까요? 모델의 성능을 극대화하기 위해 필요한 하드웨어와 소프트웨어 구성은 무엇이며, 각 요소를 어떻게 최적화할 수 있을까요?
 
 
-
 ### Hardware and Software
 
 Nvidia Nsight 도구를 활용하여 딥러닝 모델의 성능을 효율적으로 프로파일링하고 최적화하려면, 적합한 하드웨어 및 소프트웨어 환경 설정이 필수적입니다. 특히, Nvidia Nsight 도구는 GPU 자원의 효율적 활용과 메모리 및 네트워크 성능 분석을 위해 고도의 시스템 사양을 요구하므로, 이를 위한 환경을 제대로 구축하는 것이 중요합니다. 다음은 Nvidia Nsight 도구 사용을 위한 시스템 요구 사항, 지원되는 플랫폼, CUDA 버전, 호스트 애플리케이션 요구 사항을 설정하는 가이드입니다.
@@ -226,11 +223,10 @@ RT-DETR 모델을 성능 분석의 대상으로 선택함으로써, 실시간 �
 이러한 질문을 통해 모델의 성능을 제한하는 요소들을 구체적으로 확인하고, Nvidia Nsight Systems의 심층 분석 결과를 바탕으로 구체적인 최적화 작업을 수행할 수 있습니다. 이를 통해 모델의 실시간 성능을 효과적으로 향상시키고, 더욱 효율적인 시스템을 구현할 수 있습니다.
 
 
-
 ### How to Setting Nvidia Nsight in Pytorch
 
 
-![image](https://github.com/user-attachments/assets/a3b65423-dc03-4be1-8809-301e1c8c359c)  
+![Module의 forward 앞뒤에서 hook이 range를 push하고 pop하며, 중첩된 range가 timeline에 표시되는 그림](figure:system/nsight-pytorch "PyTorch module을 range로 표시해 profiling하기. 막대의 길이는 예시입니다.")  
 
 
 **PyTorch**는 딥러닝 연구와 모델 개발에 널리 사용되는 라이브러리로, 성능 최적화를 위해 GPU 프로파일링이 필수적입니다. Nvidia Nsight는 PyTorch 모델을 실행할 때 발생하는 GPU 연산과 자원 사용에 대한 심층적인 분석을 제공하는 도구입니다. 이를 통해 개발자는 모델 성능 병목을 찾아내고 최적화 작업을 진행할 수 있습니다.
@@ -456,7 +452,6 @@ Nsight Systems를 사용하여 모델을 프로파일링한 결과, **가장 큰
 이러한 분석 결과를 바탕으로, transfer size를 줄이면 모듈의 latency를 감소시킬 수 있다는 결론을 도출할 수 있었습니다. transfer size를 최적화하는 방법에는 여러 가지가 있을 수 있습니다.그 중 하나는   **FlashAttention**과 같은 기술을 활용하여 **커널을 fusion**하는 방법이 있습니다. 이 방법은 여러 연산을 하나의 커널로 통합하여, 불필요한 데이터 전송을 줄이고, 메모리 접근 횟수를 최소화하는 방식입니다. 
 
 따라서, transfer size를 줄이는 데 집중한 최적화는 다음과 같은 방향으로 진행할 수 있습니다. 첫 번째는 FlashAttention과 같은 **커널 Fusion** 기법을 사용하여 데이터 전송을 최소화하는 것입니다. 이러한 최적화 전략을 통해 모델의 latency를 크게 줄이고, 전반적인 성능을 개선할 수 있을 것입니다.
-
 
 
 ## References

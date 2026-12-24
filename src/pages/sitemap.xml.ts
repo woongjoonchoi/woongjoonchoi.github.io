@@ -14,10 +14,13 @@ export async function GET() {
     '/writing/',
     ...['learning-notes', 'research-maps', 'paper-notes', 'ideas-essays'].map((a) => `/writing/${a}/`),
   ];
+  const versions = [...(await getPosts('en')).map((p) => [p, 'en'] as const), ...(await getPosts('ko')).map((p) => [p, 'ko'] as const)].filter(
+    ([p, l]) => p.data.language === l,
+  );
   const urls = [
-    ...bilingual.flatMap((loc) => [{ loc }, { loc: localize('ko', loc) }]),
-    ...series.map((s) => ({ loc: `/series/${s}/` })),
-    ...posts.map((p) => ({ loc: postUrl(p), lastmod: isoDate(p.data.updatedAt ?? p.data.publishedAt) })),
+    ...[...bilingual, ...series.map((s) => `/series/${s}/`)].flatMap((loc) => [{ loc }, { loc: localize('ko', loc) }]),
+    // The original of every post, plus its translation where there is one.
+    ...versions.map(([p, l]) => ({ loc: postUrl(p, l), lastmod: isoDate(p.data.updatedAt ?? p.data.publishedAt) })),
   ];
   const body = urls
     .map(

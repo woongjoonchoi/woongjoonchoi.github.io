@@ -14,7 +14,15 @@ IT면접에서 나오는 단골질문의 주제중 하나는 네트워크 입니
 
 # TCP/IP
 
-![image](https://user-images.githubusercontent.com/50165842/151263810-3d8975d7-ffee-42da-82cb-687e3fe391ee.png)
+
+| # | Layer | Protocol | Protocol Data Unit | 주소 지정 |
+| --- | --- | --- | --- | --- |
+| 5 | Application | HTTP, SMTP 등 | Messages | 없음 |
+| 4 | Transport | TCP/UDP | Segment | Port 번호 |
+| 3 | Network | IP | Datagram | IP address |
+| 2 | Data Link | Ethernet, Wi-Fi | Frames | MAC address |
+| 1 | Physical | 10 Base T, 802.11 | Bits | 없음 |
+
 
 tcp/ip는 5 layer로 이루어진 model 입니다. physical layer 부터 알아보도록 하겠습니다. 
 
@@ -36,18 +44,17 @@ DataLink Layer는 single node 사이에서 data를 주고받을 수 있게 해�
 
 ### Client, Server
 
-![image](https://user-images.githubusercontent.com/50165842/151264698-f57663b7-d5c2-4ac7-99e7-1abb4a18e626.png)
+![컴퓨터 한 대에서 실행되는 web browser와 email program이 각각 자기 server에 요청하고 응답을 받는 그림](figure:network/one-node-many-apps "single node에서 여러 client program이 동시에 실행됩니다.")
 
 Network software는  Client, Server Software로 분류가 됩니다. Client Software의 예로는 email이 있습니다. 하지만, 이는 실제로 2개의 program(email,web browser) 가 동시에 PC에 실행되고 있는 것입니다.(single node run multiple application) . 
 
 ## Transport Layer
 
-![ee drawio](https://user-images.githubusercontent.com/50165842/151265533-a45ade52-3b7f-4310-ada1-17319817db1d.png)
+![transport layer가 segment의 destination port 번호를 읽어 알맞은 server program과 client program에 전달하는 그림](figure:network/transport-ports "어떤 client와 어떤 server가 data를 받을지는 port 번호로 정해집니다. client port 번호는 예시입니다.")
 
 어떤 client , 어떤 server가 data를 받을지 결정합니다. 가장 대중적으로 많이 쓰이는 Protocol로는 TCP(Transmission Control Protocol)이 있습니다.
 
 또한, 다른 예시로는 UDP라는 것이 있습니다. UDP는 신뢰할 수 없는 Protocol 이고 , TCP는 신뢰할 수 있는 Protocol 이다 라고 기억해두시면 좋습니다.
-
 
 
 ## Application Layer 
@@ -55,17 +62,13 @@ Network software는  Client, Server Software로 분류가 됩니다. Client Soft
 Application은 실제로 저희가 가장 많이 보는 Protocol이면서 , 너무 많은 Protocol이 있고 , 이는 App 마다 다릅니다. 
 
 
-
 ## Summary
 
-![image](https://user-images.githubusercontent.com/50165842/151265796-f5e78ca9-b99a-4e71-8989-0aba94378a3c.png)
+![message가 다섯 layer를 내려가며 header가 붙고, bit로 전송된 뒤 반대쪽에서 header가 하나씩 떨어지는 그림](figure:network/layer-journey "다섯 layer의 역할을 택배에 비유했습니다. Coursera의 그림을 다시 그렸습니다.")
 
 요약 하자면, Physical layer는 실제로 data를 운송해주는 트럭이고 , 사거리 내에서 어디로 갈지, Network 출발지, 목적지에서 어떤 길을 갈지 , transport는 package가 도착했다고 알리고 , application 는 실제로 그 안에 들어 있는 내용물이라 비유해서 생각하시면 좋습니다. 
 
 Networking issue를 처리하고 , 해결하려면 각 protocol이 다른 목적으로 사용됨을 이해해야 합니다. 
-
-
-
 
 
 ## Reference

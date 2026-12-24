@@ -11,7 +11,7 @@ interface Props {
 }
 const { lang } = Astro.props;
 
-const posts = await getPosts();
+const posts = await getPosts(lang);
 const current = posts.filter((p) => p.data.topics.includes('GPU Programming')).slice(0, 4);
 
 const c = {

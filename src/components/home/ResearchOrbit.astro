@@ -68,7 +68,7 @@ const rings = layers.map((l, i) => {
 });
 
 // Published notes by position, for the marks and the panel.
-const posts = await getPosts();
+const posts = await getPosts(lang);
 const placed = placements
   .map((pl) => ({ ...pl, post: posts.find((p) => p.id === pl.slug)! }))
   .filter((pl) => pl.post);
@@ -220,7 +220,7 @@ const arrows = [300, 100, 185].map((a) => ({ ...at(ORBIT, a), rot: a + 90 }));
             <ul class="cap-posts">
               {related('workload', s.id).map((p) => (
                 <li>
-                  <a href={postUrl(p.post)} lang={p.post.data.language}>
+                  <a href={postUrl(p.post, lang)} lang={p.post.data.language}>
                     {p.post.data.title}
                   </a>
                   <span>{titleOf(p.layer)}</span>
@@ -245,7 +245,7 @@ const arrows = [300, 100, 185].map((a) => ({ ...at(ORBIT, a), rot: a + 90 }));
             <ul class="cap-posts">
               {related('layer', r.id).map((p) => (
                 <li>
-                  <a href={postUrl(p.post)} lang={p.post.data.language}>
+                  <a href={postUrl(p.post, lang)} lang={p.post.data.language}>
                     {p.post.data.title}
                   </a>
                   <span>{titleOf(p.workload)}</span>

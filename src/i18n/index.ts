@@ -1,6 +1,6 @@
 /**
- * Interface languages. English lives at /, Korean at /ko/. Posts are not translated: each post
- * has one URL and keeps its own language; only the site's own text exists in both.
+ * Languages. English lives at /, Korean at /ko/, for every page, posts included. A post that has
+ * no translation yet (see src/content/translations) is shown in its original language in both.
  */
 export type Lang = 'en' | 'ko';
 export type Text = { en: string; ko: string };
@@ -68,7 +68,7 @@ const en = {
   writing: {
     title: 'Writing',
     description: 'Learning notes, research maps, paper notes and essays on machine learning, GPU programming, systems and mathematics.',
-    intro: 'Notes and essays from learning, connecting and thinking in writing. Most posts are in Korean, with technical terms in English.',
+    intro: 'Notes and essays from learning, connecting and thinking in writing. Every post is available in English and Korean.',
     allAreas: 'All areas',
     allTopics: 'All topics',
     allLanguages: 'All languages',
@@ -100,7 +100,24 @@ const en = {
     cv: 'Download (PDF)',
   },
 
-  post: { published: 'Published', updated: 'Updated', series: 'Series', source: 'Source', language: 'Language' },
+  post: {
+    published: 'Published',
+    updated: 'Updated',
+    series: 'Series',
+    source: 'Source',
+    position: (i: number, n: number) => `${i} of ${n}`,
+    translated: 'Translated from the Korean original with AI assistance.',
+    readOriginal: 'Read the original',
+    untranslated: 'This post is available only in Korean for now.',
+    contents: 'Contents',
+    previous: 'Previous',
+    next: 'Next',
+    more: (topic: string) => `More on ${topic}`,
+    all: 'All writing',
+    copy: 'Copy',
+    copied: 'Copied',
+    copyFailed: 'Failed',
+  },
 };
 
 type Dict = typeof en;
@@ -149,7 +166,7 @@ const ko: Dict = {
   writing: {
     title: '글',
     description: '머신러닝, GPU 프로그래밍, 시스템, 수학에 관한 학습 노트와 연구 지도, 논문 노트, 에세이.',
-    intro: '배우고, 연결하고, 글로 생각한 기록입니다. 대부분 한국어로 쓰고 기술 용어는 영어로 함께 적습니다.',
+    intro: '배우고, 연결하고, 글로 생각한 기록입니다. 모든 글을 한국어와 영어로 읽을 수 있습니다.',
     allAreas: '전체 영역',
     allTopics: '전체 주제',
     allLanguages: '전체 언어',
@@ -181,7 +198,24 @@ const ko: Dict = {
     cv: '내려받기 (PDF)',
   },
 
-  post: { published: '게시', updated: '수정', series: '시리즈', source: '출처', language: '언어' },
+  post: {
+    published: '게시',
+    updated: '수정',
+    series: '시리즈',
+    source: '출처',
+    position: (i: number, n: number) => `${n}편 중 ${i}번째`,
+    translated: '영어 원문을 AI의 도움을 받아 한국어로 옮긴 글입니다.',
+    readOriginal: '원문 보기',
+    untranslated: '이 글은 아직 영어로만 있습니다.',
+    contents: '목차',
+    previous: '이전 글',
+    next: '다음 글',
+    more: (topic: string) => `${topic} 글 더 보기`,
+    all: '전체 글',
+    copy: '복사',
+    copied: '복사됨',
+    copyFailed: '실패',
+  },
 };
 
 export const ui: Record<Lang, Dict> = { en, ko };

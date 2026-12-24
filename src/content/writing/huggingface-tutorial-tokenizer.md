@@ -18,8 +18,7 @@ Huggingface tutorial 시리즈중 tokenizer 편을 듣고 정리한 글입니다
 
 tokenizer란 sentence를 sub-word 혹은 word 단위로 쪼갠후 이를 look-up-table을 통해 input ids로 변환하는 프로그램입니다. Huggingface tutorial에서는 특히 transfomers 기반의 모델들에 사용되는 tokenizer를 살펴보게 됩니다.
 
-![image](https://user-images.githubusercontent.com/50165842/144427223-af53b57a-f908-4b5c-b584-a425113a9cde.png)
-
+![텍스트가 tokenizer에서 input id로, 모델에서 logit으로, softmax를 거쳐 확률로 바뀐다. POSITIVE가 99.99%다.](figure:nlp/tokenizer-pipeline "텍스트에서 예측까지. 확률은 logit에 softmax를 적용해 계산했습니다.")
 
 
 ## word-based tokenizer
@@ -28,41 +27,39 @@ word-level 단위로 tokenizing하는 tokenizer는 여러개가 있습니다.
 
 space를 기준으로 tokenizing 하는 tokenizer 입니다. space를 기준으로 split하게 되면 아래와 같이 됩니다.
 
-![image](https://user-images.githubusercontent.com/50165842/144427638-cb31e5ee-6438-484c-bb21-027ea69988e5.png)
+![Let’s do tokenization!을 공백에서 잘라 token 3개로 나눈다.](figure:nlp/split-spaces "공백을 기준으로 나누기.")
 
 문장부호를 기준으로 tokenizing 하는 rule을 만들 수도 있습니다.
 
-![image](https://user-images.githubusercontent.com/50165842/144427823-345b4540-0a7b-410b-9146-5179cf3f0a96.png)
-
+![Let’s do tokenization!을 공백과 문장 부호에서 잘라 token 5개로 나눈다.](figure:nlp/split-punctuation "문장 부호를 기준으로 나누기.")
 
 
 이를 look-up-table에서 input_ids 로 변환합니다. 
 
-![image](https://user-images.githubusercontent.com/50165842/144427467-50990986-433e-4005-a1eb-70126e6d0e0e.png)
+![단어마다 look-up table에서 번호를 찾는다. Let’s는 250, do는 861, tokenization!은 345다.](figure:nlp/word-ids "Look-up table로 단어를 input id로 바꾸기. id는 설명을 위한 값입니다.")
 
 word-based의 문제점에 대해서 알아보도록 하겠습니다.
 
 very large vocabulary size
 
 
-
-![image](https://user-images.githubusercontent.com/50165842/144538921-1a218243-073e-4f1c-bcc2-aa80e0f3195c.png)
+![단어장에서 dog는 14번, dogs는 15번이고 두 벡터는 서로 관련이 없다.](figure:nlp/vocab-dogs "dog와 dogs는 서로 다른 항목입니다. 벡터는 무작위로 초기화한 값입니다.")
 
 dog, dogs라는 단어가 있습니다. 이 두 단어는 비슷한 의미를 지닙니다. 하지만, split based tokenizer를 사용하게 되면 각각 다른 ids를 가진 단어로 look-up table에 mapping이 됩니다. 그러므로, 엄청난 크기의 vocabulary가 생기게 됩니다. 이 많은 단어를 embedding 하기 위해서 더 많은 parameters 들이 필요하게 됩니다.
 
-![image](https://user-images.githubusercontent.com/50165842/144539705-dd0a62eb-9140-4ed3-8928-536bf6590804.png)
+![단어가 1번부터 170,000번까지 늘어나면서 embedding table도 함께 커져 parameter가 130.6 M개가 된다.](figure:nlp/vocab-embedding "단어장이 커지면 embedding table도 커집니다. 768은 BERT-base의 벡터 크기입니다.")
 
 ### fequently word
 
 단어 수를 제한하기 위해서 출현 빈도가 높은 단어들을 위주로 tokenzing을 하는 것은 위의 문제를 해결할 수 있습니다.
 
-![image](https://user-images.githubusercontent.com/50165842/144539738-7071ea88-ca0a-4eca-b644-138759e0a338.png)
+![자주 나오는 단어 10,000개만 남기고 나머지 160,000개는 버린다. Parameter는 7.7 M개로 줄어든다.](figure:nlp/vocab-limit "출현 빈도가 높은 단어 10,000개로 제한한 단어장.")
 
 하지만, 이렇게 될 경우 OOV(out of vocabulary)문제에서 자유롭지 못합니다. 
 
-![image](https://user-images.githubusercontent.com/50165842/144540125-a26340ba-d0b1-429f-a58d-049264086b57.png)
+![Let’s, do, cool은 표에서 id를 찾지만 malapropisms는 표에 없어서 UNKNOWN이 된다.](figure:nlp/unknown-word "단어장에 없는 단어. id는 설명을 위한 값입니다.")
 
-단어장에 malapromisms라는 단어가 없기에 정보의 손실(loss of information) 이 발생합니다. Representation 능력이 떨어진다고 볼 수 있습니다.![image](https://user-images.githubusercontent.com/50165842/144540337-88941576-3459-4e24-8f8f-792999703c62.png)
+단어장에 malapromisms라는 단어가 없기에 정보의 손실(loss of information) 이 발생합니다. Representation 능력이 떨어진다고 볼 수 있습니다.![gonna와 malapropisms가 모두 UNKNOWN이 되어 같은 표현을 갖는다.](figure:nlp/same-unknown "서로 다른 단어가 같은 UNKNOWN이 됩니다. id는 설명을 위한 값입니다.")
 
 UNKNOWN WORDS는 동일한 표현을 가지고 있으며 인간의 기준과 다릅니다. 그러나 input_ids로 변환하면 같은 표현을 가진 여러 개의 다른 의미 문장이 나타날 수 있습니다. 의미가 다른 문장이 같은 표현을 하기 때문에 정보 손실이 발생한다는 점을 이해하는 것이 좋을 것입니다. 
 
@@ -89,23 +86,18 @@ UNKNOWN WORDS는 동일한 표현을 가지고 있으며 인간의 기준과 다
 이러한 rule-based tokenizer의 유명한 라이브러리는[spaCy](https://spacy.io/)와 [Moses](http://www.statmt.org/moses/?n=Development.GetStarted)가 있습니다. 유명한 모델로는  [Transformer XL](https://huggingface.co/docs/transformers/master/en/model_doc/transformerxl) 가 있습니다. 이 모델의 vocabulary size는 무려 267,735입니다. 보통, big size vocabulary는 embedding layer의 size가 커지는 것을 야기하기 때문에 time complexity 와 memory 사용량을 증가시킵니다. 보통 , 단일언어모델은 50000개 보다 작은 vocabualry size 를 가집니다.  
 
 
-
-
-
 ## Character-level
 
 문자 단위로 tokenizing을 하는 tokenizer입니다.  장점으로는 vocabulary size가 작다는 것에 있습니다. 
 
 
-
 ### small size vocabulary
 
-![image](https://user-images.githubusercontent.com/50165842/144560709-91809e82-6e5d-4663-917d-51b7f9e09e37.png)
+![문자 단위 단어장은 256개, 단어 단위 단어장은 170,000개다.](figure:nlp/vocab-sizes "문자 단위와 단어 단위 단어장의 크기.")
 
 out-of-vocabulary issue가 상대적으로 덜 발생하게 됩니다.
 
-![image](https://user-images.githubusercontent.com/50165842/144560588-ef680f88-3c17-4fe2-8b9c-571c9343a28e.png)
-
+![같은 문장을 단어로 나누면 4개 중 하나가 UNKNOWN이고, 문자로 나누면 23개 모두 id를 얻는다.](figure:nlp/words-and-characters "단어 단위와 문자 단위로 나눈 같은 문장.")
 
 
 아까 위의 예시에서는 , malapromisms를 UNKNOWN 토큰으로 분류했지만, character-level tokenizer는 그 단어를 토큰화 합니다.
@@ -116,44 +108,50 @@ out-of-vocabulary issue가 상대적으로 덜 발생하게 됩니다.
 
 ### large size sequence
 
-![image](https://user-images.githubusercontent.com/50165842/144560651-caa6d214-539c-432f-af95-47ab4bd65d0b.png)
+![단어로는 token 4개, 문자로는 23개다. 길이 한계가 16이면 문자 7개가 잘린다.](figure:nlp/sequence-length "Token 수의 차이. 한계 16은 설명을 위한 값입니다.")
 
 많은 토큰이 반환되기 때문에, sequence의 길이가 길어집니다. 대부분 transformer 계열들은 ***<u>sequence의  length가 제한</u>***이 되었기에 truncation 이 되고 ***<u>token 화 된 문장은 원래 문장의 정보를 다 담지 못하게 됩니다</u>***.
 
 
-
 ## Subword Tokenizer
 
-![image](https://user-images.githubusercontent.com/50165842/145212853-38d249f5-0910-4201-aaf1-7ac7c9ef4ad4.png)
+
+| Word-based | Character-based |
+|---|---|
+| 단어장이 매우 큼 | sequence가 매우 김 |
+| out-of-vocabulary token이 많음 | token 하나하나의 의미가 적음 |
+| 매우 비슷한 단어 사이의 의미가 사라짐 | |
+
 
 word-based는 많은 단어장, semantic 이 비슷하고 , pucntation이 다른  단어들을 많이 복제를 하게 됩니다.large size의 vocab이여서 빈도수를 기준으로 vocab size를 제한하게 되면 out of vocabulary(OOV)문제가 발생합니다.  또한 의미가 같지만 다른 단어들이 vocab안에 들어가지 못해서 , 비슷한 의미의 단어들이 OOV로 처리될 수 있습니다. character level은 single character가 meaningful representation 을 학습하는 것이 매우 어렵습니다. 그리고,  language 모델은 sequence의 size가  제한이 되어있기 때문에 , truncation이 되는 문제가 발생합니다.subword는 둘의 장.단점을 모두 고려한 tokenizing 방식입니다.
 
 의미가 있는 단어들(meaningful words)은 split 되면 안되고, 빈도가 낮은 단어들(rare words) 들은 의미 단위로 split 되어야 합니다.
 
 
-
-![image](https://user-images.githubusercontent.com/50165842/145217029-0e0e132e-8686-4f79-824a-10a7008f75e9.png)
+![dog는 나누지 않고 그대로 두고, dogs는 dog와 s로 나눈다.](figure:nlp/subword-rule "자주 쓰는 단어는 그대로 두고, 드문 단어는 의미 단위로 나눕니다.")
 
 예를 들어 , dog라는 단어는 자주 사용되는 단어 이므로 , split 되면 안되고 , dogs는 dog , s로 split 되어야 할 것입니다. 
 
-![image](https://user-images.githubusercontent.com/50165842/145213747-c37d16cd-b62b-4464-94d7-624b73125a2c.png)
+![tokenization이 token과 ization으로 나뉘고, 두 조각을 tokens, tokenizing, modernization, immunization이 공유한다.](figure:nlp/subword-parts "여러 단어가 공유하는 subword. 작은 단어장으로 실제로 나눈 결과입니다.")
 
 subword방식은 tokenization이라는 단어를 tokenizing을 할 때 , token과 ization으로 토큰화가 될 것입니다. 
 
 즉 ,subword방식은 sytatic(문법) 과 관련된 토큰과 , semantic(의미) 와 관련된 토큰으로 분리하는데 도움을 줍니다.
 
-![image](https://user-images.githubusercontent.com/50165842/145215784-4d4c34c6-1eb0-436a-8408-7c824b66ce05.png)
-
-
-
+![BERT는 tokenization을 token과 ##ization으로 나누고, ##을 보고 다시 한 단어로 합친다.](figure:nlp/wordpiece "BERT의 ## 표시.")
 
 
 Subword 토크나이저는 단어의 start 토큰인지 end 토큰인지 구별을 해줍니다. 예를들어 , Bert는 단어 안의 start token인지 end token인지 ## 을 이용해서 구별을 해줍니다. 다른 토크나이저들은 다른 접미사(prefix)를 사용합니다.
 
-![image](https://user-images.githubusercontent.com/50165842/145217887-2de741ba-cf74-4152-8ad3-37c8834cb225.png)
+
+| Subword tokenizer | 사용하는 모델 |
+|---|---|
+| WordPiece | BERT, DistilBERT |
+| Unigram | XLNet, ALBERT |
+| Byte-Pair Encoding | GPT-2, RoBERTa |
+
 
 Bert 외에도 다양한 subword tokenizer를 사용하는 PLM들이 있습니다. ***<u>Subword 토크나이저는 vocab의 size를 줄여주고 , prefix와 suffix를 사용해서 어느 단어의 토큰인지 명시를 해줍니다.</u>***
-
 
 
 ## BPE(Byte-pair-encoding)

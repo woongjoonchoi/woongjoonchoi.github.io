@@ -15,9 +15,7 @@ Transport Layer에서 자주 사용되는 Client와 Server라는 개념이 있�
 # Client and Server
 
 
-
-![image](https://user-images.githubusercontent.com/50165842/155990435-1780af59-bfa4-4502-88f3-3550110dc47c.png)
-
+![Workstation, Laptop, Phone이 Internet을 거쳐 Server에 요청을 보내고 data를 돌려받는 그림](figure:network/client-server "client는 요청하고 server는 응답합니다.")
 
 
 간단하게 생각하면, Client는 data를 요청하고 수신하는 역할이고 , Server는 요청받은 data를 다시 보내는 역할이다. 
@@ -26,10 +24,9 @@ Transport Layer에서 자주 사용되는 Client와 Server라는 개념이 있�
 
 간략하게 말하면, node는 socket이라는 것을 만들어서  port라는것을 여러개 열 수 있는데 , 각 port가 server 혹은 client의 역할을 할 수 있다.(자세한 사항은 나중에 transport layer를 다룰 때 설명하도록 하겠다.)
 
-![image](https://user-images.githubusercontent.com/50165842/155991286-bb5e84fe-a8d2-45e1-990b-65af46e370f8.png)
+![Mail server가 port 25에서는 client에게 응답하는 server이고, 다른 port에서는 DNS server에 묻는 client인 그림](figure:network/node-roles "한 node가 port마다 다른 역할을 합니다. port 50123은 예시 번호입니다.")
 
 예를 들면 , mail server는 client에게 응답하는 port를 열어서 server가 될 수도  있고 ,  DNS server에 요청하는 Client가 될 수도 있다.
-
 
 
 Server,Client라는 표현은 역할을 나타낼 수도 있고, 주된 역할을 나타내기도 한다.

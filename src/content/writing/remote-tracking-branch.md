@@ -13,7 +13,6 @@ legacyUrl: /ci/cd/Remote-Tracking-branch/
 협업을 하게 된다면 , 필수적으로 리모트 저장소를 이용해서 협업을 하게 됩니다. 리모트 서버로 대표적인 예시가 github가 있습니다. github를 사용을 많이 해보았지만, github  서버에 반영을 할 때, 어떻게 반영이 될지는 정확히 알지 못했습니다. 그저, push,pull 명령어를 사용해서 오류가 안나면 괜찮다고 생각했습니다. github 서버에 update를 할 때 , 어떻게 update가 되는지 알고 그리고 github 서버에서 local에 반영할 때 어떻게 반영이 되는지 안다면 좀 더 나은 협업을 할 수 있을 것입니다.(Reference는 블로그 하단 참조)(progit의 Remote Tracking branch part를 읽고 정리해보았습니다.)
 
 
-
 # Remote Tracking branch
 
 ## Property
@@ -32,49 +31,36 @@ legacyUrl: /ci/cd/Remote-Tracking-branch/
 참고로 말하자면, origin이라는 이름에는 별 의미가 없습니다. 처음에 , remote 저장소를 clone할 때 , default 값이 origin입니다. 
 
 
-
-
-
 ## Scenario
 
 progit에 scenario를 잘 설명해서 이를 가지고 설명해보도록 하겠습니다.
 
 
-
-
-
-![image](https://user-images.githubusercontent.com/50165842/155986736-bb4396dc-6b7b-4be9-8942-3b5780024e4d.png)
-
+![git clone으로 서버의 커밋 세 개가 내 컴퓨터로 복사되고 origin/master와 master가 생기는 그림](figure:git/clone-repository "git clone이 만드는 것. [Pro Git](https://git-scm.com/book/ko/v2/Git-브랜치-리모트-브랜치)의 그림을 다시 그렸습니다.")
 
 
 git clone을 하게 되면 git.ourcomapany.com 에 있는 remote저장소를 local에 다운로드 받게 됩니다. 따라서,   local 에 remote 트래킹 브랜치가`orign/master` 가 되고 ,  local에 `master` 라는 브랜치가 생깁니다. 
 
-![image](https://user-images.githubusercontent.com/50165842/155987281-14dcacf6-0817-431e-b4f1-bd113ff2811e.png)
+![내 컴퓨터와 서버에 서로 다른 커밋이 쌓이고 origin/master는 f4265에 머무는 그림](figure:git/diverged-from-remote "서로 달라진 로컬 저장소와 서버. [Pro Git](https://git-scm.com/book/ko/v2/Git-브랜치-리모트-브랜치)의 그림을 다시 그렸습니다.")
 
 local에 있는 `master` 브랜치에서 작업을 하고 commit을 합니다.  local의 `master` 브랜치가 이동을 하게 됩니다. 
 
 다른 팀원이 remote repository에 push를 하게 됩니다. remote repository의 `master` 브랜치가 이동을 하게 됩니다. 다른 팀원과 서버의 repository 와 저의 repository는 달라지게 됩니다. remote repository와 local의 repository는 최신 정보를 update하지 않는 한 독립적이기에 , 다른 state를 가질 수 있습니다. 
 
-![image](https://user-images.githubusercontent.com/50165842/155987816-1b7491f1-2b42-4d8b-a418-57f22427ccbd.png)
+![git fetch origin으로 31b8e와 190a3가 내려오고 origin/master가 190a3로 이동하는 그림](figure:git/fetch-origin "git fetch origin: 새 커밋을 받고 origin/master를 옮깁니다. [Pro Git](https://git-scm.com/book/ko/v2/Git-브랜치-리모트-브랜치)의 그림을 다시 그렸습니다.")
 
 local에서 remote 서버의 repository를 반영하기 위해서 git fetch origin을 사용해보도록 하겠습니다. f4265 commit을 기준으로 2개의 commit이 local에 반영이 됩니다.  `origin/master`  를 이동시킵니다. 즉, local에 없는 새로운 정보를 받아서 local에 update하고, 리모트 브랜치를 가장 최근 위치로 이동시킵니다.  
 
 
-
-![image](https://user-images.githubusercontent.com/50165842/155988403-b8a514a3-1475-4501-b6b9-7336bea1790a.png)
-
-
-
+![git remote add로 두 번째 서버의 주소가 teamone이라는 이름으로 저장되는 그림](figure:git/add-remote "리모트 저장소 teamone 추가. [Pro Git](https://git-scm.com/book/ko/v2/Git-브랜치-리모트-브랜치)의 그림을 다시 그렸습니다.")
 
 
 단순히 로컬  , 메인 저장소로 나누기 보다 1개의 저장소를 더 추가해서 애플리케이션을 운영한다고 가정을 해보겠습니다. 그 때 추가하는 저장소를 git.team1.ourcompany.com 이라 하겠습니다. 
 
 
-
-![image](https://user-images.githubusercontent.com/50165842/156175544-5cff8002-c388-4e4b-8f8f-3fdf7426014c.png)
+![git fetch teamone을 실행하면 커밋은 내려오지 않고 31b8e를 가리키는 teamone/master만 생기는 그림](figure:git/fetch-teamone "git fetch teamone: 포인터 하나만 추가됩니다. [Pro Git](https://git-scm.com/book/ko/v2/Git-브랜치-리모트-브랜치)의 그림을 다시 그렸습니다.")
 
 새로운 리모트 서버(team1) 에서 최신 데이터를 반영하지만 로컬에 이미 있는 데이터(커밋)이기 때문에 , 커밋로그가 변하지는 않습니다. `teamone/master` 라는 리모트 트래킹 브랜치 한개가 추가가 됩니다. 
-
 
 
 # 리모트 서버에 업데이트 하기
@@ -100,7 +86,6 @@ git에서 remote 서버에 반영을 하는 법에 대해 알아보았으니, �
 새로운 브랜치를 만든다면 `git checkout -b newma origin/master ` 같은 command를 사용할 수 있을 것입니다 .
 
 
-
 ## 트래킹 브랜치
 
 트래킹 브랜치라는 것은 리모트 트래킹 브랜치를 로컬 브랜치로  checkout 하게 되면 자동으로 생기게 됩니다. 이 트래킹 브랜치에서 pull을 하게 되면 , 자동으로 리모트 저장소로 부터 data를 받아와서 트래킹 브랜치에 merge를 진행하게 됩니다. 
@@ -120,8 +105,6 @@ git clone을 하게 되면 자동적으로 리모트 트래킹 브랜치 `origin
 트래킹 브랜치에 대한 정보를 보기 위해서는 `git branch -vv` 라는 명령어를 사용하면 됩니다.  이는 로컬 트래킹 브랜치 목록들을 보여주는데 , 로컬 트래킹 브랜치가 앞서가는지 뒤쳐지는지를 보여줍니다. 
 
 
-
-
 ## git pull
 
 git pull 명령어에 대해서 주의할 점은 이 명령어가 git fetch + git merge를 합한 동작을 수행하는 명령어라는 것입니다. git fetch는 서버로 부터 로컬에 없는 최신 데이터를 받아옵니다. 그리고, git merge는 이 데이터를 현재 브랜치와 merge를 하게 됩니다. 
@@ -129,7 +112,6 @@ git pull 명령어에 대해서 주의할 점은 이 명령어가 git fetch + gi
 트래킹 브랜치가 설정이 되면 git pull 명령어는 리모트 서버로 부터 데이터를 받아와서 리모트 트래킹 브랜치를 업데이트 하고 , 트래킹 브랜치와 리모트 트래킹 브랜치를 merge 하게 됩니다.
 
 명시적인 operation을 위해서 git fetch 후 git merge를 하는것이 책에서는 더 좋다고 추천을 합니다.
-
 
 
 # Reference

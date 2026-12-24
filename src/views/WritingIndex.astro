@@ -12,7 +12,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = ui[lang];
 
-const posts = await getPosts();
+const posts = await getPosts(lang);
 const topics = topicCounts(posts);
 const areaCounts = areas.map((a) => ({ ...a, count: posts.filter((p) => p.data.area === a.id).length }));
 const usedAreas = areaCounts.filter((a) => a.count > 0);
@@ -76,16 +76,20 @@ const series = Object.entries(site.series)
           ))
         }
       </div>
-      <div class="filter-row" role="group" aria-label="Language">
-        <button type="button" data-language="" aria-pressed="true">{t.writing.allLanguages}</button>
-        {
-          languageCounts.map(([l, n]) => (
-            <button type="button" data-language={l} aria-pressed="false">
-              {t.language_[l]} <span class="count">{n}</span>
-            </button>
-          ))
-        }
-      </div>
+      {
+        languageCounts.length > 1 && (
+          <div class="filter-row" role="group" aria-label="Language">
+            <button type="button" data-language="" aria-pressed="true">{t.writing.allLanguages}</button>
+            {
+              languageCounts.map(([l, n]) => (
+                <button type="button" data-language={l} aria-pressed="false">
+                  {t.language_[l]} <span class="count">{n}</span>
+                </button>
+              ))
+            }
+          </div>
+        )
+      }
       <p class="result" aria-live="polite" data-count={t.writing.count(0)} data-count-of={t.writing.countOf(0, 0)}></p>
     </div>
 
@@ -109,7 +113,7 @@ const series = Object.entries(site.series)
           <ul>
             {series.map((s) => (
               <li>
-                <a href={`/series/${s.slug}/`}>{s.title}</a>
+                <a href={localize(lang, `/series/${s.slug}/`)}>{s.title}</a>
                 <span>{t.writing.seriesPosts(s.count)}</span>
                 <p>{lang === 'ko' && s.descriptionKo ? s.descriptionKo : s.description}</p>
               </li>

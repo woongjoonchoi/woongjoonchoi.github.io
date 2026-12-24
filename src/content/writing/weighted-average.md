@@ -19,14 +19,10 @@ legacyUrl: /optimization/Weighted-Average/
 
 DLS에서는 London이라는 도시의 평균 강우량을 계산을 하는 예제로 Exponentially  Weighted Average를 설명합니다.
 
-![image](https://user-images.githubusercontent.com/50165842/147940628-ee8eafe9-4ec7-4d85-88bd-4051da795128.png)
+![1년 동안의 일별 기온과 β = 0.9로 계산한 exponentially weighted average](figure:optim/weighted-average "[Deep Learning Specialization](https://www.coursera.org/learn/deep-neural-network/home/welcome)의 그림을 다시 그렸습니다. 기온은 직접 만든 가상의 데이터이고, 평균은 실제로 계산한 값입니다.")
 
 
-
-
-
-![image](https://user-images.githubusercontent.com/50165842/147940701-fad10109-5d98-4c94-a202-9b47944b59f3.png)
-
+![β = 0.5, 0.9, 0.98의 exponentially weighted average 비교. β가 클수록 매끄럽고 늦게 반응한다](figure:optim/compare-betas "[Deep Learning Specialization](https://www.coursera.org/learn/deep-neural-network/home/welcome)의 그림을 다시 그렸습니다. 기온은 직접 만든 가상의 데이터이고, 평균은 실제로 계산한 값입니다. 처음 며칠은 글 끝에서 설명하는 bias correction을 적용했습니다.")
 
 
 $$
@@ -46,7 +42,6 @@ V_n =  \beta V_n + (1 - \beta ) \theta_{n-1}
 $$
 
 
-
 이의 통계적인 의미는 V 는 대략적으로 $$1 \over {1-\beta} $$ 개수 만큼을 반영하는 average라는 것입니다.   
 예를들어 , $$\beta$$ 가 0.9 라면 V는 10일의 날씨를 반영한다는 뜻입니다.
 
@@ -62,7 +57,7 @@ $$
 
 입니다. 
 
-![image](https://user-images.githubusercontent.com/50165842/147992840-1c568f11-f3b6-441b-ae32-f5c7c853e9c4.png)
+![100일째 평균을 구할 때 각 날짜의 가중치. 하루 전으로 갈 때마다 10%씩 줄고, 최근 10일이 65%를 차지한다](figure:optim/decaying-weights "기온은 직접 만든 가상의 데이터이고, 평균은 실제로 계산한 값입니다.")
 
 어떠한 기하급수적으로 감소하는 그래프가 있습니다. 여기에 날씨의 값을 element wise를 해서 곱해준 것들을 더해준게 바로 exponentially weighted average입니다. 
 
@@ -100,7 +95,6 @@ $$
 $$
 
 
-
 따라서 ,   전체 에서 얼마나 항이 제외되는지를 수식화 하면 위와 같이 나타낼 수 있습니다. 예를 들어 , k번째 까지 의 term이 99 퍼센트를 반영하게 해보도록 하겠습니다.
 $$ 0.01 = {(1-\alpha) }^k  $$ 
 $$ k =  {\ln (0.01)} \over {\ln (1-\alpha)} $$ 
@@ -116,15 +110,9 @@ $$
 ## Gradient Descent Momentum
 
 
-
 ### gradient descent vs gradient descent momentum
 
-![image](https://user-images.githubusercontent.com/50165842/147993452-2b86a0af-a5ac-418c-99ed-32ce11c60458.png)
-
-
-
-
-
+![길쭉한 loss 등고선에서 gradient descent는 지그재그로 튀고, momentum은 부드럽게 최솟값으로 가며, learning rate가 조금 큰 gradient descent는 발산하는 모습](figure:optim/momentum-paths "[Deep Learning Specialization](https://www.coursera.org/learn/deep-neural-network/home/welcome)의 그림을 다시 그렸습니다. 2차 loss에서 직접 계산한 경로입니다.")
 
 
 $$
@@ -145,7 +133,14 @@ Weighted Average 와 Gradient Descent를 비교하면 Gradient Descent 는 그 �
 
 따라서, gradient descent는  좀 더 급격하게 방향이 변하는데, momentum 은 기존의 속도에 가속도에 따라 방향을 유지하면서 전진하기 때문에 , 급격하게 방향이 변하지 않습니다. 이를 용어로 설명하면, gradient descent 는 Hessian Matrix와 stochastic (mini-batch gradient descent) 의 variance 때문에 안좋은 값이 계산되면 영향을 받기 쉽습니다.  하지만 , momentum은 기존의  Hessian Matrix 의 값과 기존의 data의 값을 반영하기에 , 안좋은 값이 계산이 들어왔을 때 영향을 덜 받습니다. 
 
-![image](https://user-images.githubusercontent.com/50165842/148001548-bff35d70-8816-484d-86ac-0128d84733df.png)
+
+| 출처 | 속도 | update |
+| :--- | :--- | :--- |
+| 강의 자료 | $$a_{t+1} \leftarrow \beta a_t + g_t$$ | $$W_{t+1} \leftarrow W_t - \eta a_{t+1}$$ |
+| Deep Learning Specialization | $$V_{dW} = \beta V_{dW} + (1-\beta)\, dW, \quad V_{db} = \beta V_{db} + (1-\beta)\, db$$ | $$W = W - \alpha V_{dW}, \quad b = b - \alpha V_{db}$$ |
+| Deep Learning book | $$\boldsymbol{v} \leftarrow \alpha \boldsymbol{v} - \epsilon \nabla_{\boldsymbol{\theta}} \left( \frac{1}{m} \sum_{i=1}^{m} L(\boldsymbol{f}(\boldsymbol{x}^{(i)}; \boldsymbol{\theta}), \boldsymbol{y}^{(i)}) \right)$$ | $$\boldsymbol{\theta} \leftarrow \boldsymbol{\theta} + \boldsymbol{v}$$ |
+| Hands-On Machine Learning, 식 11-4 | $$\mathbf{m} \leftarrow \beta \mathbf{m} - \eta \nabla_{\boldsymbol{\theta}} J(\boldsymbol{\theta})$$ | $$\boldsymbol{\theta} \leftarrow \boldsymbol{\theta} + \mathbf{m}$$ |
+
 
 저는 이 식이 다른 표현으로 여러 자료에서 사용된 것을 확인할 수 있었습니다. 위 두개의 사진은 v를 gradient와 같은 방향으로 하였고 , 
 
@@ -202,7 +197,6 @@ $$
 위 와 같이 되는게 아닌가 싶습니다.(저도 잘은 모르겠습니다. 아시는 분 있으시면 댓글이나 메일 로 알려주시면 감사하겠습니다.)
 
 
-
 ### why use viscous drag ?
 
 지금 부터 말하는 내용은 보기 불편한 내용일 수 있습니다 . 편하게 스킵하셔도 괜찮습니다. 최대한 쉽게 적으려 노력했습니다.(설명이 정확하지 않다면 저한테 댓글이나 이메일로 알려주시면 감사하겠습니다.)
@@ -211,7 +205,7 @@ $$
 
 > 왜 굳이 viscous drag를 사용했어야 했을까? dry friction , turbulent drag 를 사용하면 안되는 걸까?
 
-![img](https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Free_body_diagram2.svg/200px-Free_body_diagram2.svg.png)
+![비탈 위의 물체에 작용하는 중력, 수직항력, 마찰력. 비탈이 26.6°를 넘으면 마찰력이 한계에 도달해 물체가 미끄러진다](figure:optim/dry-friction "Dry friction이 작용하는 물체의 힘을 그린 free body diagram입니다. μ = 0.5로 계산했습니다.")
 
 dry friction 에 대해서 간단하게 설명을 하면  , 고정된 힘이 가해지는 것입니다 . 예를 들면, 비탈면에 서있는 질량 m 짜리 물체는 중력(상수)에 비례하는 마찰력이 가해집니다. 
 
@@ -223,14 +217,14 @@ $$
 
 dry friction는 항상 고정된 힘을 particle에 가하는 것이므로 , particle이 $$\theta$$ 에서 local minima에 도달하지 못하고 , velocity가 0이 될 것입니다. 
 
-viscous drag 가 작용할 경우 ![{\displaystyle v(t)={\frac {(\rho -\rho _{0})\,V\,g}{b}}\left(1-e^{-b\,t/m}\right)}](https://wikimedia.org/api/rest_v1/media/math/render/svg/50c3c92f93b494a34fbf0ed7555ca8b3ba8a548a)이와 같은 속력이 공식화 가 됩니다.
+viscous drag 가 작용할 경우 $$v(t) = \frac{(\rho - \rho_0)\,V\,g}{b}\left(1 - e^{-b\,t/m}\right)$$이와 같은 속력이 공식화 가 됩니다.
 
-turbulent drag(자유낙하 운동)가 작용할 경우 ![ v(t) = \sqrt{ \frac{2mg}{\rho A C_d} } \tanh \left(t \sqrt{\frac{g \rho C_d A}{2 m}} \right). \,](https://wikimedia.org/api/rest_v1/media/math/render/svg/32c270eb2f615809be38ee5926955ec86b64d8b1) 이와 같은 속력이 공식화가 됩니다.
+turbulent drag(자유낙하 운동)가 작용할 경우 $$v(t) = \sqrt{\frac{2mg}{\rho A C_d}} \tanh\left(t \sqrt{\frac{g \rho C_d A}{2m}}\right)$$ 이와 같은 속력이 공식화가 됩니다.
 
-![img](https://github.com/woongjoonchoi/CodingTest/assets/50165842/68e9cc72-d998-4d9d-bad6-31511eb26010)
+![떨어지는 물체의 시간에 따른 속도. 항력이 v에 비례할 때와 v²에 비례할 때 모두 terminal velocity에 도달한다](figure:optim/drag-speed "위의 두 식을 terminal velocity로 나누어 그렸습니다. 시간의 단위는 임의입니다.")
 
 
-![img](https://upload.wikimedia.org/wikipedia/commons/6/63/Inclinedthrow.gif)
+![같은 속도와 각도로 던진 세 물체의 경로. 항력이 없는 경우, v²에 비례하는 경우, v에 비례하는 경우](figure:optim/drag-throw "[Wikipedia](https://en.wikipedia.org/wiki/Drag_%28physics%29)의 그림을 다시 그렸습니다. 항력 상수는 임의로 정하고 운동 방정식을 계산했습니다.")
 
 맨 위의 그림은 turbulent drag의 시간/속도 그래프이고 , 아래 그래프는 viscous drag의 height /distance 그래프를 나타낸 것입니다. 정확한 설명보다는 컨셉적인 이해를 위해서 위 사진들을 가져왔습니다. 각각 , drag만이 작용한다고 했을 때 , turbulent drag의 경우 속도가 일정하게 유지 됨을 볼 수 있고 , viscous drag는 stroke 운동을 할 때  속도가 0이 되어 일정 height까지 올라갔다가 다시 내려감을 확인할 수 있습니다.
 
@@ -238,7 +232,7 @@ turbulent drag(자유낙하 운동)가 작용할 경우 ![ v(t) = \sqrt{ \frac{2
 
 ## implementation in deep learning
 
-![image](https://user-images.githubusercontent.com/50165842/148003562-5984c8b1-99af-436a-aee3-17c66e7cbf42.png)
+![β = 0.98일 때 V는 0에서 출발해 처음에 너무 낮고, 1 − βᵗ로 나누면 처음부터 기온 근처에서 시작하는 모습](figure:optim/bias-correction "[Deep Learning Specialization](https://www.coursera.org/learn/deep-neural-network/home/welcome)의 그림을 다시 그렸습니다. 기온은 직접 만든 가상의 데이터이고, 평균은 실제로 계산한 값입니다.")
 
 실제로 구현을 할 때 위의 식을 그대로 적용하게  되면 , $$ V_0 = 0$$ 으로 초기화 하고 시작하기 때문에 , 초기에는 매우 예상하는 값보다 값이 적게 나오게 됩니다. 따라서, $$ 1 \over 1 - {\beta}^t $$ 로 나누어 주어 scaling을 해줍니다. t가 점점 커질수록  scaling factor는 1에 가까워집니다. 이는  weighted average가 $$1 \over {1-\beta} $$  의 개수 만큼의 최신 데이터를 반영하기 때문입니다.
 
