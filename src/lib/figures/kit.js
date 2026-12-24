@@ -8,14 +8,14 @@ export const hash = (n) => { const x = sin(n * 127.1 + 311.7) * 43758.5453; retu
 
 /* The colours of the Research film. `warm` and `cool` are for data series: checked for colour-blind readers. */
 export const THEMES = {
-  light: { bg: '#fbf8f2', sheet: '#fffdf8', ink: '#1f1b17', muted: '#5c544b', faint: '#776e63', line: '#d7cdbd', soft: '#ebe4d6', rust: '#a2442c', ochre: '#c08a35', teal: '#3f7278', moss: '#75824a', plum: '#7d5468', warm: '#a2442c', cool: '#0a7a9e' },
-  dark: { bg: '#1c1a17', sheet: '#23201d', ink: '#ece6dc', muted: '#b3a99b', faint: '#918778', line: '#4a433a', soft: '#302c27', rust: '#ec9a7d', ochre: '#dfb364', teal: '#7fb4b8', moss: '#aab97a', plum: '#c495aa', warm: '#e0805f', cool: '#2f9fb3' },
+  light: { bg: '#ffffff', sheet: '#fafafa', ink: '#111111', muted: '#4a4a4a', faint: '#6e6e6e', line: '#cccccc', soft: '#e5e5e5', rust: '#b3263f', ochre: '#c08512', teal: '#006f95', moss: '#3b6b30', plum: '#74539b', warm: '#b3263f', cool: '#0a7a9e' },
+  dark: { bg: '#141414', sheet: '#1c1c1c', ink: '#ebebeb', muted: '#b0b0b0', faint: '#8c8c8c', line: '#444444', soft: '#2d2d2d', rust: '#ee7f8e', ochre: '#e6b85c', teal: '#4fb0d2', moss: '#6da35a', plum: '#b394dc', warm: '#dc6677', cool: '#2f9fb3' },
 };
 /** ctx, C (colours), W, H, M (narrow layout), ko, mouse ([x, y] while the pointer is over the figure) */
 export const g = { ctx: null, C: THEMES.light, W: 720, H: 400, M: false, ko: false, mouse: null };
 
 export const alpha = (hex, a) => { const [r, v, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return `rgba(${r},${v},${b},${clamp(a)})`; };
-const SANS = "'Inter Variable', 'Pretendard Variable', Pretendard, system-ui, sans-serif", SERIF = "'Newsreader Variable', 'Noto Serif KR', Georgia, serif";
+const SANS = "'Inter Variable', 'Pretendard Variable', Pretendard, system-ui, sans-serif", SERIF = "'STIX Two Text Variable', 'Noto Serif KR', Georgia, serif";
 /** o: al(ign), w(eight), it(alic serif, for symbols), bl (baseline) */
 export function text(s, x, y, size, col = g.C.ink, o = {}) {
   const { ctx } = g;

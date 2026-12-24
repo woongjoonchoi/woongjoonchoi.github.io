@@ -16,14 +16,14 @@ const rng = (s) => () => ((s = (s + 0x6d2b79f5) | 0), (() => { let q = Math.imul
 const h1 = (n) => { const x = sin(n * 127.1 + 311.7) * 43758.5453; return x - floor(x); };
 
 const THEMES = {
-  light: { bg: '#fbf8f2', sheet: '#fffdf8', ink: '#1f1b17', muted: '#5c544b', faint: '#8a8072', line: '#d7cdbd', soft: '#ebe4d6', rust: '#a2442c', ochre: '#c08a35', teal: '#3f7278', moss: '#75824a', plum: '#7d5468', deep: '#b9a88e', sky: '#efe3d0', shadow: '#3a2a20' },
-  dark: { bg: '#1c1a17', sheet: '#23201d', ink: '#ece6dc', muted: '#b3a99b', faint: '#8d8375', line: '#4a433a', soft: '#302c27', rust: '#ec9a7d', ochre: '#dfb364', teal: '#7fb4b8', moss: '#aab97a', plum: '#c495aa', deep: '#6b6053', sky: '#39322b', shadow: '#0d0b0a' },
+  light: { bg: '#ffffff', sheet: '#fafafa', ink: '#111111', muted: '#4a4a4a', faint: '#6e6e6e', line: '#cccccc', soft: '#e5e5e5', rust: '#b3263f', ochre: '#c08512', teal: '#006f95', moss: '#3b6b30', plum: '#74539b', deep: '#aaaaaa', sky: '#e3e8ea', shadow: '#1c2226' },
+  dark: { bg: '#141414', sheet: '#1c1c1c', ink: '#ebebeb', muted: '#b0b0b0', faint: '#8c8c8c', line: '#444444', soft: '#2d2d2d', rust: '#ee7f8e', ochre: '#e6b85c', teal: '#4fb0d2', moss: '#6da35a', plum: '#b394dc', deep: '#626262', sky: '#262b2e', shadow: '#08090a' },
 };
 let C = THEMES.light, ctx, quiet = 0; // quiet: labels are left out (overview)
 const hexes = {}; const rgb = (h) => (hexes[h] ??= [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
 const A = (h, a) => { const [r, g, b] = rgb(h); return `rgba(${r},${g},${b},${clamp(a)})`; };
 const mix = (a, b, k) => { const x = rgb(a), y = rgb(b); return '#' + x.map((v, i) => round(lerp(v, y[i], clamp(k))).toString(16).padStart(2, '0')).join(''); };
-const SERIF = "'Newsreader Variable', 'Noto Serif KR', Georgia, serif", SANS = "'Inter Variable', 'Pretendard Variable', Pretendard, system-ui, sans-serif";
+const SERIF = "'STIX Two Text Variable', 'Noto Serif KR', Georgia, serif", SANS = "'Inter Variable', 'Pretendard Variable', Pretendard, system-ui, sans-serif";
 const kinds = () => [C.ochre, C.rust, C.plum, C.teal, C.moss]; // one hue per model family
 
 /* Names of fields and layers stay in English on both versions of the site; the rest is translated. */
@@ -400,7 +400,7 @@ export async function init(canvas, flowUrl, lang) {
   const img = new Image(); img.src = flowUrl; await img.decode(); const b = buf(NX, NY * NF); b.x.drawImage(img, 0, 0); const px4 = b.x.getImageData(0, 0, NX, NY * NF).data; flow = new Uint8Array(NX * NY * NF); for (let i = 0; i < flow.length; i++) flow[i] = px4[i * 4];
   makeSky(); trip = makeTrip(); jobs = makeJobs(); const r = rng(3); noise = new Float32Array(90001); for (let i = 0; i < noise.length; i++) noise[i] = sqrt(-2 * Math.log(r() + 1e-9)) * cos(TAU * r());
   for (let i = 0; i < IG * IG; i++) { const c = landscape((i % IG) / IG, floor(i / IG) / IG, { sx: 0.62, sy: 0.3, w: 1 }); pic.set(c, i * 3); }
-  const all = Object.values(KO).join(''), faces = ["400 40px 'Newsreader Variable'", "500 40px 'Newsreader Variable'", "italic 400 40px 'Newsreader Variable'", "400 20px 'Inter Variable'", "600 20px 'Inter Variable'"].map((f) => [f, 'Aa']);
+  const all = Object.values(KO).join(''), faces = ["400 40px 'STIX Two Text Variable'", "500 40px 'STIX Two Text Variable'", "italic 400 40px 'STIX Two Text Variable'", "400 20px 'Inter Variable'", "600 20px 'Inter Variable'"].map((f) => [f, 'Aa']);
   if (ko) faces.push(["500 40px 'Noto Serif KR'", all], ["400 20px 'Pretendard Variable'", all], ["600 20px 'Pretendard Variable'", all]);
   await Promise.allSettled(faces.map(([f, s]) => document.fonts.load(f, s)));
 }

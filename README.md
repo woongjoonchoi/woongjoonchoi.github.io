@@ -1,6 +1,6 @@
 # woongjoonchoi.github.io
 
-Personal research homepage and writing of Woongjoon Choi: [woongjoonchoi.github.io](https://woongjoonchoi.github.io).
+Personal research homepage and writing of Woongjun Choi: [woongjoonchoi.github.io](https://woongjoonchoi.github.io).
 Built with [Astro](https://astro.build), Markdown/MDX and KaTeX, deployed to GitHub Pages.
 
 ## Write a post

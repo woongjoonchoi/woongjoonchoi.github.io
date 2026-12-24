@@ -35,21 +35,16 @@ const series = Object.entries(site.series)
       <p>{t.writing.intro}</p>
     </header>
 
-    <ol class="area-nav">
+    <ul class="area-nav">
       {
-        areaCounts.map((a, i) => (
+        areaCounts.map((a) => (
           <li>
-            <a href={localize(lang, areaUrl(a.id))}>
-              <span class="n display">{String(i + 1).padStart(2, '0')}</span>
-              <span class="t display" lang="en">
-                {a.title}
-              </span>
-              <span class="c">{a.count > 0 ? a.count : '—'}</span>
-            </a>
+            <a href={localize(lang, areaUrl(a.id))} lang="en">{a.title}</a>
+            <span>{a.count > 0 ? t.home.posts(a.count) : t.home.nothingYet}</span>
           </li>
         ))
       }
-    </ol>
+    </ul>
 
     <div class="filters" data-filters hidden>
       {
@@ -193,51 +188,29 @@ const series = Object.entries(site.series)
     font-weight: 450;
   }
   .area-nav {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.75rem;
     margin: 0 0 2rem;
     padding: 0;
     list-style: none;
-    border-block: 1px solid var(--line);
-  }
-  .area-nav li + li {
-    border-left: 1px solid var(--line);
+    font-size: 0.95rem;
   }
   .area-nav a {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 0.6rem;
-    align-items: baseline;
-    padding: 0.9rem 1rem;
     color: var(--text);
-    text-decoration: none;
-    transition: background var(--dur) var(--ease);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 0.22em;
   }
-  .area-nav a:hover {
-    background: var(--accent-soft);
-  }
-  .area-nav .n {
-    font-style: italic;
+  .area-nav a:hover,
+  .area-nav a:focus-visible {
     color: var(--accent);
+    text-decoration-color: currentColor;
   }
-  .area-nav .t {
-    font-size: 1.12rem;
-  }
-  .area-nav .c {
-    font-size: 0.78rem;
+  .area-nav span {
+    margin-left: 0.3rem;
+    font-size: 0.85em;
     color: var(--faint);
-    font-variant-numeric: tabular-nums;
-  }
-  @media (max-width: 760px) {
-    .area-nav {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .area-nav li:nth-child(3) {
-      border-left: 0;
-    }
-    .area-nav li:nth-child(n + 3) {
-      border-top: 1px solid var(--line);
-    }
   }
   .page-header p {
     margin: 0.9rem 0 0;

@@ -553,7 +553,7 @@ export const residualBlock = {
 
 /* ---------- one fully connected layer, node by node ---------- */
 /** An italic symbol with a subscript and a superscript, centred on x. */
-const sub = (base, lo, hi, x, y, size, col = g.C.ink) => { const { ctx } = g, z = size * 0.7, F = (s) => `italic 400 ${s}px 'Newsreader Variable', 'Noto Serif KR', Georgia, serif`; ctx.font = F(size); const a = ctx.measureText(base).width; ctx.font = F(z); const b = max(ctx.measureText(lo).width, ctx.measureText(hi).width), X = x - (a + b) / 2; text(base, X, y, size, col, { it: 1 }); text(lo, X + a, y + size * 0.26, z, col, { it: 1 }); text(hi, X + a + 0.5, y - size * 0.4, z, col, { it: 1 }); };
+const sub = (base, lo, hi, x, y, size, col = g.C.ink) => { const { ctx } = g, z = size * 0.7, F = (s) => `italic 400 ${s}px 'STIX Two Text Variable', 'Noto Serif KR', Georgia, serif`; ctx.font = F(size); const a = ctx.measureText(base).width; ctx.font = F(z); const b = max(ctx.measureText(lo).width, ctx.measureText(hi).width), X = x - (a + b) / 2; text(base, X, y, size, col, { it: 1 }); text(lo, X + a, y + size * 0.26, z, col, { it: 1 }); text(hi, X + a + 0.5, y - size * 0.4, z, col, { it: 1 }); };
 const AIN = [0.9, 0.2, 1.4, 0.6, 1.1], WL = range(5).map((j) => range(5).map((k) => round((hash(j * 9 + k * 5 + 70) * 2 - 1) * 10) / 10)), BIAS = [0.3, -0.2, 0.1, 0.4, -0.1], ZL = WL.map((r, j) => sum(r.map((w, k) => w * AIN[k])) + BIAS[j]), SOFT = ZL.map((v) => Math.exp(v)), SM = SOFT.map((v) => v / sum(SOFT)), IDX = (a, n) => ['1', `${a}−1`, a, `${a}+1`, n];
 const nodes = (x, h, y0) => range(5).map((i) => [x, y0 + [0, 0.27, 0.5, 0.73, 1][i] * h]);
 const layer = (L, R, names, on, r) => {

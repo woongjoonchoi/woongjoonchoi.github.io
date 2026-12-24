@@ -1,5 +1,5 @@
 ---
-title: Special Stalck
+title: Special Stack
 description: Special Stack
 publishedAt: '2022-02-18'
 topics:
